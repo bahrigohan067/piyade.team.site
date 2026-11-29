@@ -41,6 +41,8 @@ function computeAssetVersion(baseVersion = '2.2.0', publicDirOverride = null) {
       'js/ui-dialog.js',
       'js/ui-fx.js',
       'js/memories-belt.js',
+      'js/gallery-processor.js',
+      'js/admin-gallery.js',
     ];
     for (const rel of trackedFiles) {
       const fullPath = path.join(publicDir, rel);

@@ -2,6 +2,7 @@ const appConfig = require('../config/app.config');
 const authConfig = require('../config/auth.config');
 const brandConfig = require('../config/brand.config');
 const chatConfig = require('../config/chat.config');
+const galleryConfig = require('../config/gallery.config');
 const legalConfig = require('../config/legal.config');
 const { isRegisteredMember, isManagement, isDeveloper, isCommunityOfficial } = require('../config/roles.config');
 const { getVisibleMenuItems } = require('../config/menu.config');
@@ -815,6 +816,42 @@ async function requireFreshManagementOr404(req, res, next) {
   }
 }
 
+/**
+ * Anılarımız Yönetim Paneli (/yonetim/anilar): Her istekte Bot API'den TAZE
+ * Developer veya Yönetmenlik rolü doğrular (config/gallery.config.js tek kaynak).
+ * Google oturumları, Community Official, normal üyeler, ziyaretçiler ve yetkisi alınmış herkes 404 alır.
+ */
+async function requireFreshGalleryManager(req, res, next) {
+  markNoIndex(req, res);
+  if (!req.session || !req.session.user || !req.session.user.id || isGoogleSession(req)) {
+    return next('router');
+  }
+  const actorId = String(req.session.user.id);
+  try {
+    const freshRolesData = await botApiClient.getMemberRoles(actorId);
+    const roles = freshRolesData.roles || [];
+    const level = freshRolesData.level || 'unregistered';
+
+    req.session.user.roles = roles;
+    req.session.user.level = level;
+    req.session.user.highestRolePosition = freshRolesData.highestRolePosition || 0;
+    req.session.user.registered = typeof freshRolesData.registered === 'boolean' ? freshRolesData.registered : undefined;
+    req.session.user.inGuild = true;
+    req.session.user.rolesSyncedAt = Date.now();
+
+    if (!galleryConfig.isGalleryManager(roles, level)) {
+      return next('router');
+    }
+    req.freshActorRoles = freshRolesData;
+    return next();
+  } catch (err) {
+    if (err && err.statusCode === 404) {
+      return next('router');
+    }
+    return next(err);
+  }
+}
+
 module.exports = {
   parseCookie,
   setRememberCookie,
@@ -835,4 +872,5 @@ module.exports = {
   requireFreshModAuditViewer,
   requireFreshDeveloper,
   requireFreshManagementOr404,
+  requireFreshGalleryManager,
 };

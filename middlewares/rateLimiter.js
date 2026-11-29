@@ -1,6 +1,7 @@
 const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = rateLimit;
 const chatConfig = require('../config/chat.config');
+const galleryConfig = require('../config/gallery.config');
 
 /**
  * Genel Site Rate Limiter (1 dakikada max 150 istek)
@@ -342,6 +343,32 @@ const serverVerifyLimiter = rateLimit({
   },
 });
 
+/**
+ * Anılarımız Medya Yükleme Limiter'ı (Kullanıcı başına saatte max 40 yükleme)
+ */
+const galleryUploadLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: galleryConfig.LIMITS.MAX_UPLOADS_PER_HOUR || 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: { trustProxy: false },
+  keyGenerator: (req) => {
+    const uid = req.session && req.session.user && req.session.user.id;
+    if (uid) return `gallery_upload_user:${String(uid)}`;
+    return `gallery_upload_ip:${ipKeyGenerator(req.ip)}`;
+  },
+  handler: (req, res) => {
+    const msg = req.t
+      ? req.t('adminGallery.errRateLimited')
+      : 'Saatte en fazla 40 medya yükleyebilirsiniz. Lütfen daha sonra tekrar deneyin.';
+    return res.status(429).json({
+      ok: false,
+      code: 'RATE_LIMITED',
+      error: msg,
+    });
+  },
+});
+
 module.exports = {
   generalLimiter,
   globalLimiter: generalLimiter,
@@ -360,4 +387,5 @@ module.exports = {
   statusLookupLimiter,
   googleSignupLimiter,
   serverVerifyLimiter,
+  galleryUploadLimiter,
 };

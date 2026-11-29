@@ -33,6 +33,7 @@ const siteWarningsRoutes = require('./routes/siteWarnings');
 const serversRoutes = require('./routes/servers');
 const serversAdminRoutes = require('./routes/serversAdmin');
 const galleryRoutes = require('./routes/gallery');
+const galleryAdminRoutes = require('./routes/galleryAdmin');
 const { getChatStore } = require('./services/chatStore');
 const { getChatModStore } = require('./services/chatModStore');
 const { getLegalStore } = require('./services/legalStore');
@@ -199,6 +200,7 @@ function createServerApp() {
   app.use('/sunucular', serversRoutes);
   app.use('/', siteWarningsRoutes);
   app.use('/yonetim/sunucular', serversAdminRoutes);
+  app.use('/yonetim/anilar', galleryAdminRoutes);
   app.use('/yonetim', legalAdminRoutes);
   app.use('/yonetim', adminRoutes);
   app.use('/geri-bildirim', feedbackRoutes);

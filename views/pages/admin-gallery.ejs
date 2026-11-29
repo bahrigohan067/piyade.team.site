@@ -1,0 +1,556 @@
+<%- include('../layouts/header') %>
+<%
+  const safeAdmin = (typeof adminData !== 'undefined' && adminData)
+    ? adminData
+    : { items: [], count: 0, maxItems: 50, totalBytes: 0, maxBytes: 400 * 1024 * 1024 };
+  const items = Array.isArray(safeAdmin.items) ? safeAdmin.items : [];
+  const safeAudits = Array.isArray(auditLogs) ? auditLogs : [];
+  const activeLang = (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'tr';
+  const numberLocale = activeLang === 'en' ? 'en-US' : 'tr-TR';
+
+  const usedMb = Math.round(((Number(safeAdmin.totalBytes) || 0) / (1024 * 1024)) * 10) / 10;
+  const maxMb = Math.round((Number(safeAdmin.maxBytes) || 400 * 1024 * 1024) / (1024 * 1024));
+  const quotaPct = Math.min(100, Math.max(0, Math.round(((Number(safeAdmin.totalBytes) || 0) / (Number(safeAdmin.maxBytes) || 1)) * 100)));
+  const countPct = Math.min(100, Math.max(0, Math.round(((Number(safeAdmin.count) || 0) / (Number(safeAdmin.maxItems) || 50)) * 100)));
+  const barPct = Math.max(quotaPct, countPct);
+
+  function fmtSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function fmtDateTime(iso) {
+    if (!iso) return '—';
+    try {
+      const dt = new Date(iso);
+      if (Number.isNaN(dt.getTime())) return iso;
+      return new Intl.DateTimeFormat(numberLocale, {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(dt);
+    } catch (_) {
+      return iso;
+    }
+  }
+
+  function auditActionLabel(action) {
+    if (action === 'add') return t('adminGallery.auditActionAdd');
+    if (action === 'delete') return t('adminGallery.auditActionDelete');
+    if (action === 'reorder') return t('adminGallery.auditActionReorder');
+    if (action === 'focus') return t('adminGallery.auditActionFocus');
+    return action || '—';
+  }
+
+  const clientBootstrap = {
+    lang: activeLang,
+    csrfToken,
+    idempotencyKey,
+    adminData: safeAdmin,
+    publicItems: Array.isArray(galleryItems) ? galleryItems : [],
+    beltConfig: galleryBeltConfig,
+    limits: galleryLimits,
+    i18n: {
+      quotaBarSummary: t('adminGallery.quotaBarSummary'),
+      queueRemaining: t('adminGallery.queueRemaining'),
+      shortVideoMeta: t('adminGallery.shortVideoMeta'),
+      gridHeading: t('adminGallery.gridHeading'),
+      emptyTitle: t('adminGallery.emptyTitle'),
+      emptyDesc: t('adminGallery.emptyDesc'),
+      typePhoto: t('adminGallery.typePhoto'),
+      typeVideo: t('adminGallery.typeVideo'),
+      movePrevAria: t('adminGallery.movePrevAria'),
+      moveNextAria: t('adminGallery.moveNextAria'),
+      focusBtn: t('adminGallery.focusBtn'),
+      focusBtnAria: t('adminGallery.focusBtnAria'),
+      deleteBtn: t('adminGallery.deleteBtn'),
+      deleteBtnAria: t('adminGallery.deleteBtnAria'),
+      deleteConfirmMessage: t('adminGallery.deleteConfirmMessage'),
+      deleteConfirmBtn: t('adminGallery.deleteConfirmBtn'),
+      focusCancelBtn: t('adminGallery.focusCancelBtn'),
+      trimPlayBtn: t('adminGallery.trimPlayBtn'),
+      trimPauseBtn: t('adminGallery.trimPauseBtn'),
+      trimRangeLabel: t('adminGallery.trimRangeLabel'),
+      trimFocusHint: t('adminGallery.trimFocusHint'),
+      trimEstimatedSize: t('adminGallery.trimEstimatedSize'),
+      trimEncodingStatus: t('adminGallery.trimEncodingStatus'),
+      trimEncodingEta: t('adminGallery.trimEncodingEta'),
+      trimEncodingRetryLower: t('adminGallery.trimEncodingRetryLower'),
+      loaderProcessingImage: t('adminGallery.loaderProcessingImage'),
+      loaderExtractingPoster: t('adminGallery.loaderExtractingPoster'),
+      loaderUploading: t('adminGallery.loaderUploading'),
+      loaderSaving: t('adminGallery.loaderSaving'),
+      loaderSuccess: t('adminGallery.loaderSuccess'),
+      loaderErrorTitle: t('adminGallery.loaderErrorTitle'),
+      auditActionAdd: t('adminGallery.auditActionAdd'),
+      auditActionDelete: t('adminGallery.auditActionDelete'),
+      auditActionReorder: t('adminGallery.auditActionReorder'),
+      auditActionFocus: t('adminGallery.auditActionFocus'),
+      msgAdded: t('adminGallery.msgAdded'),
+      msgDeleted: t('adminGallery.msgDeleted'),
+      msgReordered: t('adminGallery.msgReordered'),
+      msgFocusSaved: t('adminGallery.msgFocusSaved'),
+      errHeicUnsupported: t('adminGallery.errHeicUnsupported'),
+      errGifUnsupported: t('adminGallery.errGifUnsupported'),
+      errUnsupportedType: t('adminGallery.errUnsupportedType'),
+      errVideoInputTooLarge: t('adminGallery.errVideoInputTooLarge'),
+      errVideoMetadata: t('adminGallery.errVideoMetadata'),
+      errVideoOutputTooLarge: t('adminGallery.errVideoOutputTooLarge'),
+      errBrowserUnsupported: t('adminGallery.errBrowserUnsupported'),
+      errAborted: t('adminGallery.errAborted'),
+      errGeneric: t('adminGallery.errGeneric'),
+      memoriesHeading: t('memories.heading'),
+      memoriesSectionAria: t('memories.sectionAria'),
+      memoriesBeltAria: t('memories.beltAria'),
+      memoriesCardAria: t('memories.cardAria'),
+      memoriesPauseAria: t('memories.pauseBtnAria'),
+      memoriesPlayAria: t('memories.playBtnAria'),
+      memoriesRemovalNotice: t('memories.removalNotice'),
+      memoriesRemovalHref: activeLang === 'en' ? '/en/yasal/kvkk-basvuru' : '/yasal/kvkk-basvuru',
+      memoriesLbCloseAria: t('memories.lightboxCloseAria'),
+      memoriesLbPrevAria: t('memories.lightboxPrevAria'),
+      memoriesLbNextAria: t('memories.lightboxNextAria'),
+      memoriesLbUnmuteAria: t('memories.lightboxUnmuteAria'),
+      memoriesLbMuteAria: t('memories.lightboxMuteAria'),
+      previewModalEmpty: t('adminGallery.previewModalEmpty'),
+    },
+  };
+  const safeBootJson = JSON.stringify(clientBootstrap).replace(/</g, '\\u003c');
+%>
+
+<div id="adminGalleryPage" class="admin-gallery-page" data-lang="<%= activeLang %>">
+  <script type="application/json" id="adminGalleryBootstrap"><%- safeBootJson %></script>
+
+  <!-- Sayfa Üst Başlığı ve İşlemler -->
+  <header class="admin-gallery-head">
+    <div>
+      <div class="admin-gallery-badges">
+        <span class="badge badge-warning"><%= t('adminGallery.badgeRole') %></span>
+        <span class="badge badge-primary" id="galleryQuotaBadge">
+          <%= t('adminGallery.quotaBarSummary')
+            .replace('{count}', String(safeAdmin.count))
+            .replace('{maxItems}', String(safeAdmin.maxItems))
+            .replace('{usedMb}', String(usedMb))
+            .replace('{maxMb}', String(maxMb)) %>
+        </span>
+      </div>
+      <h1 class="admin-gallery-title">📸 <%= t('adminGallery.heading') %></h1>
+      <p class="admin-gallery-sub"><%= t('adminGallery.subtitle') %></p>
+    </div>
+
+    <div class="admin-gallery-head-actions">
+      <button type="button" id="openPublicPreviewBtn" class="btn btn-primary btn-sm" data-fx="off">
+        <span>👁️ <%= t('adminGallery.previewPublicBtn') %></span>
+      </button>
+      <a href="/" class="btn btn-secondary btn-sm">
+        <span>🏠 <%= t('adminGallery.openHomeBtn') %></span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Kota Doluluk Çubuğu -->
+  <section class="glass-card admin-gallery-quota-card" aria-label="<%= t('adminGallery.quotaBarAria') %>">
+    <div class="admin-gallery-quota-row">
+      <span id="galleryQuotaText" class="admin-gallery-quota-text">
+        <%= t('adminGallery.quotaBarSummary')
+          .replace('{count}', String(safeAdmin.count))
+          .replace('{maxItems}', String(safeAdmin.maxItems))
+          .replace('{usedMb}', String(usedMb))
+          .replace('{maxMb}', String(maxMb)) %>
+      </span>
+      <span id="galleryQuotaPercent" class="admin-gallery-quota-pct"><%= barPct %>%</span>
+    </div>
+    <div class="admin-gallery-quota-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= barPct %>" id="galleryQuotaBarTrack">
+      <div class="admin-gallery-quota-fill<%= barPct >= 85 ? ' is-near-full' : '' %>" id="galleryQuotaBarFill" style="width: <%= barPct %>%;"></div>
+    </div>
+
+    <!-- Kısa Gizlilik ve İzin Uyarısı -->
+    <div class="admin-gallery-privacy-note" role="note">
+      <span class="admin-gallery-privacy-icon" aria-hidden="true">🛡️</span>
+      <div>
+        <strong><%= t('adminGallery.privacyWarningTitle') %>:</strong>
+        <span><%= t('adminGallery.privacyWarningText') %></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Canlı Durum Bildirimi -->
+  <div id="adminGalleryFeedback" class="alert alert-success admin-gallery-feedback" role="status" aria-live="polite" hidden>
+    <span id="adminGalleryFeedbackText"></span>
+  </div>
+
+  <!-- ======================================================================
+       1) MEDYA EKLEME ALANI (Kutusuz ui-file.js + Sayfa Geneli Sürükle-Bırak)
+       ====================================================================== -->
+  <section class="glass-card admin-gallery-upload-card" aria-labelledby="galleryUploadHeading">
+    <div class="admin-gallery-section-head">
+      <h2 id="galleryUploadHeading" class="admin-gallery-section-title">➕ <%= t('adminGallery.uploadHeading') %></h2>
+      <span id="galleryQueueBadge" class="badge badge-primary" hidden></span>
+    </div>
+
+    <div class="admin-gallery-picker-row">
+      <input
+        type="file"
+        id="galleryFileInput"
+        multiple
+        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov"
+        data-ui-file-label="<%= t('adminGallery.uploadPickerLabel') %>"
+        data-ui-file-hint="<%= t('adminGallery.uploadPickerHint') %>"
+      />
+      <p class="admin-gallery-drop-note"><%= t('adminGallery.uploadDropNote') %></p>
+    </div>
+
+    <!-- Kısa Video Seçim Çubuğu (<=10 sn, <=12 MB, MP4/WebM) -->
+    <div id="shortVideoDecisionBox" class="admin-gallery-decision-box" hidden>
+      <div class="admin-gallery-decision-info">
+        <strong id="shortVideoDecisionTitle"><%= t('adminGallery.shortVideoTitle') %></strong>
+        <span id="shortVideoDecisionMeta" class="admin-gallery-decision-meta"></span>
+      </div>
+      <div class="admin-gallery-decision-actions">
+        <button type="button" id="shortVideoUseRawBtn" class="btn btn-primary btn-sm">
+          <span><%= t('adminGallery.shortVideoUseAsIs') %></span>
+        </button>
+        <button type="button" id="shortVideoOptimizeBtn" class="btn btn-secondary btn-sm" data-fx="off">
+          <span><%= t('adminGallery.shortVideoOptimize') %></span>
+        </button>
+        <button type="button" id="shortVideoCancelBtn" class="btn btn-secondary btn-sm" data-fx="off">
+          <span><%= t('adminGallery.shortVideoCancel') %></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       2) YAYINDAKİ ANILAR IZGARASI (Sürükle-Bırak + Klavye Sıralama + Odak + Sil)
+       ====================================================================== -->
+  <section class="glass-card admin-gallery-grid-card" aria-labelledby="galleryGridHeading">
+    <div class="admin-gallery-section-head">
+      <div>
+        <h2 id="galleryGridHeading" class="admin-gallery-section-title">
+          🖼️ <%= t('adminGallery.gridHeading').replace('{count}', String(items.length)) %>
+        </h2>
+        <p class="admin-gallery-grid-hint"><%= t('adminGallery.gridReorderHint') %></p>
+      </div>
+    </div>
+
+    <div id="adminGalleryEmpty" class="admin-gallery-empty" <%= items.length > 0 ? 'hidden' : '' %>>
+      <div class="admin-gallery-empty-icon" aria-hidden="true">🎞️</div>
+      <strong><%= t('adminGallery.emptyTitle') %></strong>
+      <p><%= t('adminGallery.emptyDesc') %></p>
+    </div>
+
+    <div id="adminGalleryGrid" class="admin-gallery-grid" role="list" <%= items.length === 0 ? 'hidden' : '' %>>
+      <% items.forEach(function (it, idx) {
+        const thumbSrc = it.type === 'video' ? (it.posterUrl || '') : it.src;
+        const fx = it.focus && Number.isFinite(Number(it.focus.x)) ? Math.round(Number(it.focus.x) * 100) : 50;
+        const fy = it.focus && Number.isFinite(Number(it.focus.y)) ? Math.round(Number(it.focus.y) * 100) : 50;
+        const durText = it.type === 'video' && it.durationMs ? `${(it.durationMs / 1000).toFixed(1)}s` : '';
+      %>
+        <article
+          class="admin-gallery-item"
+          role="listitem"
+          draggable="true"
+          data-item-id="<%= it.id %>"
+          data-item-index="<%= idx %>"
+        >
+          <button
+            type="button"
+            class="admin-gallery-thumb-btn"
+            data-action="focus"
+            data-item-id="<%= it.id %>"
+            data-fx="off"
+            aria-label="<%= t('adminGallery.focusBtnAria') %>"
+          >
+            <img
+              src="<%= thumbSrc %>"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="admin-gallery-thumb-img"
+              style="object-position: <%= fx %>% <%= fy %>%;"
+            />
+            <span class="admin-gallery-focus-dot" style="left: <%= fx %>%; top: <%= fy %>%;" aria-hidden="true"></span>
+            <span class="admin-gallery-type-pill">
+              <%= it.type === 'video' ? `🎬 ${t('adminGallery.typeVideo')}` : `🖼️ ${t('adminGallery.typePhoto')}` %>
+              <% if (durText) { %> • <%= durText %><% } %>
+            </span>
+          </button>
+
+          <div class="admin-gallery-item-meta">
+            <span class="admin-gallery-item-dims"><%= it.w %>×<%= it.h %> • <%= fmtSize(it.bytes + (it.posterBytes || 0)) %></span>
+            <span class="admin-gallery-item-order">#<%= idx + 1 %></span>
+          </div>
+
+          <div class="admin-gallery-item-actions">
+            <div class="admin-gallery-move-group">
+              <button
+                type="button"
+                class="btn btn-secondary btn-xs"
+                data-action="move-prev"
+                data-item-id="<%= it.id %>"
+                data-fx="off"
+                aria-label="<%= t('adminGallery.movePrevAria') %>"
+                title="<%= t('adminGallery.movePrevAria') %>"
+                <%= idx === 0 ? 'disabled' : '' %>
+              >←</button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-xs"
+                data-action="move-next"
+                data-item-id="<%= it.id %>"
+                data-fx="off"
+                aria-label="<%= t('adminGallery.moveNextAria') %>"
+                title="<%= t('adminGallery.moveNextAria') %>"
+                <%= idx === items.length - 1 ? 'disabled' : '' %>
+              >→</button>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-xs"
+              data-action="focus"
+              data-item-id="<%= it.id %>"
+              data-fx="off"
+            >🎯 <%= t('adminGallery.focusBtn') %></button>
+            <button
+              type="button"
+              class="btn btn-danger btn-xs"
+              data-action="delete"
+              data-item-id="<%= it.id %>"
+              data-fx="off"
+              aria-label="<%= t('adminGallery.deleteBtnAria') %>"
+            >🗑️ <%= t('adminGallery.deleteBtn') %></button>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       3) İÇERİKSİZ DENETİM KAYDI (1 Yıl Saklama)
+       ====================================================================== -->
+  <section class="glass-card admin-gallery-audit-card" aria-labelledby="galleryAuditHeading">
+    <div class="admin-gallery-section-head">
+      <div>
+        <h2 id="galleryAuditHeading" class="admin-gallery-section-title">🧾 <%= t('adminGallery.auditHeading') %></h2>
+        <p class="admin-gallery-grid-hint"><%= t('adminGallery.auditSubtitle') %></p>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table admin-gallery-audit-table">
+        <thead>
+          <tr>
+            <th><%= t('adminGallery.auditColTime') %></th>
+            <th><%= t('adminGallery.auditColActor') %></th>
+            <th><%= t('adminGallery.auditColAction') %></th>
+            <th><%= t('adminGallery.auditColType') %></th>
+          </tr>
+        </thead>
+        <tbody id="adminGalleryAuditBody">
+          <% if (safeAudits.length === 0) { %>
+            <tr><td colspan="4" class="text-muted">—</td></tr>
+          <% } else { %>
+            <% safeAudits.forEach(function (entry) { %>
+              <tr>
+                <td><%= fmtDateTime(entry.ts) %></td>
+                <td><code><%= entry.actorId || '—' %></code></td>
+                <td><%= auditActionLabel(entry.action) %></td>
+                <td><%= entry.itemType ? (entry.itemType === 'video' ? t('adminGallery.typeVideo') : t('adminGallery.typePhoto')) : (entry.count ? `${entry.count}` : '—') %></td>
+              </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     SAYFA GENELİ SÜRÜKLE-BIRAK KATMANI
+     ====================================================================== -->
+<div id="galleryDropOverlay" class="gallery-dropzone-overlay" hidden aria-hidden="true">
+  <div class="gallery-dropzone-inner">
+    <div class="gallery-dropzone-icon" aria-hidden="true">📎</div>
+    <strong><%= t('adminGallery.dropOverlayTitle') %></strong>
+    <p><%= t('adminGallery.dropOverlaySub') %></p>
+  </div>
+</div>
+
+<!-- ======================================================================
+     ODAK NOKTASI SEÇİCİ MODALI
+     ====================================================================== -->
+<div id="galleryFocusModal" class="gallery-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="galleryFocusModalTitle" hidden>
+  <div class="gallery-modal-dialog gallery-focus-dialog">
+    <header class="gallery-modal-header">
+      <h2 id="galleryFocusModalTitle" class="gallery-modal-title">🎯 <%= t('adminGallery.focusModalTitle') %></h2>
+      <button type="button" class="btn btn-secondary btn-xs" id="galleryFocusCloseBtn" data-fx="off" aria-label="<%= t('adminGallery.focusCancelBtn') %>">✕</button>
+    </header>
+    <p class="gallery-modal-desc"><%= t('adminGallery.focusModalDesc') %></p>
+
+    <div class="gallery-focus-workspace">
+      <div class="gallery-focus-stage" id="galleryFocusStage" tabindex="0">
+        <img id="galleryFocusSourceImg" src="" alt="" draggable="false" />
+        <span id="galleryFocusCrosshair" class="gallery-focus-crosshair" style="left: 50%; top: 50%;" aria-hidden="true"></span>
+      </div>
+
+      <div class="gallery-focus-previews">
+        <div class="gallery-focus-preview-box">
+          <span class="gallery-focus-preview-label"><%= t('adminGallery.focusPreviewPortrait') %></span>
+          <div class="gallery-focus-sample gallery-focus-sample--portrait">
+            <img id="galleryFocusSamplePortrait" src="" alt="" />
+          </div>
+        </div>
+        <div class="gallery-focus-preview-box">
+          <span class="gallery-focus-preview-label"><%= t('adminGallery.focusPreviewStandard') %></span>
+          <div class="gallery-focus-sample gallery-focus-sample--standard">
+            <img id="galleryFocusSampleStandard" src="" alt="" />
+          </div>
+        </div>
+        <div class="gallery-focus-preview-box">
+          <span class="gallery-focus-preview-label"><%= t('adminGallery.focusPreviewWide') %></span>
+          <div class="gallery-focus-sample gallery-focus-sample--wide">
+            <img id="galleryFocusSampleWide" src="" alt="" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="gallery-modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" id="galleryFocusCancelBtn" data-fx="off"><%= t('adminGallery.focusCancelBtn') %></button>
+      <button type="button" class="btn btn-primary btn-sm" id="galleryFocusSaveBtn"><%= t('adminGallery.focusSaveBtn') %></button>
+    </footer>
+  </div>
+</div>
+
+<!-- ======================================================================
+     TARAYICI VİDEO KIRPMA VE HAZIRLAMA EDİTÖRÜ MODALI
+     ====================================================================== -->
+<div id="galleryTrimModal" class="gallery-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="galleryTrimModalTitle" hidden>
+  <div class="gallery-modal-dialog gallery-trim-dialog">
+    <header class="gallery-modal-header">
+      <div>
+        <h2 id="galleryTrimModalTitle" class="gallery-modal-title">✂️ <%= t('adminGallery.trimModalTitle') %></h2>
+        <p class="gallery-modal-desc"><%= t('adminGallery.trimModalSubtitle') %></p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-xs" id="galleryTrimCloseBtn" data-fx="off" aria-label="<%= t('adminGallery.trimCancelBtn') %>">✕</button>
+    </header>
+
+    <div id="trimUnsupportedBanner" class="alert alert-danger" role="alert" hidden>
+      <%= t('adminGallery.trimUnsupportedWarn') %>
+    </div>
+
+    <div class="gallery-trim-body">
+      <div class="gallery-trim-video-col">
+        <div class="gallery-trim-video-wrap" id="trimVideoFocusWrap">
+          <video id="trimPreviewVideo" class="gallery-trim-video" muted playsinline preload="auto"></video>
+          <span id="trimFocusCrosshair" class="gallery-focus-crosshair" style="left: 50%; top: 50%;" aria-hidden="true"></span>
+        </div>
+
+        <div class="gallery-trim-transport">
+          <button type="button" id="trimPlayToggleBtn" class="btn btn-secondary btn-xs" data-fx="off">▶ <%= t('adminGallery.trimPlayBtn') %></button>
+          <span id="trimCurrentTimeText" class="gallery-trim-time">00:00.0</span>
+          <span id="trimRangeSummaryText" class="gallery-trim-range-summary"></span>
+        </div>
+
+        <!-- Çift Tutamaçlı Film Şeridi Zaman Çubuğu -->
+        <div class="gallery-trim-timeline" id="trimTimeline" role="group" aria-label="<%= t('adminGallery.trimModalTitle') %>">
+          <div class="gallery-trim-filmstrip" id="trimFilmstrip" aria-hidden="true"></div>
+          <div class="gallery-trim-shade gallery-trim-shade--left" id="trimShadeLeft"></div>
+          <div class="gallery-trim-shade gallery-trim-shade--right" id="trimShadeRight"></div>
+          <div class="gallery-trim-window" id="trimWindow">
+            <button
+              type="button"
+              class="gallery-trim-handle gallery-trim-handle--start"
+              id="trimStartHandle"
+              data-fx="off"
+              aria-label="<%= t('adminGallery.trimStartHandleAria') %>"
+            ></button>
+            <button
+              type="button"
+              class="gallery-trim-handle gallery-trim-handle--end"
+              id="trimEndHandle"
+              data-fx="off"
+              aria-label="<%= t('adminGallery.trimEndHandleAria') %>"
+            ></button>
+          </div>
+          <div class="gallery-trim-playhead" id="trimPlayhead" aria-hidden="true"></div>
+        </div>
+
+        <p id="trimFocusHintText" class="gallery-trim-focus-hint">
+          <%= t('adminGallery.trimFocusHint').replace('{x}', '50').replace('{y}', '50') %>
+        </p>
+      </div>
+
+      <div class="gallery-trim-controls-col">
+        <div class="gallery-trim-panel-box">
+          <span class="gallery-trim-label"><%= t('adminGallery.trimPosterLabel') %></span>
+          <div class="gallery-trim-poster-row">
+            <img id="trimPosterPreview" class="gallery-trim-poster-img" src="" alt="" />
+            <button type="button" id="trimSetPosterBtn" class="btn btn-secondary btn-xs" data-fx="off">
+              📸 <%= t('adminGallery.trimSetPosterBtn') %>
+            </button>
+          </div>
+        </div>
+
+        <div class="gallery-trim-panel-box">
+          <label class="gallery-trim-label" for="trimQualitySelect"><%= t('adminGallery.trimQualityLabel') %></label>
+          <select id="trimQualitySelect" class="form-control">
+            <option value="low"><%= t('adminGallery.trimQualityLow') %></option>
+            <option value="medium" selected><%= t('adminGallery.trimQualityMedium') %></option>
+            <option value="high"><%= t('adminGallery.trimQualityHigh') %></option>
+          </select>
+          <p id="trimEstimatedSizeText" class="gallery-trim-estimate"></p>
+        </div>
+
+        <div id="trimEncodingProgressBox" class="gallery-trim-progress-box" hidden>
+          <div class="gallery-trim-progress-row">
+            <strong id="trimEncodingStatusText"><%= t('adminGallery.trimEncodingStatus') %></strong>
+            <span id="trimEncodingEtaText"></span>
+          </div>
+          <div class="admin-gallery-quota-track">
+            <div id="trimEncodingBarFill" class="admin-gallery-quota-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="gallery-modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" id="galleryTrimCancelBtn" data-fx="off"><%= t('adminGallery.trimCancelBtn') %></button>
+      <button type="button" class="btn btn-primary btn-sm" id="galleryTrimPrepareBtn"><%= t('adminGallery.trimPrepareBtn') %></button>
+    </footer>
+  </div>
+</div>
+
+<!-- ======================================================================
+     HALKA AÇIK GÖRÜNÜM ÖNİZLEME MODALI
+     ====================================================================== -->
+<div id="galleryPreviewModal" class="gallery-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="galleryPreviewModalTitle" hidden>
+  <div class="gallery-modal-dialog gallery-preview-dialog">
+    <header class="gallery-modal-header">
+      <div>
+        <h2 id="galleryPreviewModalTitle" class="gallery-modal-title">👁️ <%= t('adminGallery.previewModalTitle') %></h2>
+        <p class="gallery-modal-desc"><%= t('adminGallery.previewModalDesc') %></p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-xs" id="galleryPreviewCloseBtn" data-fx="off" aria-label="<%= t('adminGallery.previewCloseBtn') %>">✕</button>
+    </header>
+
+    <div id="galleryPreviewMount" class="gallery-preview-mount">
+      <% if (Array.isArray(galleryItems) && galleryItems.length > 0) { %>
+        <%- include('../partials/memories-belt', { galleryItems, galleryBeltConfig, previewMode: true }) %>
+      <% } else { %>
+        <p class="gallery-preview-empty"><%= t('adminGallery.previewModalEmpty') %></p>
+      <% } %>
+    </div>
+
+    <footer class="gallery-modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" id="galleryPreviewFooterCloseBtn" data-fx="off"><%= t('adminGallery.previewCloseBtn') %></button>
+    </footer>
+  </div>
+</div>
+
+<%- include('../partials/orbital-loader') %>
+<%- include('../layouts/footer', { isAdminGalleryPage: true }) %>

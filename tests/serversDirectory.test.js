@@ -970,11 +970,11 @@ test('menu visibility, zero hardcoded hex colors outside theme.css, TR/EN locale
   assert.deepEqual(Object.keys(tr.servers).sort(), Object.keys(en.servers).sort());
   assert.deepEqual(Object.keys(tr.adminServers).sort(), Object.keys(en.adminServers).sort());
 
-  // Gizlilik politikası TR & EN v1.2 güncellemesi
+  // Gizlilik politikası TR & EN v1.2+ güncellemesi
   const privTr = fs.readFileSync(path.join(rootDir, 'content/legal/tr/gizlilik-politikasi.md'), 'utf8');
   const privEn = fs.readFileSync(path.join(rootDir, 'content/legal/en/gizlilik-politikasi.md'), 'utf8');
-  assert.ok(privTr.includes('version: 1.2'));
+  assert.match(privTr, /version:\s*1\.[2-9]/);
   assert.ok(privTr.includes('cdn.discordapp.com'));
-  assert.ok(privEn.includes('version: 1.2'));
+  assert.match(privEn, /version:\s*1\.[2-9]/);
   assert.ok(privEn.includes('cdn.discordapp.com'));
 });

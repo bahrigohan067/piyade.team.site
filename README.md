@@ -367,6 +367,28 @@ Giriş yapmış tüm üyeler (kayıtlı Discord üyeleri ve aktif Google/Site ü
 
 ---
 
+## 📸 Anılarımız (Anasayfa Infinite Moving Cards ve `/yonetim/anilar`)
+
+Anasayfada **"Sunucuda En Çok Oynanan Oyunlar"** bölümünün hemen üstünde, girişsiz ziyaretçiler dahil herkese açık **Anılarımız** bölümü yer alır. Kartların içinde hiç yazı, rozet veya ikon bulunmaz; yalnızca fotoğraf ve kısa sessiz videolar tam kart yüzeyi kaplayacak biçimde saf Vanilla JS + CSS ile Nexus UI **Infinite Moving Cards** motoruyla akar.
+
+### 1. Sınırlar, Kota ve Depolama
+- **Kayıt Yeri:** `${RAILWAY_VOLUME_MOUNT_PATH}/gallery/` (`index.json` + `.bak`, `files/` ve içeriksiz 1 yıllık `audit.jsonl`).
+- **Kotalar:** En fazla **50 öğe**, toplam **400 MB** depolama sınırı ve sunucu hacmi **%90** dolduğunda yeni yüklemeler güvenlik gereği durdurulur.
+- **Dosya Limitleri:** Fotoğraf en fazla **3 MB** (istemcide uzun kenar `1280px` WebP/JPEG küçültme + sunucuda `<=4096px` ve JPEG EXIF temizliği), video en fazla **10 saniye** ve **12 MB** (MP4 veya WebM, kapak görseli `<=300 KB` zorunlu).
+- **Sunucu Güvenliği:** Yükleme sırasında magic-byte doğrulaması (SVG, GIF, HTML, EXE ve uzantı-içerik uyuşmazlığı reddedilir), MP4 (`mvhd`) ve WebM (EBML `Info/Duration`) sunucu tarafı süre savunması, CSRF, tek kullanımlık idempotency anahtarı ve kullanıcı başına saatte **40 yükleme** hız sınırı uygulanır.
+- **Herkese Açık Servis:** `GET /anilar/api/liste` (yalnızca güvenli alanlar, ETag/304) ve `GET /anilar/dosya/:ad` (sıkı dosya adı deseni, `X-Content-Type-Options: nosniff`, `immutable`, HTTP `Range 206` video akışı). `/robots.txt` içinde `Disallow: /anilar/` yer alır.
+
+### 2. Yönetim Paneli (`/yonetim/anilar`) ve Tarayıcı Video Kırpma Gereksinimi
+- **Yetki:** Yalnızca Discord oturumlu ve Bot API'den her istekte taze doğrulanan **Developer** veya **Yönetmenlik** rolleri erişebilir (ziyaretçiler, normal üyeler, Google üyeleri ve Community Official `404` alır).
+- **Video Kırpma Editörü:** 10 saniyeden uzun, 12 MB'tan büyük veya `.mov` dosyalar için sunucuda `ffmpeg` veya ek npm paketi olmadan doğrudan tarayıcıda çalışan kırpma editörü (`<canvas>` + `canvas.captureStream(30)` + `MediaRecorder`) açılır (`1–10 sn` çift tutamaç, 12 karelik film şeridi, kapak karesi seçimi, odak noktası ve 3 kalite seçeneği: `1.2 / 2.5 / 4 Mbps`). Çıktı `12 MB`'ı aşarsa otomatik olarak 1 kalite kademesi düşürüp bir kez yeniden dener.
+- **Tarayıcı Gereksinimi:** Video kırpma ve yeniden kodlama için **masaüstü Chrome veya Edge** önerilir. `MediaRecorder` / `captureStream` desteklemeyen tarayıcılarda kırpma editörü net uyarı gösterir ve yalnızca `<=10 sn` ve `<=12 MB` MP4/WebM dosyalarının doğrudan yüklenmesine izin verir.
+
+### 3. Minimal CSP Genişletmesi ve Gizlilik
+- **CSP (`server.js`):** İstemci tarafı fotoğraf/video önizlemesi ve kırpma editörü `URL.createObjectURL` kullandığı için Helmet Content-Security-Policy başlığında yalnızca `img-src` listesine `'blob:'` eklenmiş ve `media-src: ["'self'", 'blob:']` tanımlanmıştır; başka hiçbir üçüncü taraf kaynağa izin verilmemiştir.
+- **Gizlilik ve Kaldırma:** Yalnızca izinli veya oyun içi görüntüler yüklenmelidir (gerçek kişi yüzü veya çocuk içeren görüntülerde açık izin gerekir). Bölüm altındaki sade bildirim doğrudan `/yasal/kvkk-basvuru` sayfasına bağlanır.
+
+---
+
 ## 🧹 Volume / Disk Temizlik Notu
 
 > **Not:** Volume'daki eski veriler elle silinebilir (`data/warriors.json`, `data/warriors.json.bak`, `data/roblox-avatars-cache.json` ve varsa eski özel görseller). Bu dosyalara ait kodlar projeden tamamen kaldırılmıştır; uygulama açılışında veya çalışma zamanında bu dosyalar okunmaz ve yazılmaz.

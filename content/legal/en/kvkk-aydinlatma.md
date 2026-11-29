@@ -1,7 +1,7 @@
 ---
 title: KVKK Privacy Notice
-version: 1.2
-lastUpdated: 2026-11-26
+version: 1.3
+lastUpdated: 2026-11-29
 ---
 
 # Personal Data Protection Law (KVKK) Privacy Notice
@@ -34,6 +34,7 @@ For Discord members, the website fetches membership and game data on demand from
 - **Session, Cookie & Browser Storage Data:** Strictly necessary session cookie (`piyade.sid`), 90-day rotating "remember me" cookie (`pw_remember`) for Google site members (only validator SHA-256 digest and device label stored server-side; up to 5 devices), language cookie (`lang`), and UI preferences (`localStorage` / `sessionStorage`). See our [Cookie Policy](/en/yasal/cerez-politikasi).
 - **Transaction Security & Error Logs:** Volatile in-memory (RAM-only) IP counters for rate limiting (never written to disk) and sanitized technical error logs with secrets/tokens masked.
 - **KVKK Requests & Abuse Reports:** Contact details, descriptions, evidence images, and tracking codes submitted through the [KVKK Request Form](/en/yasal/kvkk-basvuru) or [Abuse Reporting System](/en/bildir).
+- **Memories Section (Homepage Media Belt):** In-game or permitted photos and short silent videos publicly displayed on the homepage and uploaded exclusively by authorized staff (Developer/Management; stored under `gallery/files/` with JPEG EXIF metadata stripped). Images featuring identifiable real faces or minors require explicit consent, and removal can be requested at any time via the [KVKK Request Form](/en/yasal/kvkk-basvuru).
 
 ## 3. Purposes of Processing
 
@@ -84,6 +85,7 @@ Cross-border transfer safeguards under KVKK Article 9 are presented separately i
 | Monthly game activity duration (Bot API) | Current calendar month only | Automatic reset on 1st of month (TRT) |
 | KVKK application records & audit log | **{{KVKK_RETENTION_DAYS}} days** (~{{KVKK_RETENTION_YEARS}} yrs) | Secure deletion upon expiry |
 | Abuse/DMCA report records & evidence images | **{{REPORT_RETENTION_DAYS}} days** | Secure deletion upon expiry |
+| Memories section media files (`gallery/files/`) & contentless audit log (`gallery/audit.jsonl`) | Media kept until removed by management; audit log **1 year** | Permanently deleted from disk immediately upon staff removal or approved KVKK removal request |
 
 ## 7. Minors and Children's Privacy
 

@@ -65,6 +65,7 @@ function createServerApp() {
           imgSrc: [
             "'self'",
             'data:',
+            'blob:',
             'https://cdn.discordapp.com',
             'https://tr.rbxcdn.com',
             'https://t0.rbxcdn.com',
@@ -79,6 +80,7 @@ function createServerApp() {
             'https://t9.rbxcdn.com',
             'https://*.rbxcdn.com',
           ],
+          mediaSrc: ["'self'", 'blob:'],
           scriptSrc: ["'self'", "'unsafe-inline'"],
           scriptSrcAttr: ["'unsafe-inline'"],
           connectSrc: ["'self'"],

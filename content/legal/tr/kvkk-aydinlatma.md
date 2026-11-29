@@ -1,7 +1,7 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.2
-lastUpdated: 2026-11-26
+version: 1.3
+lastUpdated: 2026-11-29
 ---
 
 # Kişisel Verilerin Korunması Kanunu (KVKK) Aydınlatma Metni
@@ -34,6 +34,7 @@ Web sitesi Discord üyeleri için bağlı Discord botunun dahili REST API’sini
 - **Oturum, Çerez ve Tarayıcı Depolama Verileri:** Zorunlu oturum çerezi (`piyade.sid`), Google site üyeleri için 90 günlük döndürülen "beni hatırla" çerezi (`pw_remember` — sunucuda yalnızca belirteç özeti ve cihaz etiketi tutulur, en fazla 5 cihaz), dil tercihi çerezi (`lang`) ile arayüz tercihleriniz (`localStorage` / `sessionStorage`). Ayrıntılı tablo [Çerez Politikası](/yasal/cerez-politikasi) sayfasındadır.
 - **İşlem Güvenliği ve Hata Kayıtları:** Hız sınırlayıcı (rate limiter) için yalnızca geçici bellek (RAM) üzerinde tutulan IP sayaçları (diske yazılmaz) ve teknik arıza takibi için gizli anahtarları maskelenmiş hata kodları.
 - **KVKK Başvuruları ve İhlal Bildirimleri:** [KVKK Başvuru Formu](/yasal/kvkk-basvuru) veya [İhlal Bildirim Sistemi](/bildir) üzerinden gönderdiğiniz ad/iletişim bilgileri, açıklamalar, kanıt görselleri ve takip kodları.
+- **Anılarımız Bölümü (Anasayfa Medya Şeridi):** Anasayfada herkese açık olarak gösterilen ve yalnızca yetkili yönetim (Developer/Yönetmenlik) tarafından yüklenen oyun içi veya izinli fotoğraf/kısa videolar (`gallery/files/`, JPEG EXIF üstverisi temizlenir). Gerçek kişi yüzü veya reşit olmayan birey içeren görüntüler yalnızca açık izinle yayınlanır; bu bölümdeki bir görüntünün kaldırılmasını [KVKK Başvuru Formu](/yasal/kvkk-basvuru) ile her zaman talep edebilirsiniz.
 
 ## 3. Kişisel Verilerin İşlenme Amaçları
 
@@ -84,6 +85,7 @@ Yurt dışına aktarımların KVKK m.9 kapsamındaki güncel hukuki dayanağı (
 | Aylık oyun etkinliği süresi (Bot API) | Yalnızca bulunulan ay | Her ayın 1’inde (TSİ) otomatik sıfırlama |
 | KVKK başvuru kayıtları ve denetim kaydı | **{{KVKK_RETENTION_DAYS}} gün** (~{{KVKK_RETENTION_YEARS}} yıl) | Yapılandırma süresinin dolumunda güvenli silme |
 | İhlal/DMCA bildirim kayıtları ve kanıt görselleri | **{{REPORT_RETENTION_DAYS}} gün** | Yapılandırma süresinin dolumunda güvenli silme |
+| Anılarımız fotoğraf/video medyaları (`gallery/files/`) ve içeriksiz denetim kaydı (`gallery/audit.jsonl`) | Medyalar yönetim kaldırana dek; denetim kaydı **1 yıl** | Yönetim sildiğinde veya KVKK kaldırma talebi onaylandığında diskten derhal kalıcı silme |
 
 ## 7. Çocukların ve Reşit Olmayanların Gizliliği
 

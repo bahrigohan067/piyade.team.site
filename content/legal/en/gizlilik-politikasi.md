@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
-version: 1.2
-lastUpdated: 2026-11-28
+version: 1.3
+lastUpdated: 2026-11-29
 ---
 
 # Privacy Policy (Website & Discord Bot)
@@ -21,6 +21,7 @@ Our website runs on a **"thin client"** architecture:
 3. **Monthly Game Activity & Privacy Opt-Out:** Only current-month play duration is summed and reset on the 1st of every month. Members who disable tracking (`tracking: false`) in Discord are never counted or displayed.
 4. **Google Sign-In, Direct Site Membership & Warning History:** Users without Discord may sign in with Google OpenID Connect (`sub`, email, name — Google profile photos are never stored), use the optional "remember me" cookie (`pw_remember`, max 5 devices), optionally display game usernames on their chat profile card, and are subject to site member disciplinary rules. Warning records and contentless audit entries are retained for **12 months** (365 days) after expiry/amnesty/cancellation, and staff-only evidence files are retained for at most **6 months** (180 days) before automatic daily deletion. Deleting your account immediately removes personal warning links and evidence files, leaving only an identity-free audit line.
 5. **Our Servers Showcase (`/sunucular`):** This section processes no personal data; it only queries Discord's publicly accessible invite endpoints for server names, icons/banners, and member/online counts. Server images are loaded directly from Discord's CDN (`cdn.discordapp.com`), and "Go to server" links take you to Discord. Server names, descriptions, and tags displayed on cards are third-party content controlled by the respective server owners.
+6. **Memories Section (Homepage & `/anilar/*`):** A public photo and silent short-video strip displayed on the homepage for all visitors (including logged-out visitors). Only authorized staff freshly verified via Bot API (Developer and Management roles) may upload or remove items; EXIF location/camera metadata is stripped from uploaded images before saving. Staff only publish in-game captures or permitted visuals (explicit consent is required for identifiable real faces or minors). Published memories remain until removed by management; you may request removal of any image or clip at any time via the [KVKK Request Form](/en/yasal/kvkk-basvuru).
 
 ## 3. Chat Privacy (`CHAT_ENABLED`: General Chat Group & Private DMs)
 
@@ -34,7 +35,7 @@ Our website runs on a **"thin client"** architecture:
 
 ## 4. Storage on Disk Volume vs. Memory
 
-- **Persistent Volume (`RAILWAY_VOLUME_MOUNT_PATH`):** Sessions (`sessions/`), Google member accounts (`members/`), site member warning records and staff-only evidence (`warnings/`), chat and moderation files (`chat/`), KVKK applications (`legal/`), and abuse reports/evidence (`reports/`). Chat attachments, warning evidence, and report evidence are NEVER placed in public static directories and require server-side authorization.
+- **Persistent Volume (`RAILWAY_VOLUME_MOUNT_PATH`):** Sessions (`sessions/`), Google member accounts (`members/`), site member warning records and staff-only evidence (`warnings/`), chat and moderation files (`chat/`), Memories gallery media and contentless audit log (`gallery/`), KVKK applications (`legal/`), and abuse reports/evidence (`reports/`). Chat attachments, warning evidence, and report evidence are NEVER placed in public static directories and require server-side authorization.
 - **In-Memory Only (RAM):** Rate limiter IP/user counters and short-lived API caches (60s–5m) stay strictly in volatile RAM and are never written to disk.
 - **Error Logs:** Record only HTTP method, path, 8-char error code, and masked stack traces; secrets, session cookies, and chat message contents are never logged.
 

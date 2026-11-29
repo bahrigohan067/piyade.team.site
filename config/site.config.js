@@ -37,6 +37,8 @@ function computeAssetVersion(baseVersion = '2.2.0', publicDirOverride = null) {
       'js/profile-google.js',
       'js/servers-carousel.js',
       'js/admin-servers.js',
+      'js/ui-file.js',
+      'js/ui-dialog.js',
     ];
     for (const rel of trackedFiles) {
       const fullPath = path.join(publicDir, rel);

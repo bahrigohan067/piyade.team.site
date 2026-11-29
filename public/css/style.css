@@ -1303,6 +1303,590 @@ code {
   margin-top: 0.35rem;
 }
 
+/* ============================================================================
+ * TEMA UYUMLU TÜM FORM KONTROLLERİ (Checkbox, Radio, Select, Range, Color,
+ * Date/Time, Number, Progress, Meter, Textarea, Autofill, File Picker, Dialog)
+ * ============================================================================ */
+::selection {
+  background: var(--control-selection-bg);
+  color: var(--control-selection-text);
+}
+
+input,
+textarea,
+select {
+  color-scheme: dark;
+  caret-color: var(--border-focus);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--control-autofill-bg) inset;
+  box-shadow: 0 0 0 1000px var(--control-autofill-bg) inset;
+  transition: background-color 9999s ease-in-out 0s;
+  caret-color: var(--border-focus);
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="url"]:hover,
+input[type="search"]:hover,
+input[type="password"]:hover,
+input[type="number"]:hover,
+input[type="date"]:hover,
+input[type="time"]:hover,
+input[type="datetime-local"]:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--control-border-hover);
+}
+
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="number"] {
+  background: var(--control-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  font-family: inherit;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.86) hue-rotate(215deg);
+  opacity: 0.82;
+  cursor: pointer;
+}
+
+textarea {
+  resize: vertical;
+}
+
+textarea::-webkit-resizer {
+  background: transparent;
+}
+
+/* Açılır Liste (Select) — Özel ok simgesi ve koyu seçenek listesi */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  color: var(--text-primary);
+  background-color: var(--control-bg);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--control-chevron-color) 50%),
+    linear-gradient(135deg, var(--control-chevron-color) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 2.4rem;
+  cursor: pointer;
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+select:focus {
+  border-color: var(--border-focus);
+  box-shadow: var(--focus-ring-shadow);
+  outline: none;
+}
+
+select:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+select option,
+select optgroup {
+  background-color: var(--control-option-bg);
+  color: var(--text-primary);
+}
+
+/* Onay Kutusu (Checkbox) — 20px yuvarlatılmış kare, degrade dolgu, çizilen tik */
+input[type="checkbox"]:not(.reg-game-checkbox):not(.sr-only):not([data-native-control="off"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--control-border);
+  background: var(--control-bg);
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+input[type="checkbox"]:not(.reg-game-checkbox):not(.sr-only):not([data-native-control="off"])::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--text-primary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.4L6.4 11.8L13 4.4' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.4L6.4 11.8L13 4.4' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transition: clip-path 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.14s ease;
+}
+
+input[type="checkbox"]:not(.reg-game-checkbox):not(.sr-only):not([data-native-control="off"]):hover:not(:disabled) {
+  border-color: var(--control-border-hover);
+  background: var(--control-bg-hover);
+}
+
+input[type="checkbox"]:not(.reg-game-checkbox):not(.sr-only):not([data-native-control="off"]):checked,
+input[type="checkbox"]:not(.reg-game-checkbox):not(.sr-only):not([data-native-control="off"]):indeterminate {
+  background: var(--control-checked-bg);
+  border-color: transparent;
+  box-shadow: var(--control-checked-glow);
+}
+
+input[type="checkbox"]:not(.reg-game-checkbox):not(.sr-only):not([data-native-control="off"]):checked::after {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+
+input[type="checkbox"]:not(.reg-game-checkbox):not(.sr-only):not([data-native-control="off"]):indeterminate::after {
+  -webkit-mask: none;
+  mask: none;
+  width: 10px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+
+input[type="checkbox"]:not(.reg-game-checkbox):not(.sr-only):not([data-native-control="off"]):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: var(--control-disabled-bg);
+  border-color: var(--control-disabled-border);
+  box-shadow: none;
+}
+
+/* Radyo Düğmesi (Radio) — Halka + içte parlayan nokta */
+input[type="radio"]:not(.reg-gender-radio):not(.sr-only):not([data-native-control="off"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--control-border);
+  background: var(--control-bg);
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+input[type="radio"]:not(.reg-gender-radio):not(.sr-only):not([data-native-control="off"])::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--text-primary);
+  transform: scale(0);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+input[type="radio"]:not(.reg-gender-radio):not(.sr-only):not([data-native-control="off"]):hover:not(:disabled) {
+  border-color: var(--control-border-hover);
+  background: var(--control-bg-hover);
+}
+
+input[type="radio"]:not(.reg-gender-radio):not(.sr-only):not([data-native-control="off"]):checked {
+  background: var(--control-checked-bg);
+  border-color: transparent;
+  box-shadow: var(--control-checked-glow);
+}
+
+input[type="radio"]:not(.reg-gender-radio):not(.sr-only):not([data-native-control="off"]):checked::after {
+  transform: scale(1);
+}
+
+input[type="radio"]:not(.reg-gender-radio):not(.sr-only):not([data-native-control="off"]):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: var(--control-disabled-bg);
+  border-color: var(--control-disabled-border);
+  box-shadow: none;
+}
+
+/* Aralık Çubuğu (Range) — Degrade dolgu + parlayan topuz */
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--color-accent) 0%,
+    var(--border-focus) var(--range-pct, 50%),
+    var(--control-range-track) var(--range-pct, 50%),
+    var(--control-range-track) 100%
+  );
+  border: 1px solid var(--border-subtle);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: var(--radius-full);
+  background: var(--control-range-thumb-bg);
+  border: 2px solid var(--control-range-thumb-border);
+  box-shadow: var(--control-range-thumb-glow);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--control-range-track);
+  border: 1px solid var(--border-subtle);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--control-range-fill);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--control-range-thumb-bg);
+  border: 2px solid var(--control-range-thumb-border);
+  box-shadow: var(--control-range-thumb-glow);
+  transition: transform var(--transition-fast);
+}
+
+/* Renk Seçici (Color) — Yuvarlak cam örnek */
+input[type="color"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--control-border);
+  background: var(--control-bg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input[type="color"]:hover {
+  border-color: var(--control-border-hover);
+  transform: scale(1.06);
+  box-shadow: var(--control-checked-glow);
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: var(--radius-full);
+}
+
+input[type="color"]::-moz-color-swatch {
+  border: none;
+  border-radius: var(--radius-full);
+}
+
+/* İlerleme & Ölçüm Çubukları (Progress & Meter) */
+progress,
+meter {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--control-range-track);
+  border: 1px solid var(--border-subtle);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--control-range-track);
+  border-radius: var(--radius-full);
+}
+
+progress::-webkit-progress-value {
+  background: var(--control-range-fill);
+  border-radius: var(--radius-full);
+}
+
+progress::-moz-progress-bar {
+  background: var(--control-range-fill);
+  border-radius: var(--radius-full);
+}
+
+meter::-webkit-meter-bar {
+  background: var(--control-range-track);
+  border-radius: var(--radius-full);
+  border: none;
+}
+
+meter::-webkit-meter-optimum-value {
+  background: var(--gradient-btn-success);
+  border-radius: var(--radius-full);
+}
+
+meter::-webkit-meter-suboptimum-value {
+  background: var(--color-warning);
+  border-radius: var(--radius-full);
+}
+
+meter::-webkit-meter-even-less-good-value {
+  background: var(--gradient-btn-danger);
+  border-radius: var(--radius-full);
+}
+
+/* Kutusuz Tema Uyumlu Dosya Seçimi (ui-file.js) */
+.ui-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  min-height: 36px;
+  padding: 0.25rem 0;
+  background: transparent;
+  border: none;
+}
+
+.ui-file-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ui-file-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.1rem;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  color: var(--ui-file-link-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--transition-fast), text-shadow var(--transition-fast);
+}
+
+.ui-file-trigger-text {
+  text-decoration: underline;
+  text-decoration-color: var(--ui-file-underline);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--transition-fast);
+}
+
+.ui-file-trigger:hover {
+  color: var(--ui-file-link-hover);
+  text-shadow: var(--ui-file-glow);
+}
+
+.ui-file-trigger:hover .ui-file-trigger-text {
+  text-decoration-color: var(--border-focus);
+}
+
+.ui-file-native:focus-visible + .ui-file-trigger {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 3px;
+  box-shadow: var(--focus-ring-shadow);
+  color: var(--ui-file-link-hover);
+}
+
+.ui-file-status {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.ui-file-status.has-file {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ui-file-clear {
+  background: transparent;
+  border: none;
+  padding: 0.15rem 0.35rem;
+  margin: 0;
+  border-radius: var(--radius-xs);
+  color: var(--color-danger-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.ui-file-clear:hover {
+  color: var(--color-danger);
+  text-decoration: underline;
+}
+
+.ui-file-hint {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.ui-file.is-disabled .ui-file-trigger {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Tema Uyumlu Özel Onay / Bilgi Diyaloğu (ui-dialog.js) */
+.ui-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: var(--ui-dialog-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.ui-dialog-backdrop.is-open {
+  opacity: 1;
+}
+
+.ui-dialog-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 1.45rem 1.5rem 1.35rem;
+  border-radius: var(--radius-md);
+  background: var(--ui-dialog-bg);
+  border: 1px solid var(--ui-dialog-border);
+  box-shadow: var(--shadow-lg), var(--shadow-accent);
+  transform: translateY(8px) scale(0.97);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ui-dialog-backdrop.is-open .ui-dialog-card {
+  transform: translateY(0) scale(1);
+}
+
+.ui-dialog-card.is-danger {
+  border-color: var(--ui-dialog-danger-border);
+  box-shadow: var(--shadow-lg), var(--shadow-danger);
+}
+
+.ui-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.ui-dialog-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--color-purple-badge-bg);
+  border: 1px solid var(--color-purple-badge-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.ui-dialog-icon.is-danger {
+  background: var(--color-danger-light);
+  border-color: var(--color-danger-border);
+}
+
+.ui-dialog-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.ui-dialog-message {
+  margin: 0 0 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.ui-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
 /* ==========================================
  * BİLDİRİM VE UYARI KUTULARI (ALERTS)
  * ========================================== */
@@ -6762,12 +7346,8 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-color-input {
-  width: 34px;
-  height: 28px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
+  width: 30px;
+  height: 30px;
 }
 
 .chat-color-remove-btn {

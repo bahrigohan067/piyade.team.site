@@ -323,6 +323,19 @@ function verifyServerStartupWithFakeEnv() {
   });
 }
 
+function verifyNativeControlsAndDialogs() {
+  logStep('6/6', 'Yerel form kontrolleri, dosya seçimi ve tarayıcı diyalogları (check-native-controls) doğrulanıyor...');
+  const { runCheck } = require(path.join(ROOT_DIR, 'scripts', 'check-native-controls'));
+  const result = runCheck(ROOT_DIR);
+  if (!result.ok) {
+    result.issues.forEach((msg) => console.error(`  - ${msg}`));
+    throw new Error(`Yerel kontrol denetimi ${result.issues.length} sorun buldu.`);
+  }
+  console.log(
+    `✅ Yerel kontrol denetimi geçti (${result.checkedViews} view, ${result.checkedJs} JS; 0 stilsiz kontrol, 0 alert/confirm/prompt).`
+  );
+}
+
 (async () => {
   try {
     console.log('================================================================');
@@ -333,6 +346,7 @@ function verifyServerStartupWithFakeEnv() {
     await verifyMissingEnvBehavior();
     verifySessionStoreVolumePath();
     await verifyServerStartupWithFakeEnv();
+    verifyNativeControlsAndDialogs();
     console.log('\n================================================================');
     console.log('🎉 TÜM KONTROLLER BAŞARIYLA GEÇTİ! (verify:clean: BAŞARILI)');
     console.log('================================================================');

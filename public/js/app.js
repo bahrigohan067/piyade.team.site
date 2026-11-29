@@ -193,10 +193,24 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const confirmMsg = form.getAttribute('data-confirm');
-      if (confirmMsg && !window.confirm(confirmMsg)) {
+      if (confirmMsg && form.dataset.confirmApproved !== 'true') {
         e.preventDefault();
+        const isDanger = Boolean(form.querySelector('.btn-danger[type="submit"]'));
+        const variant = form.getAttribute('data-confirm-variant') || (isDanger ? 'danger' : 'default');
+        if (typeof window.confirmDialog === 'function') {
+          window.confirmDialog({ message: confirmMsg, variant }).then((accepted) => {
+            if (!accepted) return;
+            form.dataset.confirmApproved = 'true';
+            if (typeof form.requestSubmit === 'function') {
+              form.requestSubmit();
+            } else {
+              form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            }
+          });
+        }
         return;
       }
+      form.dataset.confirmApproved = 'false';
 
       form.dataset.submitted = 'true';
       const submitBtn = form.querySelector('button[type="submit"]');

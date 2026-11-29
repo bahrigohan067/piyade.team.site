@@ -155,6 +155,7 @@
     if (files.length > maxFiles) {
       showError(i18n.errMaxFiles);
       fileInput.value = '';
+      if (window.UiFile && typeof window.UiFile.refresh === 'function') window.UiFile.refresh(fileInput);
       return;
     }
 
@@ -163,6 +164,7 @@
         showError(i18n.errFileTooLarge);
         fileInput.value = '';
         fileList.replaceChildren();
+        if (window.UiFile && typeof window.UiFile.refresh === 'function') window.UiFile.refresh(fileInput);
         return;
       }
       const chip = document.createElement('span');

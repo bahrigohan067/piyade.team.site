@@ -9,6 +9,9 @@
  */
 
 :root {
+  color-scheme: dark;
+  accent-color: var(--color-accent);
+
   /* ============================================================================
    * 1. ANA RENKLER VE AKŞANLAR (Blue, Indigo, Violet)
    * ============================================================================ */
@@ -456,4 +459,36 @@
   --social-strip-border: rgba(255, 255, 255, 0.09);
   --social-pill-bg: rgba(255, 255, 255, 0.04);
   --social-pill-hover-bg: rgba(18, 22, 38, 0.94);
+
+  /* ============================================================================
+   * 15. TÜM FORM KONTROLLERİ, DOSYA SEÇİMİ VE ÖZEL DİYALOG DEĞİŞKENLERİ
+   * ============================================================================ */
+  --control-bg: rgba(11, 14, 24, 0.88);
+  --control-bg-hover: rgba(18, 22, 38, 0.94);
+  --control-border: rgba(255, 255, 255, 0.14);
+  --control-border-hover: rgba(168, 85, 247, 0.48);
+  --control-checked-bg: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  --control-checked-glow: 0 0 14px rgba(168, 85, 247, 0.52);
+  --control-disabled-bg: rgba(255, 255, 255, 0.04);
+  --control-disabled-border: rgba(255, 255, 255, 0.07);
+  --control-option-bg: #0e111d;
+  --control-option-hover-bg: #1e1636;
+  --control-selection-bg: rgba(168, 85, 247, 0.34);
+  --control-selection-text: #ffffff;
+  --control-autofill-bg: #0d101b;
+  --control-range-track: rgba(255, 255, 255, 0.12);
+  --control-range-fill: linear-gradient(90deg, #6366f1 0%, #8b5cf6 55%, #c084fc 100%);
+  --control-range-thumb-bg: #f5f3ff;
+  --control-range-thumb-border: #a855f7;
+  --control-range-thumb-glow: 0 0 0 4px rgba(168, 85, 247, 0.24), 0 0 14px rgba(168, 85, 247, 0.72);
+  --control-chevron-color: #c4b5fd;
+  --control-resizer-grip: rgba(196, 181, 253, 0.45);
+  --ui-file-link-color: #c4b5fd;
+  --ui-file-link-hover: #f5d0fe;
+  --ui-file-underline: rgba(168, 85, 247, 0.58);
+  --ui-file-glow: 0 0 14px rgba(168, 85, 247, 0.48);
+  --ui-dialog-backdrop: rgba(4, 5, 10, 0.78);
+  --ui-dialog-bg: rgba(13, 16, 28, 0.96);
+  --ui-dialog-border: rgba(168, 85, 247, 0.36);
+  --ui-dialog-danger-border: rgba(239, 68, 68, 0.5);
 }

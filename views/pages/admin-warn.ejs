@@ -210,7 +210,7 @@
         <div class="grid grid-2" style="gap: 1rem;">
           <div>
             <label class="form-label" style="font-size: 0.8rem; color: var(--text-muted);" for="evidenceFile"><%= t('adminWarn.labelUploadFile') %></label>
-            <input type="file" id="evidenceFile" name="evidenceFile" class="form-control" accept="image/png,image/jpeg,image/webp" />
+            <input type="file" id="evidenceFile" name="evidenceFile" accept="image/png,image/jpeg,image/webp" data-ui-file-max-mb="5" />
           </div>
           <div>
             <label class="form-label" style="font-size: 0.8rem; color: var(--text-muted);" for="evidenceUrlInput"><%= t('adminWarn.labelEvidenceUrl') %></label>
@@ -481,7 +481,7 @@
           <div class="grid grid-2 site-warn-evidence-grid">
             <div>
               <label class="form-label site-warn-evidence-sublabel" for="siteEvidenceFile"><%= t('adminWarn.labelUploadFile') %></label>
-              <input type="file" id="siteEvidenceFile" name="evidenceFile" class="form-control" accept="image/png,image/jpeg,image/webp" />
+              <input type="file" id="siteEvidenceFile" name="evidenceFile" accept="image/png,image/jpeg,image/webp" data-ui-file-max-mb="5" />
             </div>
             <div>
               <label class="form-label site-warn-evidence-sublabel" for="siteEvidenceUrlInput"><%= t('adminWarn.labelEvidenceUrl') %></label>

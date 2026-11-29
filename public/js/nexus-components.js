@@ -814,9 +814,23 @@
         }
 
         const confirmMsg = form.getAttribute('data-confirm');
-        if (confirmMsg && !global.confirm(confirmMsg)) {
+        if (confirmMsg && form.dataset.confirmApproved !== 'true') {
+          const isDanger = Boolean(form.querySelector('.btn-danger[type="submit"]'));
+          const variant = form.getAttribute('data-confirm-variant') || (isDanger ? 'danger' : 'default');
+          if (typeof global.confirmDialog === 'function') {
+            global.confirmDialog({ message: confirmMsg, variant }).then((accepted) => {
+              if (!accepted) return;
+              form.dataset.confirmApproved = 'true';
+              if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+              } else {
+                form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+              }
+            });
+          }
           return;
         }
+        form.dataset.confirmApproved = 'false';
 
         form.dataset.submitted = 'true';
         const submitBtn = form.querySelector('button[type="submit"]');

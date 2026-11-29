@@ -1,0 +1,22 @@
+<%- include('../layouts/header') %>
+
+<div style="max-width: 600px; margin: 4rem auto; text-align: center;">
+  <div class="glass-card error-card-shell" style="padding: 3rem 2rem; border-top: 4px solid var(--color-accent);">
+    <%- include('../partials/error-watermark') %>
+    <div class="error-card-body">
+      <div style="width: 72px; height: 72px; border-radius: 20px; background: var(--color-purple-badge-bg); border: 1px solid var(--color-purple-badge-border); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 1.25rem;">
+        🗂️
+      </div>
+      <span class="badge badge-primary" style="margin-bottom: 0.75rem;"><%= t('errors.410Badge') %></span>
+      <h1 style="font-size: 1.85rem; margin-bottom: 0.75rem; color: var(--text-primary);"><%= t('errors.410Title') %></h1>
+      <p style="color: var(--text-secondary); margin-bottom: 1.75rem; font-size: 0.95rem;">
+        <%= t('errors.410Desc') %>
+      </p>
+      <a href="/" class="btn btn-primary" data-fx="off">
+        <span><%= t('errors.btnBackHome') %></span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<%- include('../layouts/footer') %>

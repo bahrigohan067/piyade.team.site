@@ -55,7 +55,7 @@
     return [
       readVar('--color-accent'),
       readVar('--color-primary'),
-      readVar('--dart-bullseye-start'),
+      readVar('--aero-accent-color'),
     ];
   }
 

@@ -685,7 +685,7 @@ function extractNebulaHuesFromRing(ring, fallbackHues = null) {
   const defaults =
     Array.isArray(fallbackHues) && fallbackHues.length >= 3
       ? fallbackHues.slice(0, 3)
-      : ['var(--color-accent)', 'var(--color-primary)', 'var(--dart-bullseye-start)'];
+      : ['var(--color-accent)', 'var(--color-primary)', 'var(--aero-accent-color)'];
 
   const rawColors = ring && Array.isArray(ring.colors) ? ring.colors : [];
   const picked = [];

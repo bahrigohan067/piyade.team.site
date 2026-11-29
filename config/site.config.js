@@ -76,7 +76,7 @@ const KNOWS_ABOUT = Object.freeze([
 ]);
 
 const LEGAL_PUBLIC_PATHS = legalConfig.LEGAL_DOCS.map((d) => `/yasal/${d.slug}`);
-const PUBLIC_ROUTE_PATHS = ['/', '/kurallar', '/kayit', '/etkilesim', '/bildir', ...LEGAL_PUBLIC_PATHS];
+const PUBLIC_ROUTE_PATHS = ['/', '/kurallar', '/kayit', '/bildir', ...LEGAL_PUBLIC_PATHS];
 
 const ROUTE_SEO_KEYS = {
   '/': {
@@ -96,12 +96,6 @@ const ROUTE_SEO_KEYS = {
     descKey: 'seo.registerDescription',
     keywordsKey: 'seo.registerKeywords',
     breadcrumbKey: 'nav.register',
-  },
-  '/etkilesim': {
-    titleKey: 'seo.interactiveTitle',
-    descKey: 'seo.interactiveDescription',
-    keywordsKey: 'seo.interactiveKeywords',
-    breadcrumbKey: 'nav.interactive',
   },
   '/bildir': {
     titleKey: 'seo.reportTitle',

@@ -13,9 +13,6 @@
     "registerTitle": "Topluluğa Kayıt Ol | Piyade World – Piyade Dünyası Oyuncu Topluluğu",
     "registerDescription": "Piyade World (Piyade Dünyası) Discord sunucusuna kayıt ol. Oynadığın oyunları (Roblox, CS2, Zula, Minecraft) seç, başvurunu gönder ve onaylı topluluk rollerini al.",
     "registerKeywords": "Piyade World kayıt, Piyade Dünyası kayıt ol, Piyade Discord başvuru, Roblox CS2 Zula Minecraft kayıt",
-    "interactiveTitle": "Atış Poligonu & Dilek Gökyüzü | Piyade World – Piyade Dünyası",
-    "interactiveDescription": "Piyade World (Piyade Dünyası) topluluğuna özel interaktif Dart Rating nişan poligonu ve etkileşimli meteor yağmuru deneyimi.",
-    "interactiveKeywords": "Piyade World atış poligonu, Piyade Dünyası interaktif, Dart Rating, Meteor gökyüzü",
     "reportTitle": "Kötüye Kullanım ve İhlal Bildir | Piyade World (Piyade Dünyası)",
     "reportDescription": "Piyade World üzerinde güvenlik, kural ihlali, yasa dışı içerik, telif hakkı (DMCA) veya kişisel veri ihlali bildirin ve takip koduyla durumunu izleyin.",
     "reportKeywords": "Piyade World ihlal bildir, kötüye kullanım bildirimi, DMCA telif bildirimi, KVKK ihlal"
@@ -31,7 +28,6 @@
   "nav": {
     "home": "Anasayfa",
     "rules": "Genel Kurallar",
-    "interactive": "🎯 Atış & Gökyüzü",
     "register": "Kayıt Ol",
     "activeCount": "Aktif",
     "activeThisMonth": "Aktif",
@@ -268,40 +264,6 @@
     "staffWarnNote": "4. yetkili uyarısında tüm yetkiler otomatik geri alınır.",
     "amnestyBoxText": "Otomatik Af: Son cezanızdan itibaren 30 gün boyunca kural ihlali yapmadığınız takdirde tüm ceza puanlarınız sistem tarafından otomatik silinir."
   },
-  "interactive": {
-    "pageTitle": "Atış Poligonu & Dilek Gökyüzü — Piyade",
-    "badgeTop": "Nexus UI & İnteraktif Deneyim",
-    "headingPart1": "🎯 Atış Poligonu &",
-    "headingPart2": "Meteor Gökyüzü",
-    "subheading": "Piyade topluluğuna özel tasarlanmış fizik motorlu dart değerlendirme sistemi ve etkileşimli meteor gökyüzü.",
-    "dartTitle": "🎯 Dart Rating & Yetenek Atışı",
-    "dartDesc": "Tahtaya basılı tutarak nişan al, güç dolunca bırak ve dartı fırlat!",
-    "dartTipLabel": "İpucu:",
-    "dartTipText": "1-9 ve 0 (Bullseye) veya ok tuşları tahta odaktayken doğrudan o halkaya mükemmel atış yapar.",
-    "dartAriaLabel": "Nişan puanlama tahtası. Puanlamak için basılı tutup bırakın veya ok ve 0-9 tuşlarını kullanın.",
-    "dartNotRated": "Puan verilmedi",
-    "dartNoScoreDash": "–",
-    "dartInitialFeedback": "Puan verilmedi",
-    "dartPowerLabel": "Atış Gücü",
-    "dartHoldPrompt": "Basılı tutup nişan al...",
-    "dartWords": {
-      "1": "Acemi",
-      "2": "Zayıf",
-      "3": "Gelişmeli",
-      "4": "Sıradan",
-      "5": "Orta",
-      "6": "İyi",
-      "7": "Başarılı",
-      "8": "Keskin",
-      "9": "Usta",
-      "10": "Efsanevi"
-    },
-    "btnClearBoard": "🔄 Tahtayı Sıfırla",
-    "meteorsSectionTitle": "🌌 İnteraktif Gece Gökyüzü (Meteors)",
-    "meteorsSectionDesc": "İmlecinizle meteorları kendinize çekin; gökyüzüne tıklayıp dokunduğunuz noktaya kıvılcım halkalı bir meteor düşürün!",
-    "meteorsTitle": "Make a wish.",
-    "meteorsSubtitle": "Click the sky to call one down. (Gökyüzüne tıkla, yıldızını kaydır.)"
-  },
   "adminMembers": {
     "pageTitle": "Üye Bilgileri — Yönetim Paneli",
     "detailPageTitleSuffix": "— Üye Detayı",
@@ -461,7 +423,10 @@
     "fileTooLarge": "Kanıt görseli boyutu en fazla 5 MB olabilir.",
     "svgNotAllowed": "Güvenlik nedeniyle SVG dosyaları kabul edilmemektedir. Sadece PNG, JPG veya WEBP yükleyiniz.",
     "invalidFileType": "Geçersiz dosya formatı (magic-byte doğrulaması başarısız). Sadece gerçek PNG, JPG veya WEBP görselleri yüklenebilir.",
-    "discordOnlyMsg": "Bu bölüm yalnızca Discord ile giriş yapmış sunucu üyelerine açıktır."
+    "discordOnlyMsg": "Bu bölüm yalnızca Discord ile giriş yapmış sunucu üyelerine açıktır.",
+    "410Badge": "Sayfa Kaldırıldı (410)",
+    "410Title": "Bu Sayfa Kaldırıldı",
+    "410Desc": "Ulaşmaya çalıştığınız bölüm kalıcı olarak kaldırıldı. Topluluğumuzun diğer bölümlerine anasayfadan ulaşabilirsiniz."
   },
   "feedback": {
     "pillLabel": "Geri Bildirim",

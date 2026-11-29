@@ -60,7 +60,6 @@
         <ul class="footer-links">
           <li><a href="/"><%= t('nav.home') %></a></li>
           <li><a href="/kurallar"><%= t('nav.rules') %></a></li>
-          <li><a href="/etkilesim"><%= t('nav.interactive') %></a></li>
           <li><a href="/kayit"><%= t('nav.register') %></a></li>
           <% if (discordUrl) { %>
             <li><a href="<%= discordUrl %>" target="_blank" rel="noopener"><%= t('footer.discordServer') %></a></li>
@@ -107,7 +106,7 @@
   <script src="/vendor/aero-webgl.js?v=<%= assetVer %>" defer></script>
   <script src="/js/background/aero-shards.js?v=<%= assetVer %>" defer></script>
 
-  <!-- Nexus UI İnteraktif Bileşenleri (Meteors, Dart Rating, Scroll Reveal Text, NexusSpring) -->
+  <!-- Nexus UI Bileşenleri (Floating Dock, Orbital Loader, NexusSpring) -->
   <script src="/js/nexus-components.js?v=<%= assetVer %>" defer></script>
 
   <% if (showFeedbackPill || (typeof isChatPage !== 'undefined' && isChatPage) || (typeof isServersPage !== 'undefined' && isServersPage)) { %>

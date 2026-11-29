@@ -41,7 +41,6 @@ router.get('/robots.txt', (req, res) => {
     'Allow: /en',
     'Allow: /kurallar',
     'Allow: /kayit',
-    'Allow: /etkilesim',
     'Allow: /yasal',
     'Allow: /bildir',
     'Disallow: /yasal/kvkk-basvuru/sorgula',
@@ -82,7 +81,6 @@ router.get('/sitemap.xml', (req, res) => {
     { path: '/', priority: '1.0', changefreq: 'daily' },
     { path: '/kurallar', priority: '0.9', changefreq: 'weekly' },
     { path: '/kayit', priority: '0.9', changefreq: 'weekly' },
-    { path: '/etkilesim', priority: '0.8', changefreq: 'monthly' },
     { path: '/bildir', priority: '0.6', changefreq: 'monthly' },
     ...legalConfig.LEGAL_DOCS.map((doc) => ({
       path: `/yasal/${doc.slug}`,
@@ -275,12 +273,22 @@ router.get('/kurallar', (req, res) => {
 });
 
 /**
- * GET /etkilesim
- * Anasayfa dışı özel interaktif bileşenler sayfası (Dart Rating, Meteors).
+ * GET /etkilesim (ve alt yolları)
+ * Eski "Atış & Gökyüzü" bölümü kalıcı olarak kaldırıldı — HTTP 410 Gone ve noindex döner.
  */
-router.get('/etkilesim', (req, res) => {
-  return res.render('pages/interactive', {
-    title: res.locals.seo ? res.locals.seo.title : req.t('interactive.pageTitle'),
+router.get(['/etkilesim', '/etkilesim/*splat'], (req, res) => {
+  if (typeof req.applySeo === 'function') {
+    req.applySeo({
+      title: `${req.t('errors.410Title')} — ${brandConfig.getSiteName()}`,
+      description: req.t('errors.410Desc'),
+      noindex: true,
+      isPublic: false,
+    });
+  }
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  return res.status(410).render('errors/410', {
+    title: req.t('errors.410Title'),
+    url: req.originalUrl || '/etkilesim',
   });
 });
 

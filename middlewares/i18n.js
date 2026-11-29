@@ -169,7 +169,7 @@ function i18nMiddleware(req, res, next) {
     strippedPath = prefixMatch[2] || '/';
     setLanguageCookie(res, activeLang);
 
-    // Express rotalarının (/ , /kurallar, /kayit, /etkilesim) aynı şekilde eşleşmesi için iç URL'yi normalize et
+    // Express rotalarının (/, /kurallar, /kayit, /bildir) aynı şekilde eşleşmesi için iç URL'yi normalize et
     const queryIndex = req.url.indexOf('?');
     const querySuffix = queryIndex !== -1 ? req.url.slice(queryIndex) : '';
     req.url = `${strippedPath}${querySuffix}`;

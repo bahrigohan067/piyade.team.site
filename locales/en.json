@@ -13,9 +13,6 @@
     "registerTitle": "Register & Join | Piyade World (Piyade Dünyası) Gaming Community",
     "registerDescription": "Apply for membership in the Piyade World (Piyade Dünyası) Discord community. Select your games (Roblox, CS2, Zula, Minecraft) and get your verified member roles.",
     "registerKeywords": "Piyade World register, Piyade Dünyası join, Piyade Discord registration, gaming community application",
-    "interactiveTitle": "Dart Range & Meteor Sky | Piyade World (Piyade Dünyası)",
-    "interactiveDescription": "Interactive Dart Rating target range and falling star meteor sky crafted for the Piyade World (Piyade Dünyası) gaming community.",
-    "interactiveKeywords": "Piyade World dart range, Piyade Dünyası interactive, Dart Rating, Meteor sky",
     "reportTitle": "Report Abuse & Violations | Piyade World (Piyade Dünyası)",
     "reportDescription": "Report safety concerns, rule violations, unlawful content, copyright/DMCA infringement, or privacy violations on Piyade World and track status.",
     "reportKeywords": "Piyade World report abuse, violation report, DMCA copyright notice, privacy report"
@@ -31,7 +28,6 @@
   "nav": {
     "home": "Home",
     "rules": "Rules",
-    "interactive": "🎯 Dart & Sky",
     "register": "Register",
     "activeCount": "Active",
     "activeThisMonth": "Active",
@@ -268,40 +264,6 @@
     "staffWarnNote": "All staff permissions are automatically revoked upon the 4th staff warning.",
     "amnestyBoxText": "Automatic Amnesty: If you commit no rule violations for 30 consecutive days after your last penalty, all penalty points are automatically cleared."
   },
-  "interactive": {
-    "pageTitle": "Dart Range & Meteor Sky — Piyade",
-    "badgeTop": "Nexus UI & Interactive Experience",
-    "headingPart1": "🎯 Dart Range &",
-    "headingPart2": "Meteor Sky",
-    "subheading": "Physics-driven dart rating board and interactive canvas meteor shower sky crafted for the Piyade community.",
-    "dartTitle": "🎯 Dart Rating & Skill Shot",
-    "dartDesc": "Press and hold on the board to charge power, release to throw!",
-    "dartTipLabel": "Tip:",
-    "dartTipText": "Keys 1–9, 0 (Bullseye), and Arrow keys throw a perfect dart at that ring when focused or visible.",
-    "dartAriaLabel": "Dart rating target slider. Hold and release to throw, or use arrow and number keys 1 to 10.",
-    "dartNotRated": "Not rated yet",
-    "dartNoScoreDash": "–",
-    "dartInitialFeedback": "Not rated yet",
-    "dartPowerLabel": "Throw Power",
-    "dartHoldPrompt": "Hold to aim and charge...",
-    "dartWords": {
-      "1": "Rookie",
-      "2": "Weak",
-      "3": "Rough",
-      "4": "Fair",
-      "5": "Average",
-      "6": "Good",
-      "7": "Sharp",
-      "8": "Skilled",
-      "9": "Master",
-      "10": "Bullseye"
-    },
-    "btnClearBoard": "🔄 Reset Board",
-    "meteorsSectionTitle": "🌌 Interactive Night Sky (Meteors)",
-    "meteorsSectionDesc": "Bend passing meteors toward your cursor, or click/tap anywhere on the sky to strike that spot in a ring of sparks!",
-    "meteorsTitle": "Make a wish.",
-    "meteorsSubtitle": "Click the sky to call one down."
-  },
   "adminMembers": {
     "pageTitle": "Member Records — Staff Panel",
     "detailPageTitleSuffix": "— Member Record",
@@ -461,7 +423,10 @@
     "fileTooLarge": "Evidence image size cannot exceed 5 MB.",
     "svgNotAllowed": "SVG files are not permitted for security reasons. Please upload PNG, JPG, or WEBP only.",
     "invalidFileType": "Invalid file format (magic-byte check failed). Only genuine PNG, JPG, or WEBP images are allowed.",
-    "discordOnlyMsg": "This section is only available to members signed in with Discord."
+    "discordOnlyMsg": "This section is only available to members signed in with Discord.",
+    "410Badge": "Page Removed (410)",
+    "410Title": "This Page Was Removed",
+    "410Desc": "The section you tried to reach has been permanently removed. You can explore the rest of our community from the homepage."
   },
   "feedback": {
     "pillLabel": "Feedback",

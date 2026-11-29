@@ -108,7 +108,6 @@
   --gradient-btn-primary: linear-gradient(135deg, #2563eb, #4f46e5, #7c3aed);
   --gradient-btn-danger: linear-gradient(135deg, #ef4444, #dc2626);
   --gradient-btn-success: linear-gradient(135deg, #10b981, #059669);
-  --gradient-meteors-bg: radial-gradient(120% 90% at 50% 0%, rgba(88, 28, 135, 0.42) 0%, #0a0814 55%, #04040a 100%);
 
   /* ============================================================================
    * 6. BİLDİRİM VE DURUM RENKLERİ (Emerald, Amber, Rose)
@@ -182,47 +181,6 @@
   /* ============================================================================
    * 11. NEXUS UI BİLEŞEN RENKLERİ (Mor / Obsidian Tema Değişkenleri)
    * ============================================================================ */
-  /* Meteors (Canvas Meteor Yağmuru) */
-  --meteor-color: #c084fc;
-  --meteor-core-color: #ffffff;
-  --meteor-spark-color: #d946ef;
-  --meteor-glow-color: rgba(168, 85, 247, 0.72);
-  --meteor-star-color: rgba(233, 213, 255, 0.75);
-  --meteor-subtitle-color: rgba(233, 213, 255, 0.78);
-  --meteor-title-glow: 0 0 35px rgba(168, 85, 247, 0.78);
-
-  /* Dart Rating (Mor Nişan Tahtası & Puanlama) */
-  --dart-accent: #a855f7;
-  --dart-accent-soft: #c084fc;
-  --dart-accent-text: #d8b4fe;
-  --dart-board-outer-bg: #080710;
-  --dart-board-outer-stroke: rgba(168, 85, 247, 0.45);
-  --dart-board-bezel-bg: #0e0b1a;
-  --dart-board-bezel-stroke: rgba(255, 255, 255, 0.1);
-  --dart-ring-odd: rgba(59, 28, 102, 0.58);
-  --dart-ring-even: rgba(20, 12, 38, 0.85);
-  --dart-ring-stroke: rgba(192, 132, 252, 0.25);
-  --dart-ring-inner-odd: rgba(107, 33, 168, 0.72);
-  --dart-ring-inner-even: rgba(34, 16, 66, 0.92);
-  --dart-ring-inner-stroke: rgba(216, 180, 254, 0.45);
-  --dart-bullseye-start: #d946ef;
-  --dart-bullseye-end: #7e22ce;
-  --dart-bullseye-stroke: #faf5ff;
-  --dart-reticle-color: #d8b4fe;
-  --dart-reticle-fill: rgba(168, 85, 247, 0.14);
-  --dart-reticle-glow: 0 0 12px rgba(168, 85, 247, 0.85);
-  --dart-pin-core: #ffffff;
-  --dart-pin-fletch-1: #8b5cf6;
-  --dart-pin-fletch-2: #d946ef;
-  --dart-pin-fletch-3: #c084fc;
-  --dart-pin-fletch-4: #6366f1;
-  --dart-pin-shadow: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
-  --dart-star-active: #c084fc;
-  --dart-star-active-glow: 0 0 10px rgba(168, 85, 247, 0.8);
-  --dart-star-empty: rgba(255, 255, 255, 0.18);
-  --dart-power-track: rgba(168, 85, 247, 0.14);
-  --dart-power-fill: linear-gradient(90deg, #8b5cf6 0%, #c084fc 55%, #e879f9 100%);
-
   /* Floating Dock (Sol Menü) */
   --dock-dot-color: #c084fc;
   --dock-dot-glow: 0 0 10px rgba(168, 85, 247, 0.85);

@@ -440,4 +440,19 @@
   --server-admin-row-bg: rgba(14, 17, 29, 0.84);
   --server-admin-row-hover: rgba(22, 26, 44, 0.94);
   --server-admin-drag-border: rgba(192, 132, 252, 0.75);
+
+  /* ============================================================================
+   * 14. ALT BİLGİ SOSYAL ŞERİT & MARKA VURGULARI
+   * ============================================================================ */
+  --social-ig-a: #f58529;
+  --social-ig-b: #dd2a7b;
+  --social-ig-glow: rgba(221, 42, 123, 0.28);
+  --social-yt: #ff0033;
+  --social-yt-glow: rgba(255, 0, 51, 0.26);
+  --social-shop: #a855f7;
+  --social-shop-glow: rgba(168, 85, 247, 0.34);
+  --social-strip-bg: rgba(14, 17, 29, 0.66);
+  --social-strip-border: rgba(255, 255, 255, 0.09);
+  --social-pill-bg: rgba(255, 255, 255, 0.04);
+  --social-pill-hover-bg: rgba(18, 22, 38, 0.94);
 }

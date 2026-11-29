@@ -1462,6 +1462,135 @@ code {
   color: var(--text-muted);
 }
 
+/* Alt Bilgi Sosyal Medya & Mağaza Şeridi */
+.footer-social-wrap {
+  margin-top: 1.35rem;
+  display: flex;
+  justify-content: center;
+}
+
+.footer-social-strip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-full);
+  background: var(--social-strip-bg);
+  border: 1px solid var(--social-strip-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-sm);
+  max-width: 100%;
+}
+
+.footer-social-heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  padding-inline: 0.25rem;
+}
+
+.footer-social-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.footer-social-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-full);
+  background: var(--social-pill-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.footer-social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.footer-social-ext {
+  font-size: 0.78rem;
+  opacity: 0.65;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.footer-social-pill:hover {
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.footer-social-pill:hover .footer-social-ext {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.footer-social-pill:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring-shadow);
+  color: var(--text-primary);
+}
+
+.footer-social-pill--instagram:hover {
+  background:
+    linear-gradient(var(--social-pill-hover-bg), var(--social-pill-hover-bg)) padding-box,
+    linear-gradient(135deg, var(--social-ig-a), var(--social-ig-b)) border-box;
+  border-color: transparent;
+  box-shadow: 0 0 18px var(--social-ig-glow), var(--shadow-sm);
+}
+
+.footer-social-pill--youtube:hover {
+  background: var(--social-pill-hover-bg);
+  border-color: var(--social-yt);
+  box-shadow: 0 0 18px var(--social-yt-glow), var(--shadow-sm);
+}
+
+.footer-social-pill--shop:hover {
+  background: var(--social-pill-hover-bg);
+  border-color: var(--social-shop);
+  box-shadow: 0 0 18px var(--social-shop-glow), var(--shadow-sm);
+}
+
+@media (max-width: 640px) {
+  .footer-social-strip {
+    border-radius: var(--radius-md);
+    padding: 0.75rem 0.85rem;
+    width: 100%;
+  }
+
+  .footer-social-pills {
+    width: 100%;
+  }
+
+  .footer-social-pill {
+    flex: 1 1 auto;
+  }
+}
+
 /* ==========================================
  * 4) ORBITAL LOADER (KANIT YÜKLEME KATMANI)
  * ========================================== */

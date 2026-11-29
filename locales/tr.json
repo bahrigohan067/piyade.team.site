@@ -49,10 +49,18 @@
     "langSwitchLabel": "Dil Seçimi"
   },
   "footer": {
-    "description": "Piyade World (Piyade Dünyası); Roblox, CS2, Zula ve TLauncher (Minecraft) oyuncularının resmi buluşma noktasıdır. Güvenli Discord botu REST API senkronu ile 7/24 aktif.",
+    "description": "Piyade World (Piyade Dünyası); Roblox, CS2, Zula ve TLauncher (Minecraft) oyuncularının buluşma noktası, Discord entegrasyonlu üyelik ve canlı sohbet topluluğudur.",
     "discordServer": "Discord Sunucusu",
     "copyright": "Tüm hakları saklıdır.",
-    "legalLinksAria": "Yasal Belgeler ve Bildirim Bağlantıları"
+    "legalLinksAria": "Yasal Belgeler ve Bildirim Bağlantıları",
+    "socialHeading": "Bizi Takip Et",
+    "socialAria": "Sosyal medya ve mağaza bağlantıları",
+    "socialInstagram": "Instagram",
+    "socialInstagramAria": "Instagram sayfamız, yeni sekmede açılır",
+    "socialYoutube": "YouTube",
+    "socialYoutubeAria": "YouTube kanalımız, yeni sekmede açılır",
+    "socialShop": "Mağazamız",
+    "socialShopAria": "Mağazamız, yeni sekmede açılır"
   },
   "home": {
     "pageTitle": "Piyade World | Piyade Dünyası – Resmi Oyuncu Topluluğu",

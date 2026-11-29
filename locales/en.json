@@ -49,10 +49,18 @@
     "langSwitchLabel": "Language Selection"
   },
   "footer": {
-    "description": "Piyade World (Piyade Dünyası) is the official meeting point for Roblox, CS2, Zula, and TLauncher (Minecraft) players. Active 24/7 with secure Discord bot REST API synchronization.",
+    "description": "Piyade World (Piyade Dünyası) is the meeting point for Roblox, CS2, Zula, and TLauncher (Minecraft) players, offering Discord-integrated membership and live community chat.",
     "discordServer": "Discord Server",
     "copyright": "All rights reserved.",
-    "legalLinksAria": "Legal Documents and Reporting Links"
+    "legalLinksAria": "Legal Documents and Reporting Links",
+    "socialHeading": "Follow Us",
+    "socialAria": "Social media and store links",
+    "socialInstagram": "Instagram",
+    "socialInstagramAria": "Our Instagram page, opens in a new tab",
+    "socialYoutube": "YouTube",
+    "socialYoutubeAria": "Our YouTube channel, opens in a new tab",
+    "socialShop": "Our Store",
+    "socialShopAria": "Our Store, opens in a new tab"
   },
   "home": {
     "pageTitle": "Piyade World (Piyade Dünyası) – Official Gaming Community",

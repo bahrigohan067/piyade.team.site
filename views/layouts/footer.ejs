@@ -71,6 +71,61 @@
         </div>
       </div>
 
+      <%
+        const footerSocialLinks = (typeof socialLinks !== 'undefined' && Array.isArray(socialLinks) && socialLinks.length > 0)
+          ? socialLinks
+          : [
+              { id: 'instagram', url: 'https://www.instagram.com/piyadeworld/', handle: '@piyadeworld' },
+              { id: 'youtube', url: 'https://www.youtube.com/channel/UC-EPl_1ZtyhpGoseS404sPw' },
+              { id: 'shop', url: 'https://www.shopier.com/piyade_world' },
+            ];
+        const socialLabelMap = {
+          instagram: { label: t('footer.socialInstagram'), aria: t('footer.socialInstagramAria') },
+          youtube: { label: t('footer.socialYoutube'), aria: t('footer.socialYoutubeAria') },
+          shop: { label: t('footer.socialShop'), aria: t('footer.socialShopAria') },
+        };
+      %>
+      <div class="container footer-social-wrap">
+        <div class="footer-social-strip" role="region" aria-label="<%= t('footer.socialAria') %>">
+          <span class="footer-social-heading"><%= t('footer.socialHeading') %></span>
+          <div class="footer-social-pills">
+            <% footerSocialLinks.forEach(function (item) {
+              const meta = socialLabelMap[item.id] || { label: item.id, aria: item.id };
+            %>
+              <a
+                href="<%= item.url %>"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-social-pill footer-social-pill--<%= item.id %>"
+                aria-label="<%= meta.aria %>"
+              >
+                <span class="footer-social-icon" aria-hidden="true">
+                  <% if (item.id === 'instagram') { %>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                      <circle cx="12" cy="12" r="4"></circle>
+                      <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                    </svg>
+                  <% } else if (item.id === 'youtube') { %>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2.5" y="5" width="19" height="14" rx="4"></rect>
+                      <polygon points="10,9.2 15.6,12 10,14.8"></polygon>
+                    </svg>
+                  <% } else { %>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 8h12l-1 12H7L6 8Z"></path>
+                      <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                    </svg>
+                  <% } %>
+                </span>
+                <span class="footer-social-label"><%= meta.label %></span>
+                <span class="footer-social-ext" aria-hidden="true">↗</span>
+              </a>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+
       <% if (typeof isChatPage === 'undefined' || !isChatPage) { %>
         <div class="container footer-legal-bar" aria-label="<%= t('footer.legalLinksAria') %>">
           <nav class="footer-legal-nav">

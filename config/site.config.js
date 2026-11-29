@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const appConfig = require('./app.config');
 const brandConfig = require('./brand.config');
 const legalConfig = require('./legal.config');
+const socialConfig = require('./social.config');
 const trLocale = require('../locales/tr.json');
 const enLocale = require('../locales/en.json');
 
@@ -145,13 +146,22 @@ function getGoogleSiteVerification() {
 function getSocialLinks() {
   const candidates = [
     brandConfig.getDiscordInviteUrl(),
+    ...socialConfig.getSameAsUrls(),
     process.env.ROBLOX_GROUP_URL,
     process.env.YOUTUBE_URL,
     process.env.TIKTOK_URL,
   ];
-  return candidates
-    .map((u) => (typeof u === 'string' ? u.trim() : ''))
-    .filter((u) => /^https?:\/\/\S+/i.test(u));
+  const seen = new Set();
+  const out = [];
+  for (const raw of candidates) {
+    const u = typeof raw === 'string' ? raw.trim() : '';
+    if (!/^https?:\/\/\S+/i.test(u)) continue;
+    const key = u.replace(/\/+$/, '').toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(u);
+  }
+  return out;
 }
 
 function normalizeRoutePath(rawPath) {

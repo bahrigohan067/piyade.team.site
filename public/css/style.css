@@ -14565,3 +14565,17 @@ body.is-chat-fullscreen .cookie-notice-bar {
     padding: 0.95rem;
   }
 }
+
+/* [hidden] özniteliği flex/grid kapsayıcılarında her zaman kesin gizlemeyi korusun */
+.memories-pause-btn svg[hidden],
+.memories-lb-btn[hidden],
+.memories-lb-btn svg[hidden],
+.admin-gallery-decision-box[hidden],
+.admin-gallery-empty[hidden],
+.admin-gallery-grid[hidden],
+.gallery-trim-progress-box[hidden],
+#galleryQueueBadge[hidden],
+#adminGalleryFeedback[hidden],
+#trimUnsupportedBanner[hidden] {
+  display: none !important;
+}

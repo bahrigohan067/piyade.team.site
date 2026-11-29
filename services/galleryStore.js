@@ -296,12 +296,14 @@ class GalleryStore {
   }
 
   getAdminList() {
+    const stats = this.getStats();
     return {
       items: this.items.map((it) => ({
         id: it.id,
         type: it.type,
         src: `/anilar/dosya/${it.file}`,
         poster: it.poster ? `/anilar/dosya/${it.poster}` : null,
+        posterUrl: it.poster ? `/anilar/dosya/${it.poster}` : null,
         w: it.w,
         h: it.h,
         durationMs: it.durationMs,
@@ -311,7 +313,11 @@ class GalleryStore {
         addedBy: it.addedBy,
         addedAt: it.addedAt,
       })),
-      stats: this.getStats(),
+      stats,
+      count: stats.count,
+      maxItems: stats.maxItems,
+      totalBytes: stats.totalBytes,
+      maxBytes: stats.maxBytes,
     };
   }
 

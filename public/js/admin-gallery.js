@@ -176,10 +176,11 @@
     }
 
     function renderQuota() {
-      const count = Number(adminData.count) || (Array.isArray(adminData.items) ? adminData.items.length : 0);
-      const maxItems = Number(adminData.maxItems) || 50;
-      const totalBytes = Number(adminData.totalBytes) || 0;
-      const maxBytes = Number(adminData.maxBytes) || 400 * 1024 * 1024;
+      const st = adminData.stats || adminData;
+      const count = Number.isFinite(Number(st.count)) ? Number(st.count) : (Array.isArray(adminData.items) ? adminData.items.length : 0);
+      const maxItems = Number.isFinite(Number(st.maxItems)) ? Number(st.maxItems) : 50;
+      const totalBytes = Number(st.totalBytes) || 0;
+      const maxBytes = Number(st.maxBytes) || 400 * 1024 * 1024;
       const usedMb = Math.round((totalBytes / (1024 * 1024)) * 10) / 10;
       const maxMb = Math.round(maxBytes / (1024 * 1024));
       const pct = Math.min(100, Math.max(Math.round((totalBytes / maxBytes) * 100), Math.round((count / maxItems) * 100)));
@@ -220,7 +221,7 @@
 
         const fx = it.focus && Number.isFinite(Number(it.focus.x)) ? Math.round(Number(it.focus.x) * 100) : 50;
         const fy = it.focus && Number.isFinite(Number(it.focus.y)) ? Math.round(Number(it.focus.y) * 100) : 50;
-        const thumbSrc = it.type === 'video' ? (it.posterUrl || '') : it.src;
+        const thumbSrc = it.type === 'video' ? (it.poster || it.posterUrl || '') : it.src;
         const durText = it.type === 'video' && it.durationMs ? ` • ${(it.durationMs / 1000).toFixed(1)}s` : '';
 
         const thumbBtn = document.createElement('button');
@@ -1090,7 +1091,7 @@
     function openFocusModal(itemId) {
       const item = (adminData.items || []).find((it) => it.id === itemId);
       if (!item || !focusModal) return;
-      const imgSrc = item.type === 'video' ? (item.posterUrl || '') : item.src;
+      const imgSrc = item.type === 'video' ? (item.poster || item.posterUrl || '') : item.src;
       focusState = {
         itemId: item.id,
         x: item.focus && Number.isFinite(Number(item.focus.x)) ? Number(item.focus.x) : 0.5,

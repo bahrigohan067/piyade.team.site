@@ -214,19 +214,22 @@
     };
   }
 
-  function readPausedFromSession() {
+  function readPausedFromSession(storageObj) {
     try {
-      return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(PAUSE_SESSION_KEY) === '1';
+      const s = storageObj || (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
+      return Boolean(s && s.getItem(PAUSE_SESSION_KEY) === '1');
     } catch (_) {
       return false;
     }
   }
 
-  function writePausedToSession(paused) {
+  function writePausedToSession(paused, storageObj) {
     try {
-      if (typeof sessionStorage !== 'undefined') {
-        if (paused) sessionStorage.setItem(PAUSE_SESSION_KEY, '1');
-        else sessionStorage.removeItem(PAUSE_SESSION_KEY);
+      const s = storageObj || (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
+      if (s) {
+        if (paused) s.setItem(PAUSE_SESSION_KEY, '1');
+        else if (typeof s.removeItem === 'function') s.removeItem(PAUSE_SESSION_KEY);
+        else s.setItem(PAUSE_SESSION_KEY, '0');
       }
     } catch (_) {}
   }
@@ -834,6 +837,7 @@
       openLightbox,
       closeLightbox,
       stopLoop,
+      destroy: stopLoop,
       ensureLoopRunning,
       syncVideos,
     };
@@ -860,6 +864,7 @@
 
   return {
     SPEEDS,
+    PAUSE_SESSION_KEY,
     clampAspect,
     isClickNotDrag,
     computeTargetLean,
@@ -868,6 +873,8 @@
     planRowDistribution,
     shouldAllowVideoAutoplay,
     createVideoPlayPool,
+    readPausedFromSession,
+    writePausedToSession,
     initSection,
     initMemoriesBelts,
   };

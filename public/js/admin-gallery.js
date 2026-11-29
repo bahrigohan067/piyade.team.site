@@ -337,16 +337,19 @@
       logs.forEach((entry) => {
         const tr = document.createElement('tr');
         const tdTime = document.createElement('td');
+        const tsVal = entry.at || entry.ts;
         try {
-          tdTime.textContent = new Intl.DateTimeFormat(locale, {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          }).format(new Date(entry.ts));
+          tdTime.textContent = tsVal
+            ? new Intl.DateTimeFormat(locale, {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              }).format(new Date(tsVal))
+            : '—';
         } catch (_) {
-          tdTime.textContent = entry.ts || '—';
+          tdTime.textContent = String(tsVal || '—');
         }
         const tdActor = document.createElement('td');
         const code = document.createElement('code');
@@ -1236,7 +1239,10 @@
       }
 
       const mb = window.MemoriesBelt;
-      const plan = mb ? mb.planRowLayout(publicItems.length, beltConfig) : { mode: 'single' };
+      const plan =
+        mb && typeof mb.planRowDistribution === 'function'
+          ? mb.planRowDistribution(publicItems.length, beltConfig)
+          : { mode: 'single_belt' };
       const gapPx = Number(beltConfig.gapPx) || 16;
       const minA = Number(beltConfig.minAspectRatio) || 0.62;
       const maxA = Number(beltConfig.maxAspectRatio) || 1.8;
@@ -1329,8 +1335,9 @@
         indexed.forEach((e) => row.appendChild(createCard(e.item, e.globalIdx, false, false)));
         stage.appendChild(row);
       } else {
+        const isDual = plan.mode === 'dual_belt';
         const stack = document.createElement('div');
-        stack.className = `memories-belts-stack${plan.mode === 'dual' ? ' has-two-rows' : ''}`;
+        stack.className = `memories-belts-stack${isDual ? ' has-two-rows' : ''}`;
 
         const buildRow = (srcList, direction, extraClass) => {
           const shell = document.createElement('div');
@@ -1361,7 +1368,7 @@
           return shell;
         };
 
-        if (plan.mode === 'dual') {
+        if (isDual) {
           const top = indexed.filter((_, i) => i % 2 === 0);
           const bot = indexed.filter((_, i) => i % 2 === 1);
           stack.appendChild(buildRow(top, 'left', 'memories-row--desktop-top'));
@@ -1385,8 +1392,8 @@
       section.appendChild(note);
 
       previewMount.appendChild(section);
-      if (mb && typeof mb.initRoot === 'function') {
-        const inst = mb.initRoot(section);
+      if (mb && typeof mb.initSection === 'function') {
+        const inst = mb.initSection(section);
         if (inst) previewInstances.push(inst);
       }
     }

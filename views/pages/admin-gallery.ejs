@@ -356,7 +356,7 @@
           <% } else { %>
             <% safeAudits.forEach(function (entry) { %>
               <tr>
-                <td><%= fmtDateTime(entry.ts) %></td>
+                <td><%= fmtDateTime(entry.at || entry.ts) %></td>
                 <td><code><%= entry.actorId || '—' %></code></td>
                 <td><%= auditActionLabel(entry.action) %></td>
                 <td><%= entry.itemType ? (entry.itemType === 'video' ? t('adminGallery.typeVideo') : t('adminGallery.typePhoto')) : (entry.count ? `${entry.count}` : '—') %></td>

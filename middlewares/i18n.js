@@ -6,6 +6,7 @@ const nexusConfig = require('../config/nexus.config');
 const feedbackConfig = require('../config/feedback.config');
 const brandConfig = require('../config/brand.config');
 const socialConfig = require('../config/social.config');
+const uiFxConfig = require('../config/ui-fx.config');
 const { generateIdempotencyKey } = require('./idempotency');
 
 const LOCALES_DIR = path.join(__dirname, '..', 'locales');
@@ -198,6 +199,7 @@ function i18nMiddleware(req, res, next) {
   res.locals.feedbackConfig = feedbackConfig;
   res.locals.brandConfig = brandConfig;
   res.locals.socialLinks = socialConfig.SOCIAL_LINKS;
+  res.locals.uiFxConfig = uiFxConfig;
   if (req.session && req.session.user && req.session.user.inGuild) {
     if (!req.session.feedbackPendingIdemKey) {
       req.session.feedbackPendingIdemKey = generateIdempotencyKey(req);

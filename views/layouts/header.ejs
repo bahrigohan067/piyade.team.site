@@ -167,6 +167,7 @@
 <body
   data-lang="<%= typeof lang !== 'undefined' ? lang : 'tr' %>"
   data-feedback="<%= (typeof disableFeedbackPill !== 'undefined' && disableFeedbackPill) ? 'off' : 'on' %>"
+  data-ui-fx-config="<%= typeof uiFxConfig !== 'undefined' ? JSON.stringify(uiFxConfig) : '{}' %>"
   class="<%= (typeof currentUser !== 'undefined' && currentUser) ? 'has-sidebar' : 'no-sidebar' %><%= chatFullscreenMode ? ' is-chat-fullscreen' : '' %>"
 >
 

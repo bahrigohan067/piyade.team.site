@@ -1887,6 +1887,224 @@ meter::-webkit-meter-even-less-good-value {
   gap: 0.65rem;
 }
 
+/* ============================================================================
+ * ONAY BUTONLARI PARLAMA, DALGA VE CAM KIRIĞI (AERO SHARDS) EFEKTİ (ui-fx)
+ * ============================================================================ */
+@property --fx-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes uiFxSpin {
+  to {
+    --fx-angle: 360deg;
+  }
+}
+
+@keyframes uiFxRippleExpand {
+  0% {
+    transform: scale(0.06);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes uiFxCrackFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+button.btn-primary:not([data-fx="off"]):not(.chat-send-btn),
+button.btn-danger:not([data-fx="off"]):not(.chat-send-btn),
+button.btn-success:not([data-fx="off"]):not(.chat-send-btn),
+[data-fx="confirm"],
+[data-fx="danger"] {
+  position: relative;
+  isolation: isolate;
+}
+
+html:not([data-ui-fx-glow="off"]) button.btn-primary:not([data-fx="off"]):not(.chat-send-btn):not(:disabled):not([aria-disabled="true"])::before,
+html:not([data-ui-fx-glow="off"]) button.btn-success:not([data-fx="off"]):not(.chat-send-btn):not(:disabled):not([aria-disabled="true"])::before,
+html:not([data-ui-fx-glow="off"]) [data-fx="confirm"]:not(:disabled):not([aria-disabled="true"])::before,
+html:not([data-ui-fx-glow="off"]) button.btn-danger:not([data-fx="off"]):not(.chat-send-btn):not(:disabled):not([aria-disabled="true"])::before,
+html:not([data-ui-fx-glow="off"]) [data-fx="danger"]:not(:disabled):not([aria-disabled="true"])::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--fx-angle, 0deg),
+    transparent 0deg,
+    var(--fx-confirm-a) 70deg,
+    var(--fx-confirm-b) 150deg,
+    var(--fx-confirm-c) 220deg,
+    transparent 300deg
+  );
+  -webkit-mask:
+    linear-gradient(var(--text-primary) 0 0) content-box,
+    linear-gradient(var(--text-primary) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.22s ease;
+}
+
+html:not([data-ui-fx-glow="off"]) button.btn-danger:not([data-fx="off"]):not(.chat-send-btn):not(:disabled):not([aria-disabled="true"])::before,
+html:not([data-ui-fx-glow="off"]) [data-fx="danger"]:not(:disabled):not([aria-disabled="true"])::before {
+  background: conic-gradient(
+    from var(--fx-angle, 0deg),
+    transparent 0deg,
+    var(--fx-danger-a) 75deg,
+    var(--fx-danger-b) 160deg,
+    var(--fx-danger-c) 230deg,
+    transparent 310deg
+  );
+}
+
+html:not([data-ui-fx-glow="off"]) button.btn-primary:not([data-fx="off"]):not(.chat-send-btn):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible)::before,
+html:not([data-ui-fx-glow="off"]) button.btn-success:not([data-fx="off"]):not(.chat-send-btn):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible)::before,
+html:not([data-ui-fx-glow="off"]) [data-fx="confirm"]:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible)::before,
+html:not([data-ui-fx-glow="off"]) button.btn-danger:not([data-fx="off"]):not(.chat-send-btn):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible)::before,
+html:not([data-ui-fx-glow="off"]) [data-fx="danger"]:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible)::before {
+  opacity: 1;
+  animation: uiFxSpin 4.2s linear infinite;
+}
+
+.ui-fx-flash {
+  box-shadow: var(--fx-confirm-flash) !important;
+  filter: brightness(1.12);
+}
+
+.btn-danger.ui-fx-flash,
+[data-fx="danger"].ui-fx-flash {
+  box-shadow: var(--fx-danger-flash) !important;
+}
+
+.ui-fx-reduced-glow {
+  box-shadow: var(--fx-confirm-flash) !important;
+}
+
+.ui-fx-reduced-glow.is-danger {
+  box-shadow: var(--fx-danger-flash) !important;
+}
+
+.ui-fx-ripple-clip {
+  position: fixed;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 99998;
+}
+
+.ui-fx-ripple-wave {
+  position: absolute;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, var(--fx-confirm-ripple) 0%, transparent 72%);
+  transform: scale(0.06);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: uiFxRippleExpand 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ui-fx-ripple-wave.is-danger {
+  background: radial-gradient(circle, var(--fx-danger-ripple) 0%, transparent 72%);
+}
+
+.ui-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 99999;
+}
+
+.ui-fx-ring {
+  position: fixed;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--fx-confirm-ring);
+  box-shadow: var(--fx-confirm-flash);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.ui-fx-ring.is-danger {
+  border-color: var(--fx-danger-ring);
+  box-shadow: var(--fx-danger-flash);
+}
+
+.ui-fx-crack {
+  position: fixed;
+  pointer-events: none;
+  color: var(--fx-danger-crack);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: uiFxCrackFlash 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ui-fx-crack svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ui-fx-shard {
+  position: fixed;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 6px var(--fx-confirm-ring));
+}
+
+.ui-fx-shard--1 {
+  background: var(--fx-shard-confirm-1);
+}
+
+.ui-fx-shard--2 {
+  background: var(--fx-shard-confirm-2);
+}
+
+.ui-fx-shard--3 {
+  background: var(--fx-shard-confirm-3);
+}
+
+.ui-fx-shard.is-danger {
+  filter: drop-shadow(0 0 6px var(--fx-danger-ring));
+}
+
+.ui-fx-shard--1.is-danger {
+  background: var(--fx-shard-danger-1);
+}
+
+.ui-fx-shard--2.is-danger {
+  background: var(--fx-shard-danger-2);
+}
+
+.ui-fx-shard--3.is-danger {
+  background: var(--fx-shard-danger-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-fx-layer,
+  .ui-fx-ripple-clip {
+    display: none !important;
+  }
+}
+
 /* ==========================================
  * BİLDİRİM VE UYARI KUTULARI (ALERTS)
  * ========================================== */

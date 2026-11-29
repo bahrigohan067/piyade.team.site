@@ -164,19 +164,18 @@
   <!-- Nexus UI Bileşenleri (Floating Dock, Orbital Loader, NexusSpring) -->
   <script src="/js/nexus-components.js?v=<%= assetVer %>" defer></script>
 
-  <% if (showFeedbackPill || (typeof isChatPage !== 'undefined' && isChatPage) || (typeof isServersPage !== 'undefined' && isServersPage)) { %>
-    <!-- Ortak Web Audio Sentezleyici -->
-    <script src="/js/nexus-sound.js?v=<%= assetVer %>" defer></script>
-  <% } %>
+  <!-- Ortak Web Audio Sentezleyici (Feedback Pill, 3D Carousel, Onay Butonları) -->
+  <script src="/js/nexus-sound.js?v=<%= assetVer %>" defer></script>
 
   <% if (showFeedbackPill) { %>
     <!-- Feedback Pill Mantığı -->
     <script src="/js/feedback-pill.js?v=<%= assetVer %>" defer></script>
   <% } %>
 
-  <!-- Temel İstemci Scriptleri (Sol Menü, Form Kilidi, Canlı Arama, Zorunlu Çerez Bildirimi, Özel Kontroller) -->
+  <!-- Temel İstemci Scriptleri (Sol Menü, Form Kilidi, Canlı Arama, Zorunlu Çerez Bildirimi, Özel Kontroller ve Onay Efekti) -->
   <script src="/js/ui-dialog.js?v=<%= assetVer %>" defer></script>
   <script src="/js/ui-file.js?v=<%= assetVer %>" defer></script>
+  <script src="/js/ui-fx.js?v=<%= assetVer %>" defer></script>
   <script src="/js/app.js?v=<%= assetVer %>" defer></script>
   <script src="/js/cookie-notice.js?v=<%= assetVer %>" defer></script>
 

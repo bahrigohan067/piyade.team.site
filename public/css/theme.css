@@ -491,4 +491,27 @@
   --ui-dialog-bg: rgba(13, 16, 28, 0.96);
   --ui-dialog-border: rgba(168, 85, 247, 0.36);
   --ui-dialog-danger-border: rgba(239, 68, 68, 0.5);
+
+  /* ============================================================================
+   * 16. ONAY BUTONLARI PARLAMA VE CAM KIRIĞI EFEKTİ (ui-fx)
+   * ============================================================================ */
+  --fx-confirm-a: #60a5fa;
+  --fx-confirm-b: #a855f7;
+  --fx-confirm-c: #38bdf8;
+  --fx-confirm-ring: rgba(168, 85, 247, 0.72);
+  --fx-confirm-ripple: rgba(192, 132, 252, 0.42);
+  --fx-confirm-flash: 0 0 28px rgba(168, 85, 247, 0.72);
+  --fx-danger-a: #f87171;
+  --fx-danger-b: #ef4444;
+  --fx-danger-c: #fb923c;
+  --fx-danger-ring: rgba(239, 68, 68, 0.76);
+  --fx-danger-ripple: rgba(248, 113, 113, 0.44);
+  --fx-danger-flash: 0 0 28px rgba(239, 68, 68, 0.72);
+  --fx-danger-crack: rgba(254, 202, 202, 0.9);
+  --fx-shard-confirm-1: linear-gradient(135deg, #93c5fd, #a855f7);
+  --fx-shard-confirm-2: linear-gradient(135deg, #c084fc, #38bdf8);
+  --fx-shard-confirm-3: linear-gradient(135deg, #e9d5ff, #6366f1);
+  --fx-shard-danger-1: linear-gradient(135deg, #fca5a5, #ef4444);
+  --fx-shard-danger-2: linear-gradient(135deg, #f87171, #fb923c);
+  --fx-shard-danger-3: linear-gradient(135deg, #fecaca, #dc2626);
 }

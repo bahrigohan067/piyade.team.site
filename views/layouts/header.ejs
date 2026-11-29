@@ -133,6 +133,21 @@
     })();
   </script>
 
+  <!-- Boyamadan Önce (Zero-Flicker) Sohbet Mesaj Yazı Boyutunu Uygula -->
+  <script>
+    (function () {
+      try {
+        var rawSize = localStorage.getItem('piyade_chat_msg_size');
+        if (rawSize !== null) {
+          var parsedSize = parseFloat(rawSize);
+          if (isFinite(parsedSize) && parsedSize >= 12 && parsedSize <= 20) {
+            document.documentElement.style.setProperty('--chat-msg-size', (Math.round(parsedSize * 10) / 10) + 'px');
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+
   <!-- Favicon, Apple Touch Icon, Web Manifest & Fonts -->
   <link rel="icon" href="<%= brandAssets.faviconIco %>" sizes="48x48">
   <link rel="icon" type="image/png" href="<%= brandAssets.favicon48 %>" sizes="48x48">

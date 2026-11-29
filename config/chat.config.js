@@ -27,6 +27,32 @@ const LIMITS = Object.freeze({
   TYPING_THROTTLE_MS: 3000,
 });
 
+const UI = Object.freeze({
+  DEFAULT_MSG_SIZE: 13.5,
+  MIN_MSG_SIZE: 12,
+  MAX_MSG_SIZE: 20,
+});
+
+function validateUiSettings(input) {
+  if (input === undefined || input === null) {
+    return { valid: true, ui: { msgSize: UI.DEFAULT_MSG_SIZE } };
+  }
+  if (typeof input !== 'object' || Array.isArray(input)) {
+    return { valid: false, error: 'Geçersiz görünüm ayarları.' };
+  }
+  if (input.msgSize === undefined) {
+    return { valid: true, ui: { msgSize: UI.DEFAULT_MSG_SIZE } };
+  }
+  if (typeof input.msgSize !== 'number' || !Number.isFinite(input.msgSize)) {
+    return { valid: false, error: 'Mesaj boyutu 12 ile 20 piksel arasında sayısal bir değer olmalıdır.' };
+  }
+  const rounded = Math.round(input.msgSize * 10) / 10;
+  if (rounded < UI.MIN_MSG_SIZE || rounded > UI.MAX_MSG_SIZE) {
+    return { valid: false, error: 'Mesaj boyutu 12 ile 20 piksel arasında olmalıdır.' };
+  }
+  return { valid: true, ui: { msgSize: rounded } };
+}
+
 // Zorunlu ortak sohbet grupları (listede en üstte sabit, ayrılamaz)
 const GROUPS = Object.freeze([
   Object.freeze({
@@ -710,6 +736,7 @@ module.exports = {
   POLICY_VERSION,
   RETENTION_DAYS,
   LIMITS,
+  UI,
   FILES,
   MODERATION,
   GROUPS,
@@ -717,6 +744,7 @@ module.exports = {
   RING_CATEGORIES,
   RING_PRESETS,
   DEFAULT_RING_ID,
+  validateUiSettings,
   getGroupById,
   makeGroupConvId,
   parseGroupConvId,

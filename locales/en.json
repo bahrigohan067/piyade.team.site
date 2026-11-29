@@ -707,7 +707,22 @@
     "devDiagCodeEnvEmpty": "Env variable is empty (CHAT_GROUP_ADMIN_DISCORD_IDS)",
     "devDiagCodeEnvParseEmpty": "No valid Discord IDs could be parsed from env",
     "devDiagCodeNotInList": "Session ID is not in configured list",
-    "devDiagCodeNotDiscord": "Not a Discord session (Google members cannot be admin)"
+    "devDiagCodeNotDiscord": "Not a Discord session (Google members cannot be admin)",
+    "settingsTabAppearance": "Appearance",
+    "appearanceMsgSizeLabel": "Message size",
+    "appearanceSizeSmall": "Small",
+    "appearanceSizeNormal": "Normal",
+    "appearanceSizeLarge": "Large",
+    "appearanceSizeXLarge": "Extra large",
+    "appearancePixelUnit": "pixels",
+    "appearanceDefaultTag": "Default",
+    "appearancePreviewTitle": "Live Preview",
+    "appearancePreviewOtherName": "Teammate",
+    "appearancePreviewOtherMsg": "Ready for the match tonight? Lobby opens in 5 minutes!",
+    "appearancePreviewSelfMsg": "Ready, jumping in right now! 🚀",
+    "appearancePreviewSeen": "Seen",
+    "appearanceResetBtn": "Reset to default (13.5)",
+    "errInvalidUi": "Message size must be between 12 and 20 pixels."
   },
   "chatMod": {
     "pageTitle": "Chat Moderation Panel — Piyade World",

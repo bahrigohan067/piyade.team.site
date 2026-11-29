@@ -107,6 +107,8 @@
       emojiEmpty: t('chat.emojiEmpty'),
       ringSavedToast: t('chat.ringSavedToast'),
       ringRemoveColor: t('chat.ringRemoveColor'),
+      appearancePixelUnit: t('chat.appearancePixelUnit'),
+      appearanceDefaultTag: t('chat.appearanceDefaultTag'),
       notifyBrowserBtn: t('chat.notifyBrowserBtn'),
       notifyBrowserEnabled: t('chat.notifyBrowserEnabled'),
       notifyBrowserDenied: t('chat.notifyBrowserDenied'),
@@ -539,6 +541,9 @@
           <button type="button" class="chat-settings-tab active" data-settings-tab="ring" role="tab" aria-selected="true">
             🎨 <%= t('chat.settingsTabRing') %>
           </button>
+          <button type="button" class="chat-settings-tab" data-settings-tab="appearance" role="tab" aria-selected="false">
+            Aa <%= t('chat.settingsTabAppearance') %>
+          </button>
           <button type="button" class="chat-settings-tab" data-settings-tab="privacy" role="tab" aria-selected="false">
             🔒 <%= t('chat.settingsTabPrivacy') %>
           </button>
@@ -582,7 +587,75 @@
             </div>
           </div>
 
-          <!-- SEKME 2: GİZLİLİK VE BİLDİRİMLER -->
+          <!-- SEKME 2: GÖRÜNÜM (Mesaj Yazı Boyutu) -->
+          <div class="chat-settings-panel" id="chatSettingsPanelAppearance" hidden>
+            <div class="chat-appearance-card">
+              <div class="chat-msg-size-header">
+                <label class="chat-msg-size-label" for="chatSetMsgSizeRange">
+                  <strong><%= t('chat.appearanceMsgSizeLabel') %></strong>
+                </label>
+                <span class="chat-msg-size-value" id="chatSetMsgSizeValue" aria-live="polite">13.5 px</span>
+              </div>
+
+              <div class="chat-msg-size-slider-wrap">
+                <input
+                  type="range"
+                  id="chatSetMsgSizeRange"
+                  class="chat-msg-size-range"
+                  min="12"
+                  max="20"
+                  step="1"
+                  value="14"
+                  aria-label="<%= t('chat.appearanceMsgSizeLabel') %>"
+                  aria-valuemin="12"
+                  aria-valuemax="20"
+                  aria-valuenow="13.5"
+                  aria-valuetext="13.5 <%= t('chat.appearancePixelUnit') %>"
+                />
+                <div class="chat-msg-size-ticks" role="group" aria-label="<%= t('chat.appearanceMsgSizeLabel') %>">
+                  <button type="button" class="chat-msg-size-tick" data-msg-size-preset="12"><%= t('chat.appearanceSizeSmall') %></button>
+                  <button type="button" class="chat-msg-size-tick" data-msg-size-preset="13.5"><%= t('chat.appearanceSizeNormal') %></button>
+                  <button type="button" class="chat-msg-size-tick" data-msg-size-preset="17"><%= t('chat.appearanceSizeLarge') %></button>
+                  <button type="button" class="chat-msg-size-tick" data-msg-size-preset="20"><%= t('chat.appearanceSizeXLarge') %></button>
+                </div>
+              </div>
+
+              <div class="chat-msg-size-preview-box">
+                <div class="chat-msg-size-preview-title"><%= t('chat.appearancePreviewTitle') %></div>
+                <div class="chat-msg-size-preview-list" id="chatMsgSizePreview">
+                  <div class="chat-date-divider"><span><%= t('chat.dateToday') %></span></div>
+                  <div class="chat-msg-row is-other is-group-start is-group-end">
+                    <div class="chat-msg-col">
+                      <div class="chat-group-sender-head">
+                        <span class="chat-msg-sender-btn"><%= t('chat.appearancePreviewOtherName') %></span>
+                      </div>
+                      <div class="chat-bubble chat-bubble--other">
+                        <div class="chat-msg-text"><%= t('chat.appearancePreviewOtherMsg') %></div>
+                        <div class="chat-msg-meta"><span class="chat-msg-time">21:14</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="chat-msg-row is-self is-group-start is-group-end">
+                    <div class="chat-msg-col">
+                      <div class="chat-bubble chat-bubble--self">
+                        <div class="chat-msg-text"><%= t('chat.appearancePreviewSelfMsg') %></div>
+                        <div class="chat-msg-meta"><span class="chat-msg-time">21:15</span><span>✓✓</span></div>
+                      </div>
+                      <div class="chat-msg-seen"><%= t('chat.appearancePreviewSeen') %></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chat-msg-size-actions">
+                <button type="button" class="btn btn-secondary btn-xs" id="chatResetMsgSizeBtn">
+                  ↺ <%= t('chat.appearanceResetBtn') %>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEKME 3: GİZLİLİK VE BİLDİRİMLER -->
           <div class="chat-settings-panel" id="chatSettingsPanelPrivacy" hidden>
             <div class="chat-setting-row">
               <label class="chat-setting-toggle-label">

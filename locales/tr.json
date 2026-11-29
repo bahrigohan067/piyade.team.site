@@ -707,7 +707,22 @@
     "devDiagCodeEnvEmpty": "Ortam değişkeni boş (CHAT_GROUP_ADMIN_DISCORD_IDS)",
     "devDiagCodeEnvParseEmpty": "Ortam değişkeninde geçerli Discord ID ayrıştırılamadı",
     "devDiagCodeNotInList": "Oturum ID listede bulunamadı",
-    "devDiagCodeNotDiscord": "Discord oturumu değil (Google üyesi yönetici olamaz)"
+    "devDiagCodeNotDiscord": "Discord oturumu değil (Google üyesi yönetici olamaz)",
+    "settingsTabAppearance": "Görünüm",
+    "appearanceMsgSizeLabel": "Mesaj boyutu",
+    "appearanceSizeSmall": "Küçük",
+    "appearanceSizeNormal": "Normal",
+    "appearanceSizeLarge": "Büyük",
+    "appearanceSizeXLarge": "Çok büyük",
+    "appearancePixelUnit": "piksel",
+    "appearanceDefaultTag": "Varsayılan",
+    "appearancePreviewTitle": "Canlı Önizleme",
+    "appearancePreviewOtherName": "Takım Arkadaşın",
+    "appearancePreviewOtherMsg": "Akşam maça hazır mısın? Lobi 5 dakikaya açılıyor!",
+    "appearancePreviewSelfMsg": "Hazırım, hemen oyuna giriyorum! 🚀",
+    "appearancePreviewSeen": "Görüldü",
+    "appearanceResetBtn": "Varsayılana dön (13.5)",
+    "errInvalidUi": "Mesaj boyutu 12 ile 20 piksel arasında olmalıdır."
   },
   "chatMod": {
     "pageTitle": "Sohbet Moderasyon Paneli — Piyade World",

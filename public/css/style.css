@@ -5627,8 +5627,8 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.6rem 0.65rem;
+  gap: 0.58rem;
+  padding: 0.42rem 0.56rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -5664,7 +5664,7 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-conv-name {
-  font-size: 0.91rem;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
@@ -5679,7 +5679,7 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-conv-time {
-  font-size: 0.72rem;
+  font-size: 11px;
   color: var(--text-muted);
   flex-shrink: 0;
 }
@@ -5692,7 +5692,7 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-conv-preview {
-  font-size: 0.8rem;
+  font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -5916,7 +5916,7 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-header-name {
-  font-size: 0.98rem;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
@@ -5925,7 +5925,7 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-header-sub {
-  font-size: 0.76rem;
+  font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -6063,12 +6063,12 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-date-divider span {
-  padding: 0.25rem 0.75rem;
+  padding: 0.2rem 0.68rem;
   border-radius: var(--radius-full);
   background: var(--chat-divider-bg);
   border: 1px solid var(--border-subtle);
   color: var(--chat-divider-text);
-  font-size: 0.74rem;
+  font-size: calc(var(--chat-msg-size, 13.5px) * 0.852);
   font-weight: 600;
 }
 
@@ -6171,12 +6171,12 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
   color: var(--text-primary);
 }
 
-/* Mesaj Balonları (Nexus gruplama yarıçapları: 18px + grup sonu 6px) */
+/* Mesaj Balonları (Nexus gruplama yarıçapları: 18px + grup sonu 6px; tüm tipografi --chat-msg-size'dan türer) */
 .chat-bubble {
-  padding: 0.6rem 0.85rem 0.45rem;
-  border-radius: 18px;
-  line-height: 1.48;
-  font-size: 0.92rem;
+  padding: 7px 11px;
+  border-radius: 16px;
+  line-height: 1.45;
+  font-size: var(--chat-msg-size, 13.5px);
   word-break: break-word;
   overflow-wrap: anywhere;
   will-change: transform, opacity;
@@ -6216,7 +6216,7 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 
 .chat-msg-deleted-text {
   font-style: italic;
-  font-size: 0.86rem;
+  font-size: calc(var(--chat-msg-size, 13.5px) * 0.926);
 }
 
 .chat-msg-text {
@@ -6224,7 +6224,7 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-msg-text--jumbo {
-  font-size: 2.3rem;
+  font-size: calc(var(--chat-msg-size, 13.5px) * 2.15);
   line-height: 1.2;
 }
 
@@ -6238,9 +6238,9 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.3rem;
-  margin-top: 0.2rem;
-  font-size: 0.69rem;
+  gap: 0.28rem;
+  margin-top: 0.16rem;
+  font-size: calc(var(--chat-msg-size, 13.5px) * 0.778);
 }
 
 .chat-bubble--self .chat-msg-meta {
@@ -6256,8 +6256,8 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-msg-seen {
-  margin-top: 0.25rem;
-  font-size: 0.72rem;
+  margin-top: 0.2rem;
+  font-size: calc(var(--chat-msg-size, 13.5px) * 0.778);
   font-weight: 600;
   color: var(--chat-seen-color);
   padding-right: 0.2rem;
@@ -6369,19 +6369,26 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 
 .chat-message-input {
   width: 100%;
-  min-height: 42px;
+  min-height: 40px;
   max-height: 144px;
-  padding: 0.6rem 0.85rem;
+  padding: 0.55rem 0.8rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   background: var(--bg-input);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.92rem;
-  line-height: 1.4;
+  font-size: clamp(13.5px, var(--chat-msg-size, 13.5px), 17px);
+  line-height: 1.42;
   resize: none;
   outline: none;
   display: block;
+}
+
+/* Dokunmatik / mobil cihazlarda iOS otomatik yakınlaştırmasını önlemek için composer 16px kalır */
+@media (pointer: coarse), (max-width: 900px) {
+  .chat-message-input {
+    font-size: 16px;
+  }
 }
 
 .chat-message-input:focus {
@@ -9439,7 +9446,7 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
   background: transparent;
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: calc(var(--chat-msg-size, 13.5px) * 0.926);
   font-weight: 700;
   cursor: pointer;
   transition: color var(--transition-fast);
@@ -10624,8 +10631,112 @@ body.is-chat-fullscreen .chat-msg-col {
 }
 
 body.is-chat-fullscreen .chat-bubble {
-  font-size: 0.96875rem;
-  line-height: 1.5;
+  font-size: var(--chat-msg-size, 13.5px);
+  line-height: 1.45;
+  padding: 7px 11px;
+}
+
+/* Sohbet Ayarları: Görünüm (Mesaj Yazı Boyutu) Sekmesi */
+.chat-appearance-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.chat-msg-size-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.chat-msg-size-label {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.chat-msg-size-value {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--color-purple-badge-bg);
+  border: 1px solid var(--color-purple-badge-border);
+  color: var(--color-purple-badge-text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.chat-msg-size-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chat-msg-size-range {
+  width: 100%;
+}
+
+.chat-msg-size-ticks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.chat-msg-size-tick {
+  padding: 0.32rem 0.4rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle-hover);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.chat-msg-size-tick:hover,
+.chat-msg-size-tick.is-active {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+  background: var(--chat-item-active);
+}
+
+.chat-msg-size-preview-box {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--chat-sidebar-bg);
+  border: 1px solid var(--border-color);
+}
+
+.chat-msg-size-preview-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.55rem;
+}
+
+.chat-msg-size-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.chat-msg-size-preview-list .chat-date-divider {
+  margin: 0 0 0.25rem;
+}
+
+.chat-msg-size-preview-list .chat-msg-row.is-group-start {
+  margin-top: 0;
+}
+
+.chat-msg-size-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 body.is-chat-fullscreen .chat-composer-shell {

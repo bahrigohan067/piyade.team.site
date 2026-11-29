@@ -641,6 +641,7 @@ router.get('/', requireChatMember, async (req, res) => {
       mutedGroups: profile.mutedGroups || [],
       notify: profile.notify,
       whoCanMessage: profile.whoCanMessage,
+      ui: profile.ui || { msgSize: chatConfig.UI.DEFAULT_MSG_SIZE },
       blocked: profile.blocked,
       avatarUrl: selfAvatarUrl,
       displayName: user.displayName || user.username,
@@ -1978,6 +1979,9 @@ router.post('/api/profil', requireChatMember, requireChatConsent, (req, res) => 
   if (body.whoCanMessage === 'everyone' || body.whoCanMessage === 'nobody') {
     patch.whoCanMessage = body.whoCanMessage;
   }
+  if (body.ui !== undefined) {
+    patch.ui = body.ui;
+  }
 
   try {
     const updated = store.setProfile(userId, patch);
@@ -2017,6 +2021,7 @@ router.post('/api/profil', requireChatMember, requireChatConsent, (req, res) => 
       mutedGroups: updated.mutedGroups || [],
       notify: updated.notify,
       whoCanMessage: updated.whoCanMessage,
+      ui: updated.ui || { msgSize: chatConfig.UI.DEFAULT_MSG_SIZE },
       ringId: updated.ringId,
       ring: updated.ring,
       effectiveRing,
@@ -2033,6 +2038,7 @@ router.post('/api/profil', requireChatMember, requireChatConsent, (req, res) => 
         mutedGroups: updated.mutedGroups || [],
         notify: updated.notify,
         whoCanMessage: updated.whoCanMessage,
+        ui: updated.ui || { msgSize: chatConfig.UI.DEFAULT_MSG_SIZE },
       },
     });
   } catch (err) {

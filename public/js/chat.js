@@ -175,6 +175,10 @@
     browserNotifyStatus: document.getElementById('chatBrowserNotifyStatus'),
     setNotifyPreview: document.getElementById('chatSetNotifyPreview'),
     setNotifySound: document.getElementById('chatSetNotifySound'),
+    setMsgSizeRange: document.getElementById('chatSetMsgSizeRange'),
+    setMsgSizeValue: document.getElementById('chatSetMsgSizeValue'),
+    msgSizePreview: document.getElementById('chatMsgSizePreview'),
+    resetMsgSizeBtn: document.getElementById('chatResetMsgSizeBtn'),
     blockedListContainer: document.getElementById('chatBlockedListContainer'),
     confirmModal: document.getElementById('chatConfirmModal'),
     confirmTitle: document.getElementById('chatConfirmTitle'),
@@ -202,6 +206,7 @@
         mutedGroups: [],
         notify: { browser: false, sound: false, preview: false },
         whoCanMessage: 'everyone',
+        ui: { msgSize: 13.5 },
         blocked: [],
       },
       boot.profile || {}
@@ -243,6 +248,7 @@
       customColors: DEFAULT_CUSTOM_COLORS.slice(),
       customSpin: false,
       activeRingCat: 'classic',
+      msgSize: 13.5,
     },
     // Emoji durumu
     emojiData: null,
@@ -720,7 +726,7 @@
       btn.className = `chat-conv-item chat-conv-item--group${isActive ? ' is-active' : ''}${hasUnread && !isMuted ? ' has-unread' : ''}`;
       btn.dataset.groupId = grp.id;
 
-      const avatarEl = createGroupBrandAvatarEl(grp.avatarUrl, 44);
+      const avatarEl = createGroupBrandAvatarEl(grp.avatarUrl, 42);
 
       const body = document.createElement('div');
       body.className = 'chat-conv-body';
@@ -860,7 +866,7 @@
           avatarUrl: other.avatarUrl,
           displayName: other.displayName,
           ring: other.ring,
-          sizePx: 44,
+          sizePx: 42,
           thicknessPx: 2,
           allowAnimated: allowAnim,
         })
@@ -989,7 +995,7 @@
           avatarUrl: member.avatarUrl,
           displayName: member.displayName,
           ring: member.ring,
-          sizePx: 40,
+          sizePx: 42,
           thicknessPx: 2,
           allowAnimated: allowAnim,
         })
@@ -2819,9 +2825,67 @@
     } catch (_) {}
   }
 
+  const MSG_SIZE_STORAGE_KEY = 'piyade_chat_msg_size';
+  const MSG_SIZE_DEFAULT = 13.5;
+  const MSG_SIZE_MIN = 12;
+  const MSG_SIZE_MAX = 20;
+
+  function normalizeMsgSize(raw) {
+    const n = typeof raw === 'number' ? raw : parseFloat(String(raw));
+    if (!Number.isFinite(n)) return MSG_SIZE_DEFAULT;
+    const clamped = Math.min(MSG_SIZE_MAX, Math.max(MSG_SIZE_MIN, n));
+    return Math.round(clamped * 10) / 10;
+  }
+
+  function applyChatMsgSize(sizePx, { persistLocal = true } = {}) {
+    const val = normalizeMsgSize(sizePx);
+    document.documentElement.style.setProperty('--chat-msg-size', `${val}px`);
+    if (persistLocal) {
+      try {
+        window.localStorage.setItem(MSG_SIZE_STORAGE_KEY, String(val));
+      } catch (_) {}
+    }
+    return val;
+  }
+
+  function syncAppearanceControls(sizePx) {
+    const val = normalizeMsgSize(sizePx);
+    const pct = ((val - MSG_SIZE_MIN) / (MSG_SIZE_MAX - MSG_SIZE_MIN)) * 100;
+    const unit = i18n.appearancePixelUnit || 'piksel';
+    const isDef = Math.abs(val - MSG_SIZE_DEFAULT) < 0.05;
+    const defTag = isDef && i18n.appearanceDefaultTag ? ` (${i18n.appearanceDefaultTag})` : '';
+
+    if (els.setMsgSizeRange) {
+      els.setMsgSizeRange.value = String(Math.round(val));
+      els.setMsgSizeRange.style.setProperty('--range-pct', `${pct.toFixed(1)}%`);
+      els.setMsgSizeRange.setAttribute('aria-valuenow', String(val));
+      els.setMsgSizeRange.setAttribute('aria-valuetext', `${val} ${unit}`);
+    }
+    if (els.setMsgSizeValue) {
+      els.setMsgSizeValue.textContent = `${val} px${defTag}`;
+    }
+    if (els.msgSizePreview) {
+      els.msgSizePreview.style.setProperty('--chat-msg-size', `${val}px`);
+    }
+    document.querySelectorAll('[data-msg-size-preset]').forEach((btn) => {
+      const targetVal = parseFloat(btn.getAttribute('data-msg-size-preset'));
+      const active = Number.isFinite(targetVal) && Math.abs(targetVal - val) < 0.35;
+      btn.classList.toggle('is-active', active);
+    });
+  }
+
+  // Sayfa açılışında sunucu profilindeki ui.msgSize değerini uygula ve localStorage ile eşitle
+  applyChatMsgSize(
+    state.profile && state.profile.ui && state.profile.ui.msgSize !== undefined
+      ? state.profile.ui.msgSize
+      : MSG_SIZE_DEFAULT,
+    { persistLocal: true }
+  );
+
   function openSettingsModal() {
     const prof = state.profile;
     state.settingsDraft.ringId = prof.ringId || 'classic-google';
+    state.settingsDraft.msgSize = normalizeMsgSize(prof.ui && prof.ui.msgSize);
     if (prof.ring && Array.isArray(prof.ring.colors) && prof.ring.colors.length >= 2) {
       state.settingsDraft.customColors = prof.ring.colors.slice(0, 4);
       state.settingsDraft.customSpin = prof.ring.type === 'spin';
@@ -2835,6 +2899,7 @@
     if (els.setNotifyPreview) els.setNotifyPreview.checked = Boolean(prof.notify && prof.notify.preview);
     if (els.setNotifySound) els.setNotifySound.checked = Boolean(prof.notify && prof.notify.sound);
 
+    syncAppearanceControls(state.settingsDraft.msgSize);
     renderRingCategoryTabs();
     renderRingPresetGrid();
     renderCustomColorsBuilder();
@@ -2847,17 +2912,26 @@
     els.settingsModal.setAttribute('aria-hidden', 'false');
   }
 
-  function closeSettingsModal() {
+  function closeSettingsModal({ revertPreview = true } = {}) {
+    if (revertPreview) {
+      applyChatMsgSize(state.profile && state.profile.ui ? state.profile.ui.msgSize : MSG_SIZE_DEFAULT, {
+        persistLocal: false,
+      });
+    }
     els.settingsModal.hidden = true;
     els.settingsModal.setAttribute('aria-hidden', 'true');
   }
 
   async function saveSettingsModal() {
+    const draftMsgSize = normalizeMsgSize(state.settingsDraft.msgSize);
     const payload = {
       ringId: state.settingsDraft.ringId,
       readReceipts: els.setReadReceipts ? els.setReadReceipts.checked : true,
       whoCanMessage: els.setWhoCanMessage ? els.setWhoCanMessage.value : 'everyone',
       showGamesInChat: els.setShowGames ? els.setShowGames.checked : true,
+      ui: {
+        msgSize: draftMsgSize,
+      },
       notify: {
         browser: typeof window.Notification !== 'undefined' && Notification.permission === 'granted' && state.profile.notify.browser,
         preview: els.setNotifyPreview ? els.setNotifyPreview.checked : false,
@@ -2877,8 +2951,11 @@
       if (res.profile) {
         state.profile = Object.assign(state.profile, res.profile);
         updateAllVisibleRingsForUser(selfId, res.profile.effectiveRing);
+        if (res.profile.ui && res.profile.ui.msgSize !== undefined) {
+          applyChatMsgSize(res.profile.ui.msgSize, { persistLocal: true });
+        }
       }
-      closeSettingsModal();
+      closeSettingsModal({ revertPreview: false });
       showToast('✓', i18n.ringSavedToast || 'Kaydedildi.', { variant: 'success' });
       // Karşılıklı görüldü ayarı değiştiyse mevcut konuşmayı yenile
       if (state.activeOtherId) {
@@ -3191,6 +3268,9 @@
       if (!d) return;
       state.profile = Object.assign(state.profile, d);
       if (d.effectiveRing) updateAllVisibleRingsForUser(selfId, d.effectiveRing);
+      if (d.ui && d.ui.msgSize !== undefined) {
+        applyChatMsgSize(d.ui.msgSize, { persistLocal: true });
+      }
     });
 
     rt.on('sanction', (d) => {
@@ -3347,9 +3427,35 @@
   }
 
   if (els.openSettingsBtn) els.openSettingsBtn.addEventListener('click', openSettingsModal);
-  if (els.settingsCloseBtn) els.settingsCloseBtn.addEventListener('click', closeSettingsModal);
-  if (els.settingsCancelBtn) els.settingsCancelBtn.addEventListener('click', closeSettingsModal);
+  if (els.settingsCloseBtn) els.settingsCloseBtn.addEventListener('click', () => closeSettingsModal({ revertPreview: true }));
+  if (els.settingsCancelBtn) els.settingsCancelBtn.addEventListener('click', () => closeSettingsModal({ revertPreview: true }));
   if (els.settingsSaveBtn) els.settingsSaveBtn.addEventListener('click', saveSettingsModal);
+
+  if (els.setMsgSizeRange) {
+    els.setMsgSizeRange.addEventListener('input', () => {
+      const nextVal = normalizeMsgSize(parseFloat(els.setMsgSizeRange.value));
+      state.settingsDraft.msgSize = nextVal;
+      syncAppearanceControls(nextVal);
+      applyChatMsgSize(nextVal, { persistLocal: false });
+    });
+  }
+
+  document.querySelectorAll('[data-msg-size-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetVal = normalizeMsgSize(parseFloat(btn.getAttribute('data-msg-size-preset')));
+      state.settingsDraft.msgSize = targetVal;
+      syncAppearanceControls(targetVal);
+      applyChatMsgSize(targetVal, { persistLocal: false });
+    });
+  });
+
+  if (els.resetMsgSizeBtn) {
+    els.resetMsgSizeBtn.addEventListener('click', () => {
+      state.settingsDraft.msgSize = MSG_SIZE_DEFAULT;
+      syncAppearanceControls(MSG_SIZE_DEFAULT);
+      applyChatMsgSize(MSG_SIZE_DEFAULT, { persistLocal: false });
+    });
+  }
 
   document.querySelectorAll('[data-settings-tab]').forEach((tabBtn) => {
     tabBtn.addEventListener('click', () => {
@@ -3359,9 +3465,14 @@
         b.classList.toggle('active', active);
         b.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      document.getElementById('chatSettingsPanelRing').hidden = target !== 'ring';
-      document.getElementById('chatSettingsPanelPrivacy').hidden = target !== 'privacy';
-      document.getElementById('chatSettingsPanelBlocked').hidden = target !== 'blocked';
+      const pRing = document.getElementById('chatSettingsPanelRing');
+      const pApp = document.getElementById('chatSettingsPanelAppearance');
+      const pPriv = document.getElementById('chatSettingsPanelPrivacy');
+      const pBlk = document.getElementById('chatSettingsPanelBlocked');
+      if (pRing) pRing.hidden = target !== 'ring';
+      if (pApp) pApp.hidden = target !== 'appearance';
+      if (pPriv) pPriv.hidden = target !== 'privacy';
+      if (pBlk) pBlk.hidden = target !== 'blocked';
     });
   });
 

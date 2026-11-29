@@ -195,6 +195,9 @@ function defaultProfile() {
       preview: false,
     },
     whoCanMessage: 'everyone',
+    ui: {
+      msgSize: chatConfig.UI.DEFAULT_MSG_SIZE,
+    },
     blocked: [],
     consent: null,
     newConvDates: [],
@@ -235,6 +238,11 @@ function normalizeProfile(raw) {
     };
   }
 
+  const uiValidation = chatConfig.validateUiSettings(raw.ui);
+  const ui = uiValidation.valid
+    ? uiValidation.ui
+    : { msgSize: chatConfig.UI.DEFAULT_MSG_SIZE };
+
   return {
     ringId: ringSelection.valid ? ringSelection.ringId : chatConfig.DEFAULT_RING_ID,
     ring: ringSelection.valid ? ringSelection.ring : null,
@@ -247,6 +255,7 @@ function normalizeProfile(raw) {
       preview: Boolean(notifyRaw.preview),
     },
     whoCanMessage: raw.whoCanMessage === 'nobody' ? 'nobody' : 'everyone',
+    ui,
     blocked,
     consent,
     newConvDates: Array.isArray(raw.newConvDates)
@@ -965,6 +974,7 @@ class ChatStore {
     return {
       ...existing,
       notify: { ...existing.notify },
+      ui: existing.ui ? { ...existing.ui } : { msgSize: chatConfig.UI.DEFAULT_MSG_SIZE },
       blocked: [...existing.blocked],
       mutedGroups: [...(existing.mutedGroups || [])],
       ring: existing.ring ? { ...existing.ring, colors: [...existing.ring.colors] } : null,
@@ -1024,6 +1034,16 @@ class ChatStore {
 
     if (patch.whoCanMessage === 'everyone' || patch.whoCanMessage === 'nobody') {
       merged.whoCanMessage = patch.whoCanMessage;
+    }
+
+    if (patch.ui !== undefined) {
+      const uiCheck = chatConfig.validateUiSettings(patch.ui);
+      if (!uiCheck.valid) {
+        const err = new Error(uiCheck.error || 'Geçersiz görünüm ayarları.');
+        err.code = 'INVALID_UI';
+        throw err;
+      }
+      merged.ui = uiCheck.ui;
     }
 
     const normalized = normalizeProfile(merged);

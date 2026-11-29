@@ -27,7 +27,7 @@ Tüm kalıcı üye verileri, oyun bazlı kayıt başvuruları ve disiplin/uyarı
 | :--- | :--- | :--- |
 | `GET /` | Herkese Açık | Anasayfa (Piyade World / Piyade Dünyası Hero, oyun evreni kartları, özellikler ve SSS) |
 | `GET /kurallar` | Herkese Açık | Genel Kurallar ve Disiplin Yönetmeliği (`M1–M13`, `D1–D3`, `Y1–Y5`) |
-| `GET /etkilesim` | Herkese Açık | 🎯 Atış & Gökyüzü (Nexus UI Dart Rating ve Meteors) |
+| `GET /etkilesim` | Kaldırıldı (`410 Gone`) | Eski "Atış & Gökyüzü" bölümü kalıcı olarak kaldırıldı (`410 Gone`, `noindex`) |
 | `GET /kayit` / `POST /kayit` | Herkese Açık / Girişli | 3 adımlı oyun bazlı kayıt başvurusu (oyunlar, cinsiyet, anket, Orbital Loader & PRG) |
 | `GET /kayit/roblox-kontrol` | Girişli (CSRF + 10/dk) | Roblox hesap kontrol proxy uç noktası (JSON) |
 | `GET /giris` & `/giris/discord-var-mi` | Herkese Açık (`noindex`) | Giriş merkezi (Discord + Google ile devam et) ve Discord hesap bağlama seçimi |
@@ -332,6 +332,38 @@ Giriş yapmış tüm üyeler (kayıtlı Discord üyeleri ve aktif Google/Site ü
 - `SERVERS_REFRESH_MIN` ortam değişkeniyle arka plan tazeleme aralığını dakika cinsinden ayarlayabilirsiniz (varsayılan: `10`, geçerli aralık: `1–1440`).
 - Sunucu açılışından **20 saniye** sonra ilk tazeleme yapılır; kayıtlar **sırayla** ve aralarında **1,5 saniye** bekleyerek tazelenir, `429 Retry-After` yanıtlarına uyulur.
 - **Discord API Nezaket Notu:** Karttaki oyun simgeleri (`/api/v10/applications/public`) ve sunucu etiket/profil alanları (`profile.traits`, `brand_color_primary`, `game_application_ids`) Discord'un belgelenmemiş (undocumented) alanlarıdır; Discord bunları ileride değiştirebilir veya kapatabilir. Panel savunmacı olarak yazılmıştır — bu alanlar gelmese veya hata verse bile ilgili satırlar sessizce gizlenir, kartlar ve davet düğmeleri kesintisiz çalışmaya devam eder.
+
+---
+
+## 🎨 Arayüz Düzeni, Sosyal Bağlantılar, Form Kontrolleri ve Onay Efekti
+
+### 1. Alt Bilgi Sosyal Şeridi (`config/social.config.js`)
+- Instagram (`https://www.instagram.com/piyadeworld/`), YouTube (`https://www.youtube.com/channel/UC-EPl_1ZtyhpGoseS404sPw`) ve Mağaza (`https://www.shopier.com/piyade_world`) bağlantıları `config/social.config.js` dosyasından tek kaynak olarak okunur.
+- Görünür etiketler ve erişilebilirlik metinleri `locales/tr.json` ve `locales/en.json` içindedir; alt bilginin yasal satırının üstünde cam şerit halinde satır içi çizgi SVG simgelerle gösterilir.
+- SEO JSON-LD `Organization.sameAs` listesine yalnızca sosyal medya profilleri (Instagram ve YouTube) eklenir; mağaza adresi `sameAs` listesine dahil edilmez.
+
+### 2. Sohbet Tipografisi ve "Görünüm" Sekmesi
+- Tüm sohbet balon tipografisi (mesaj metni, gönderen adı, saat, görüldü, gün ayırıcı ve sadece-emoji jumbo mesajlar) tek bir `--chat-msg-size` CSS değişkeninden (varsayılan `13.5px`, oranlar sabit) türer; dokunmatik/mobil cihazlarda iOS yakınlaştırmasını önlemek için yeni mesaj kutusu (`composer`) `16px` kalır.
+- Sol sohbet listesi genişliği korunurken (`340px` / geniş ekranda `380px`) avatarlar `42px` ve satır boşlukları daha kompakt hale getirilmiştir.
+- Sohbet ayarlarındaki **Görünüm** sekmesi `12–20px` arası canlı önizlemeli boyut çubuğu ve **Varsayılana dön (13.5)** düğmesi sunar. Tercih hem sunucudaki sohbet profilinde (`ui.msgSize`, Discord ve Google üyeleri) hem de `localStorage["piyade_chat_msg_size"]` anahtarında saklanır ve `<head>` içindeki küçük satır içi betikle ilk boyamadan önce uygulanır.
+
+### 3. Kutusuz Dosya Seçimi (`public/js/ui-file.js`), Özel Diyaloglar (`public/js/ui-dialog.js`) ve Kontrol Denetimi
+- Tüm tarayıcı varsayılanı form kontrolleri (`checkbox`, `radio`, `select`, `range`, `color`, `date`, `time`, `number`, `progress`, `meter`, `textarea`, `autofill`) saf CSS ve `theme.css` değişkenleriyle temaya uyumlu hale getirilmiştir.
+- `public/js/ui-file.js` sayfadaki ve `MutationObserver` ile sonradan eklenen tüm `<input type="file">` öğelerini kutusuz, çerçevesiz, tema uyumlu yazı (`📎 Dosya seç` / `Dosya seçilmedi` / `✕ Kaldır`) görünümüne çevirir.
+- Özel dosya seçici arayüzü bulunan alanlarda (ör. sohbetin 📎 ek düğmesi `#chatFileInput` veya ileride eklenecek sürükle-bırak galeri alanı) `<input type="file" data-ui-file="off">` özniteliği ile otomatik dönüşüm devre dışı bırakılabilir. İsteğe bağlı `data-ui-file-max-mb="5"` veya `data-ui-file-hint="..."` ile aynı satırda soluk ipucu gösterilebilir.
+- Tarayıcı varsayılanı `alert/confirm/prompt` çağrıları tamamen kaldırılmış; yerine odak tuzağına sahip, Promise döndüren `window.confirmDialog()` / `window.alertDialog()` (`public/js/ui-dialog.js`) getirilmiştir.
+- `node scripts/check-native-controls.js` (ayrıca `npm run verify:clean` içine dahildir) stilsiz form kontrolü veya `alert/confirm/prompt` çağrısı kalmadığını otomatik doğrular.
+
+### 4. Onay Butonları Parlama & Cam Kırığı Efekti (`public/js/ui-fx.js` & `config/ui-fx.config.js`)
+- Birincil onay/kaydet/gönder (`button.btn-primary`, `button.btn-success`) ve yıkıcı onay (`button.btn-danger`) düğmelerine tek noktadan olay delegasyonuyla hover/odak dönen kenar parlaması, basış ışık dalgası ve tıklamada Aero Shards dilinde cam kırığı dağılması uygular (`danger` varyantında kırmızı kırıklar ve ince çatlak çizgisi).
+- Açık kontrol için öznitelikler: `data-fx="confirm"`, `data-fx="danger"` veya efekti kapatmak için `data-fx="off"` (sohbet gönder oku `.chat-send-btn` ve ikincil/iptal butonları varsayılan olarak hariçtir).
+- Efekt `preventDefault()` çağırmaz, işlemi veya form gönderimini asla geciktirmez; `position: fixed; pointer-events: none` geçici katmanda çalışıp temizlenir, aynı anda en çok 3 efekt sınırına, düşük donanımda (`hardwareConcurrency <= 4`) 6 kırık sınırına, `prefers-reduced-motion` erişilebilirlik tercihine ve `localStorage["ui-sounds"]` ses ayarına uyar.
+- Şiddet ve süre ayarları `config/ui-fx.config.js` (`shardCount`, `lowPowerShardCount`, `duration`, `maxConcurrent`, `glow`, `enableSound`) dosyasından değiştirilebilir.
+
+### 5. Kaldırılan `/etkilesim` ("Atış & Gökyüzü") Bölümü
+- Eski `/etkilesim` sayfası, Meteors, Dart Rating ve Scroll Reveal kodları projeden tamamen çıkarılmıştır (Floating Dock, Orbital Loader, NexusSpring, Feedback Pill, Profil Kartı ve Sohbet korunmuştur).
+- `/etkilesim`, `/tr/etkilesim` ve `/en/etkilesim` (alt yolları dahil) `HTTP 410 Gone` durum kodu, `X-Robots-Tag: noindex, nofollow` başlığı ve tema uyumlu sade bilgilendirme sayfası (`views/errors/410.ejs`) döndürür; `sitemap.xml` ve `robots.txt` listelerinden çıkarılmıştır.
+- `node scripts/check-internal-links.js` tüm herkese açık sayfalardaki iç bağlantıları tarayarak kırık (`404/410/500`) bağlantı kalmadığını doğrular.
 
 ---
 

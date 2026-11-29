@@ -70,7 +70,7 @@ function runCheck(rootDir = ROOT_DIR) {
   const requiredCssCoverage = {
     checkbox: /input\[type=["']checkbox["']\][^\{]*\{[\s\S]*?appearance\s*:\s*none/i,
     radio: /input\[type=["']radio["']\][^\{]*\{[\s\S]*?appearance\s*:\s*none/i,
-    select: /\bselect\s*\{[\s\S]*?appearance\s*:\s*none/i,
+    select: /\bselect\b[^\{]*\{[\s\S]*?appearance\s*:\s*none/i,
     range: /input\[type=["']range["']\][^\{]*\{[\s\S]*?appearance\s*:\s*none/i,
     color: /input\[type=["']color["']\][^\{]*\{[\s\S]*?appearance\s*:\s*none/i,
     date: /input\[type=["']date["']\]/i,

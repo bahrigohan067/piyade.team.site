@@ -1377,7 +1377,9 @@ textarea::-webkit-resizer {
 }
 
 /* Açılır Liste (Select) — Özel ok simgesi ve koyu seçenek listesi */
-select {
+select,
+select.form-control,
+select.form-select {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -1391,20 +1393,24 @@ select {
     calc(100% - 12px) 50%;
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
-  padding-right: 2.4rem;
+  padding-right: 2.5rem;
   cursor: pointer;
   border: 1px solid var(--control-border);
   border-radius: 12px;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
-select:focus {
+select:focus,
+select.form-control:focus,
+select.form-select:focus {
   border-color: var(--border-focus);
   box-shadow: var(--focus-ring-shadow);
   outline: none;
 }
 
-select:disabled {
+select:disabled,
+select.form-control:disabled,
+select.form-select:disabled {
   opacity: 0.48;
   cursor: not-allowed;
 }

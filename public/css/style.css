@@ -2111,6 +2111,389 @@ html:not([data-ui-fx-glow="off"]) [data-fx="danger"]:not(:disabled):not([aria-di
   }
 }
 
+/* ============================================================================
+ * ANILARIMIZ (INFINITE MOVING CARDS KEMERİ & LIGHTBOX)
+ * ============================================================================ */
+@keyframes memoriesShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.home-memories-section {
+  --memories-card-h: 320px;
+  position: relative;
+  margin: 0 auto 3.25rem;
+  width: 100%;
+  max-width: 100%;
+}
+
+.home-memories-section.is-preview-mode {
+  margin: 0;
+}
+
+.memories-heading {
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 1rem;
+  opacity: 0.84;
+}
+
+.memories-stage {
+  position: relative;
+  width: 100%;
+}
+
+.memories-belts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.memories-row--mobile-all {
+  display: none;
+}
+
+.memories-belt-shell {
+  position: relative;
+  width: 100%;
+}
+
+.memories-belt-viewport {
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 10px 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+}
+
+.memories-belt-viewport.is-grabbing {
+  cursor: grabbing;
+}
+
+.memories-belt-viewport:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 3px;
+  box-shadow: var(--focus-ring-shadow);
+}
+
+.memories-belt-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.memories-static-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.memories-card {
+  position: relative;
+  flex: 0 0 auto;
+  height: var(--memories-card-h, 320px);
+  width: calc(var(--memories-card-h, 320px) * var(--card-aspect, 1.333));
+  max-width: min(86vw, 580px);
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: var(--memories-card-bg);
+  background-image: var(--memories-shimmer);
+  background-size: 220% 100%;
+  animation: memoriesShimmer 1.6s linear infinite;
+  border: 1px solid var(--memories-card-border);
+  box-shadow: var(--memories-card-shadow);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.memories-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--memories-card-inner-shadow);
+  pointer-events: none;
+}
+
+.memories-card.is-loaded {
+  animation: none;
+  background-image: none;
+}
+
+.memories-card:hover {
+  border-color: var(--memories-card-hover-border);
+  box-shadow: var(--memories-card-hover-glow);
+}
+
+.memories-card:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring-shadow);
+}
+
+.memories-media {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* WCAG 2.2.2 Durdur / Oynat Düğmesi (kartların dışında, sağ alt köşede) */
+.memories-pause-btn {
+  position: absolute;
+  right: 10px;
+  bottom: -6px;
+  z-index: 6;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--memories-pause-border);
+  background: var(--memories-pause-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.28;
+  transition:
+    opacity var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.home-memories-section:hover .memories-pause-btn,
+.home-memories-section:focus-within .memories-pause-btn,
+.home-memories-section.is-user-paused .memories-pause-btn,
+.memories-pause-btn:focus-visible {
+  opacity: 1;
+}
+
+.memories-pause-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--memories-pause-hover-border);
+  transform: scale(1.06);
+}
+
+.memories-removal-note {
+  margin: 0.7rem 0 0;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+.memories-removal-link {
+  color: var(--text-dim);
+  text-decoration: underline;
+  text-decoration-color: var(--border-color);
+  text-underline-offset: 3px;
+}
+
+.memories-removal-link:hover {
+  color: var(--text-secondary);
+  text-decoration-color: var(--border-hover);
+}
+
+/* JS kapalıyken veya prefers-reduced-motion modunda yatay kaydırılabilir scroll-snap şerit */
+.home-memories-section.is-reduced-motion .memories-belt-viewport {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  cursor: default;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.home-memories-section.is-reduced-motion .memories-card {
+  scroll-snap-align: center;
+}
+
+.home-memories-section.is-reduced-motion .memories-card[data-clone="true"] {
+  display: none;
+}
+
+.home-memories-section.is-reduced-motion .memories-pause-btn {
+  display: none;
+}
+
+/* Lightbox Görüntüleyici */
+body.memories-lightbox-open {
+  overflow: hidden;
+}
+
+.memories-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 11500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--memories-lightbox-backdrop);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.memories-lightbox[hidden] {
+  display: none !important;
+}
+
+.memories-lightbox-card {
+  position: relative;
+  max-width: min(94vw, 1240px);
+  max-height: 88vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.memories-lightbox-media-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-lg), var(--shadow-accent);
+  background: var(--bg-card-solid);
+}
+
+.memories-lb-media {
+  display: block;
+  max-width: min(90vw, 1180px);
+  max-height: 84vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.memories-lb-btn {
+  position: fixed;
+  z-index: 11510;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-light);
+  background: var(--memories-lightbox-btn-bg);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color var(--transition-fast), transform var(--transition-fast), background var(--transition-fast);
+}
+
+.memories-lb-btn:hover {
+  border-color: var(--border-hover);
+  transform: scale(1.06);
+}
+
+.memories-lb-close {
+  top: 1.15rem;
+  right: 1.25rem;
+}
+
+.memories-lb-prev {
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.7rem;
+}
+
+.memories-lb-prev:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.memories-lb-next {
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.7rem;
+}
+
+.memories-lb-next:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.memories-lb-mute {
+  bottom: 1.25rem;
+  right: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .home-memories-section {
+    --memories-card-h: 220px;
+    margin-bottom: 2.5rem;
+  }
+
+  .memories-row--desktop-top,
+  .memories-row--desktop-bottom {
+    display: none;
+  }
+
+  .memories-row--mobile-all {
+    display: block;
+  }
+
+  .memories-pause-btn {
+    opacity: 0.92;
+    width: 44px;
+    height: 44px;
+    right: 6px;
+    bottom: -10px;
+  }
+
+  .memories-belt-viewport {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memories-belt-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .memories-card[data-clone="true"] {
+    display: none;
+  }
+
+  .memories-pause-btn {
+    display: none;
+  }
+}
+
 /* ==========================================
  * BİLDİRİM VE UYARI KUTULARI (ALERTS)
  * ========================================== */

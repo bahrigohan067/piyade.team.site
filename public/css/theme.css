@@ -514,4 +514,31 @@
   --fx-shard-danger-1: linear-gradient(135deg, #fca5a5, #ef4444);
   --fx-shard-danger-2: linear-gradient(135deg, #f87171, #fb923c);
   --fx-shard-danger-3: linear-gradient(135deg, #fecaca, #dc2626);
+
+  /* ============================================================================
+   * 17. ANILARIMIZ (INFINITE MOVING CARDS, LIGHTBOX & YÖNETİM EDİTÖRÜ)
+   * ============================================================================ */
+  --memories-card-bg: rgba(14, 17, 29, 0.9);
+  --memories-card-border: rgba(255, 255, 255, 0.11);
+  --memories-card-hover-border: rgba(168, 85, 247, 0.56);
+  --memories-card-inner-shadow: inset 0 0 24px rgba(0, 0, 0, 0.36);
+  --memories-card-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.84);
+  --memories-card-hover-glow: 0 0 28px -4px rgba(168, 85, 247, 0.45), 0 18px 38px -16px rgba(0, 0, 0, 0.88);
+  --memories-shimmer: linear-gradient(
+    90deg,
+    rgba(139, 92, 246, 0.06) 20%,
+    rgba(192, 132, 252, 0.18) 50%,
+    rgba(139, 92, 246, 0.06) 80%
+  );
+  --memories-pause-bg: rgba(11, 14, 24, 0.84);
+  --memories-pause-border: rgba(255, 255, 255, 0.14);
+  --memories-pause-hover-border: rgba(168, 85, 247, 0.6);
+  --memories-lightbox-backdrop: rgba(4, 5, 11, 0.9);
+  --memories-lightbox-btn-bg: rgba(16, 20, 34, 0.88);
+  --memories-dropzone-backdrop: rgba(10, 10, 22, 0.86);
+  --memories-trim-selection: rgba(168, 85, 247, 0.28);
+  --memories-trim-handle: #c084fc;
+  --memories-trim-playhead: #f5f3ff;
+  --memories-focus-dot: #c084fc;
+  --memories-focus-ring: rgba(168, 85, 247, 0.55);
 }

@@ -1,0 +1,341 @@
+<%
+  const memItems = Array.isArray(galleryItems) ? galleryItems : [];
+  const beltCfg = (typeof galleryBeltConfig !== 'undefined' && galleryBeltConfig)
+    ? galleryBeltConfig
+    : {
+        speeds: { slow: 26, normal: 44, fast: 74 },
+        defaultSpeed: 'normal',
+        gapPx: 16,
+        minAspectRatio: 0.62,
+        maxAspectRatio: 1.8,
+        twoRowThreshold: 8,
+        staticThreshold: 2,
+        maxPlayingVideos: 3,
+        dragClickThresholdPx: 6,
+      };
+  const isPreview = Boolean(typeof previewMode !== 'undefined' && previewMode);
+  const memLang = (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'tr';
+  const removalHref = memLang === 'en' ? '/en/yasal/kvkk-basvuru' : '/yasal/kvkk-basvuru';
+  const count = memItems.length;
+
+  function calcAspect(it) {
+    const nw = Number(it && it.w);
+    const nh = Number(it && it.h);
+    const raw = (Number.isFinite(nw) && Number.isFinite(nh) && nw > 0 && nh > 0) ? (nw / nh) : 1.333;
+    const minA = Number(beltCfg.minAspectRatio) || 0.62;
+    const maxA = Number(beltCfg.maxAspectRatio) || 1.8;
+    return Math.round(Math.min(maxA, Math.max(minA, raw)) * 1000) / 1000;
+  }
+
+  function calcFocusPos(it) {
+    const fx = it && it.focus && Number.isFinite(Number(it.focus.x)) ? Math.round(Number(it.focus.x) * 100) : 50;
+    const fy = it && it.focus && Number.isFinite(Number(it.focus.y)) ? Math.round(Number(it.focus.y) * 100) : 50;
+    return `${fx}% ${fy}%`;
+  }
+
+  // Sıra dağıtımı: 1-2 statik, 3-8 tek kemer, >8 masaüstünde iki zıt kemer (mobilde tek kemer)
+  const isStaticOnly = count <= (beltCfg.staticThreshold || 2);
+  const useTwoRowsDesktop = count > (beltCfg.twoRowThreshold || 8);
+
+  function buildRowTrack(sourceList) {
+    if (!sourceList.length) return { primary: [], clones: [] };
+    // Kısa dizilerde (ör. 3-6 öğe) geniş ekranları kesintisiz doldurmak için ilk seti en az 6 kart olacak şekilde tekrarla
+    const minPrimary = 6;
+    const primary = [];
+    while (primary.length < Math.max(sourceList.length, minPrimary)) {
+      for (const entry of sourceList) {
+        primary.push({
+          item: entry.item,
+          globalIdx: entry.globalIdx,
+          isRepeatInPrimary: primary.length >= sourceList.length,
+        });
+      }
+    }
+    return { primary, clones: primary };
+  }
+
+  const indexedItems = memItems.map((item, idx) => ({ item, globalIdx: idx }));
+  let rowDefs = [];
+  if (!isStaticOnly) {
+    if (useTwoRowsDesktop) {
+      const topSrc = [];
+      const botSrc = [];
+      indexedItems.forEach((entry, idx) => {
+        if (idx % 2 === 0) topSrc.push(entry);
+        else botSrc.push(entry);
+      });
+      rowDefs = [
+        { key: 'top', direction: 'left', speed: 'normal', entries: buildRowTrack(topSrc), extraClass: 'memories-row--desktop-top' },
+        { key: 'bottom', direction: 'right', speed: 'normal', entries: buildRowTrack(botSrc), extraClass: 'memories-row--desktop-bottom' },
+        { key: 'mobile', direction: 'left', speed: 'normal', entries: buildRowTrack(indexedItems), extraClass: 'memories-row--mobile-all' },
+      ];
+    } else {
+      rowDefs = [
+        { key: 'single', direction: 'left', speed: 'normal', entries: buildRowTrack(indexedItems), extraClass: '' },
+      ];
+    }
+  }
+
+  const memBootData = {
+    items: memItems,
+    config: beltCfg,
+    i18n: {
+      pauseAria: t('memories.pauseBtnAria'),
+      playAria: t('memories.playBtnAria'),
+      lightboxCloseAria: t('memories.lightboxCloseAria'),
+      lightboxPrevAria: t('memories.lightboxPrevAria'),
+      lightboxNextAria: t('memories.lightboxNextAria'),
+      lightboxUnmuteAria: t('memories.lightboxUnmuteAria'),
+      lightboxMuteAria: t('memories.lightboxMuteAria'),
+      cardAriaTemplate: t('memories.cardAria'),
+    },
+  };
+  const safeMemJson = JSON.stringify(memBootData).replace(/</g, '\\u003c');
+%>
+<% if (count > 0) { %>
+<section
+  class="home-memories-section<%= isPreview ? ' is-preview-mode' : '' %>"
+  id="<%= isPreview ? 'adminMemoriesPreviewSection' : 'homeMemoriesSection' %>"
+  role="region"
+  aria-label="<%= t('memories.sectionAria') %>"
+  data-memories-root="true"
+  data-item-count="<%= count %>"
+>
+  <script type="application/json" data-memories-bootstrap="true"><%- safeMemJson %></script>
+
+  <h2 class="memories-heading" id="<%= isPreview ? 'adminMemoriesHeading' : 'homeMemoriesHeading' %>"><%= t('memories.heading') %></h2>
+
+  <div class="memories-stage">
+    <% if (isStaticOnly) { %>
+      <div class="memories-static-row">
+        <% indexedItems.forEach(function (entry) {
+          const it = entry.item;
+          const aspect = calcAspect(it);
+          const pos = calcFocusPos(it);
+          const cardAria = t('memories.cardAria').replace('{index}', String(entry.globalIdx + 1));
+        %>
+          <div
+            class="memories-card"
+            role="img"
+            tabindex="0"
+            aria-label="<%= cardAria %>"
+            data-memory-index="<%= entry.globalIdx %>"
+            data-memory-type="<%= it.type %>"
+            style="--card-aspect: <%= aspect %>;"
+          >
+            <% if (it.type === 'video') { %>
+              <video
+                class="memories-media"
+                muted
+                loop
+                playsinline
+                preload="none"
+                poster="<%= it.poster %>"
+                data-src="<%= it.src %>"
+                width="<%= it.w %>"
+                height="<%= it.h %>"
+                draggable="false"
+                style="object-position: <%= pos %>;"
+              ></video>
+            <% } else { %>
+              <img
+                class="memories-media"
+                src="<%= it.src %>"
+                alt=""
+                width="<%= it.w %>"
+                height="<%= it.h %>"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                style="object-position: <%= pos %>;"
+              />
+            <% } %>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="memories-belts-stack<%= useTwoRowsDesktop ? ' has-two-rows' : '' %>">
+        <% rowDefs.forEach(function (row) { %>
+          <div
+            class="memories-belt-shell <%= row.extraClass %>"
+            data-memories-belt="true"
+            data-direction="<%= row.direction %>"
+            data-speed="<%= row.speed %>"
+            data-gap="<%= beltCfg.gapPx %>"
+          >
+            <div
+              class="memories-belt-viewport"
+              role="group"
+              aria-roledescription="carousel"
+              aria-label="<%= t('memories.beltAria') %>"
+              tabindex="0"
+            >
+              <div class="memories-belt-track">
+                <% row.entries.primary.forEach(function (entry) {
+                  const it = entry.item;
+                  const aspect = calcAspect(it);
+                  const pos = calcFocusPos(it);
+                  const cardAria = t('memories.cardAria').replace('{index}', String(entry.globalIdx + 1));
+                  const isHiddenRepeat = Boolean(entry.isRepeatInPrimary);
+                %>
+                  <div
+                    class="memories-card"
+                    role="img"
+                    tabindex="<%= isHiddenRepeat ? '-1' : '0' %>"
+                    aria-label="<%= cardAria %>"
+                    <% if (isHiddenRepeat) { %>aria-hidden="true" data-clone="true"<% } %>
+                    data-memory-index="<%= entry.globalIdx %>"
+                    data-memory-type="<%= it.type %>"
+                    style="--card-aspect: <%= aspect %>; margin-right: <%= beltCfg.gapPx %>px;"
+                  >
+                    <% if (it.type === 'video' && !isHiddenRepeat) { %>
+                      <video
+                        class="memories-media"
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        poster="<%= it.poster %>"
+                        data-src="<%= it.src %>"
+                        width="<%= it.w %>"
+                        height="<%= it.h %>"
+                        draggable="false"
+                        style="object-position: <%= pos %>;"
+                      ></video>
+                    <% } else { %>
+                      <img
+                        class="memories-media"
+                        src="<%= it.type === 'video' ? it.poster : it.src %>"
+                        alt=""
+                        width="<%= it.w %>"
+                        height="<%= it.h %>"
+                        loading="lazy"
+                        decoding="async"
+                        draggable="false"
+                        style="object-position: <%= pos %>;"
+                      />
+                    <% } %>
+                  </div>
+                <% }); %>
+
+                <% row.entries.clones.forEach(function (entry) {
+                  const it = entry.item;
+                  const aspect = calcAspect(it);
+                  const pos = calcFocusPos(it);
+                %>
+                  <div
+                    class="memories-card"
+                    role="img"
+                    tabindex="-1"
+                    aria-hidden="true"
+                    data-clone="true"
+                    data-memory-index="<%= entry.globalIdx %>"
+                    data-memory-type="<%= it.type %>"
+                    style="--card-aspect: <%= aspect %>; margin-right: <%= beltCfg.gapPx %>px;"
+                  >
+                    <img
+                      class="memories-media"
+                      src="<%= it.type === 'video' ? it.poster : it.src %>"
+                      alt=""
+                      width="<%= it.w %>"
+                      height="<%= it.h %>"
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                      style="object-position: <%= pos %>;"
+                    />
+                  </div>
+                <% }); %>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <!-- WCAG 2.2.2 Durdur / Oynat Düğmesi (kartların dışında, sağ alt köşe, simge-yalnız) -->
+      <button
+        type="button"
+        class="memories-pause-btn"
+        data-memories-pause-toggle="true"
+        data-fx="off"
+        aria-pressed="false"
+        aria-label="<%= t('memories.pauseBtnAria') %>"
+        title="<%= t('memories.pauseBtnAria') %>"
+      >
+        <svg class="memories-icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+          <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+        </svg>
+        <svg class="memories-icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden>
+          <polygon points="7,4 20,12 7,20"></polygon>
+        </svg>
+      </button>
+    <% } %>
+  </div>
+
+  <p class="memories-removal-note">
+    <a href="<%= removalHref %>" class="memories-removal-link"><%= t('memories.removalNotice') %></a>
+  </p>
+
+  <!-- Büyütülmüş Görüntüleyici (Lightbox — NexusSpring ile açılır) -->
+  <div
+    class="memories-lightbox"
+    data-memories-lightbox="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="<%= t('memories.heading') %>"
+    hidden
+    aria-hidden="true"
+  >
+    <div class="memories-lightbox-card" data-memories-lb-card="true">
+      <div class="memories-lightbox-media-wrap" data-memories-lb-media="true"></div>
+      <button
+        type="button"
+        class="memories-lb-btn memories-lb-close"
+        data-memories-lb-close="true"
+        data-fx="off"
+        aria-label="<%= t('memories.lightboxCloseAria') %>"
+      >
+        ✕
+      </button>
+      <button
+        type="button"
+        class="memories-lb-btn memories-lb-nav memories-lb-prev"
+        data-memories-lb-prev="true"
+        data-fx="off"
+        aria-label="<%= t('memories.lightboxPrevAria') %>"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        class="memories-lb-btn memories-lb-nav memories-lb-next"
+        data-memories-lb-next="true"
+        data-fx="off"
+        aria-label="<%= t('memories.lightboxNextAria') %>"
+      >
+        ›
+      </button>
+      <button
+        type="button"
+        class="memories-lb-btn memories-lb-mute"
+        data-memories-lb-mute="true"
+        data-fx="off"
+        aria-label="<%= t('memories.lightboxUnmuteAria') %>"
+        hidden
+      >
+        <svg class="memories-lb-muted-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg class="memories-lb-sound-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+<% } %>

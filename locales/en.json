@@ -1372,5 +1372,19 @@
     "errMissingIdempotency": "Missing single-use submission key; please reload the page.",
     "errVerifyRateLimited": "You can verify at most 6 invites per minute. Please wait briefly.",
     "errGeneric": "An error occurred while processing the request. Please try again."
+  },
+  "memories": {
+    "heading": "Memories",
+    "sectionAria": "Community memories gallery",
+    "beltAria": "Moving memory cards belt",
+    "cardAria": "Community memory {index}",
+    "pauseBtnAria": "Pause memories belt",
+    "playBtnAria": "Resume memories belt",
+    "removalNotice": "If you would like an image or clip removed from here, you can submit a KVKK request.",
+    "lightboxCloseAria": "Close viewer",
+    "lightboxPrevAria": "Previous memory",
+    "lightboxNextAria": "Next memory",
+    "lightboxUnmuteAria": "Unmute video",
+    "lightboxMuteAria": "Mute video"
   }
 }

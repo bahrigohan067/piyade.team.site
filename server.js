@@ -32,6 +32,7 @@ const legalAdminRoutes = require('./routes/legalAdmin');
 const siteWarningsRoutes = require('./routes/siteWarnings');
 const serversRoutes = require('./routes/servers');
 const serversAdminRoutes = require('./routes/serversAdmin');
+const galleryRoutes = require('./routes/gallery');
 const { getChatStore } = require('./services/chatStore');
 const { getChatModStore } = require('./services/chatModStore');
 const { getLegalStore } = require('./services/legalStore');
@@ -39,6 +40,7 @@ const { getReportStore } = require('./services/reportStore');
 const { getMemberStore } = require('./services/memberStore');
 const { getSiteWarningStore } = require('./services/siteWarningStore');
 const { getServerDirectory } = require('./services/serverDirectory');
+const { getGalleryStore } = require('./services/galleryStore');
 const { chatSseHub } = require('./services/chatSseHub');
 
 function createServerApp() {
@@ -190,6 +192,7 @@ function createServerApp() {
   app.use('/', googleAuthRoutes);
   app.use('/', googleSignupRoutes);
   app.use('/', publicRoutes);
+  app.use('/anilar', galleryRoutes);
   app.use('/yasal', legalRoutes);
   app.use('/bildir', reportRoutes);
   app.use('/', memberRoutes);
@@ -274,6 +277,7 @@ if (require.main === module) {
       getSiteWarningStore().flush();
       getServerDirectory().stopRefreshScheduler();
       getServerDirectory().flush();
+      getGalleryStore().flush();
     } catch (_) {}
     process.exit(0);
   };

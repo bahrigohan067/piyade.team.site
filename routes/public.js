@@ -5,8 +5,10 @@ const siteConfig = require('../config/site.config');
 const brandConfig = require('../config/brand.config');
 const gamesConfig = require('../config/games.config');
 const legalConfig = require('../config/legal.config');
+const galleryConfig = require('../config/gallery.config');
 const { getGroupedRules } = require('../rules');
 const botApiClient = require('../services/botApiClient');
+const { getGalleryStore } = require('../services/galleryStore');
 const { requireDiscordMember, isGoogleSession } = require('../middlewares/auth');
 const { verifyCsrfToken, verifyCsrfRequest } = require('../middlewares/csrf');
 const { formActionLimiter, robloxLookupLimiter, publicStatsLimiter } = require('../middlewares/rateLimiter');
@@ -56,6 +58,7 @@ router.get('/robots.txt', (req, res) => {
     'Disallow: /kayit/roblox-kontrol',
     'Disallow: /sohbet',
     'Disallow: /sunucular',
+    'Disallow: /anilar/',
     'Disallow: /api',
     '',
     `Sitemap: ${baseUrl}/sitemap.xml`,
@@ -210,10 +213,19 @@ router.get('/', async (req, res) => {
   // Hero ve üst şerit (header/sidebar) birebir aynı activeStats referansını kullanır
   res.locals.activeStats = activeStats;
 
+  let galleryItems = [];
+  try {
+    galleryItems = getGalleryStore().getPublicList();
+  } catch (_) {
+    galleryItems = [];
+  }
+
   return res.render('pages/home', {
     title: res.locals.seo ? res.locals.seo.title : req.t('home.pageTitle'),
     activeStats,
     topGames,
+    galleryItems,
+    galleryBeltConfig: galleryConfig.BELT_CONFIG,
     accountDeletedNotice: req.query && req.query.notice === 'account_deleted',
   });
 });

@@ -1372,5 +1372,19 @@
     "errMissingIdempotency": "Tek kullanımlık işlem anahtarı eksik; lütfen sayfayı yenileyin.",
     "errVerifyRateLimited": "Dakikada en fazla 6 davet doğrulaması yapabilirsiniz. Lütfen biraz bekleyin.",
     "errGeneric": "İşlem sırasında bir hata oluştu. Lütfen tekrar deneyin."
+  },
+  "memories": {
+    "heading": "Anılarımız",
+    "sectionAria": "Topluluk anılarımız galerisi",
+    "beltAria": "Hareketli anı kartları şeridi",
+    "cardAria": "Topluluk anısı {index}",
+    "pauseBtnAria": "Anı şeridini duraklat",
+    "playBtnAria": "Anı şeridini devam ettir",
+    "removalNotice": "Buradaki bir görüntünün kaldırılmasını isterseniz KVKK başvuru formunu kullanabilirsiniz.",
+    "lightboxCloseAria": "Görüntüleyiciyi kapat",
+    "lightboxPrevAria": "Önceki anı",
+    "lightboxNextAria": "Sonraki anı",
+    "lightboxUnmuteAria": "Sesi aç",
+    "lightboxMuteAria": "Sesi kapat"
   }
 }

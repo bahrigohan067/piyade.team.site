@@ -198,6 +198,15 @@
 </section>
 
 <!-- ==============================================================================
+ * ANILARIMIZ (Infinite Moving Cards — yalnızca en az 1 öğe varsa görünür)
+ * ============================================================================== -->
+<%- include('../partials/memories-belt', {
+  galleryItems: typeof galleryItems !== 'undefined' ? galleryItems : [],
+  galleryBeltConfig: typeof galleryBeltConfig !== 'undefined' ? galleryBeltConfig : null,
+  previewMode: false
+}) %>
+
+<!-- ==============================================================================
  * BÖLÜM 0: SUNUCUDA EN ÇOK OYNANAN OYUNLAR (Canlı Anonim Sıralama Tablosu)
  * ============================================================================== -->
 <section

@@ -10,10 +10,11 @@
         maxAspectRatio: 1.8,
         twoRowThreshold: 8,
         staticThreshold: 2,
-        maxPlayingVideos: 3,
+        budgets: { desktop: 6, tablet: 4, mobile: 3 },
         dragClickThresholdPx: 6,
       };
   const isPreview = Boolean(typeof previewMode !== 'undefined' && previewMode);
+  const isDebug = Boolean(typeof galleryDebug !== 'undefined' && galleryDebug);
   const memLang = (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'tr';
   const removalHref = memLang === 'en' ? '/en/yasal/kvkk-basvuru' : '/yasal/kvkk-basvuru';
   const count = memItems.length;
@@ -65,13 +66,13 @@
         else botSrc.push(entry);
       });
       rowDefs = [
-        { key: 'top', direction: 'left', speed: 'normal', entries: buildRowTrack(topSrc), extraClass: 'memories-row--desktop-top' },
-        { key: 'bottom', direction: 'right', speed: 'normal', entries: buildRowTrack(botSrc), extraClass: 'memories-row--desktop-bottom' },
-        { key: 'mobile', direction: 'left', speed: 'normal', entries: buildRowTrack(indexedItems), extraClass: 'memories-row--mobile-all' },
+        { key: 'top', rowId: 1, direction: 'left', speed: 'normal', entries: buildRowTrack(topSrc), extraClass: 'memories-row--desktop-top' },
+        { key: 'bottom', rowId: 2, direction: 'right', speed: 'normal', entries: buildRowTrack(botSrc), extraClass: 'memories-row--desktop-bottom' },
+        { key: 'mobile', rowId: 1, direction: 'left', speed: 'normal', entries: buildRowTrack(indexedItems), extraClass: 'memories-row--mobile-all' },
       ];
     } else {
       rowDefs = [
-        { key: 'single', direction: 'left', speed: 'normal', entries: buildRowTrack(indexedItems), extraClass: '' },
+        { key: 'single', rowId: 1, direction: 'left', speed: 'normal', entries: buildRowTrack(indexedItems), extraClass: '' },
       ];
     }
   }
@@ -79,6 +80,7 @@
   const memBootData = {
     items: memItems,
     config: beltCfg,
+    debug: isDebug,
     i18n: {
       pauseAria: t('memories.pauseBtnAria'),
       playAria: t('memories.playBtnAria'),
@@ -107,7 +109,7 @@
 
   <div class="memories-stage">
     <% if (isStaticOnly) { %>
-      <div class="memories-static-row">
+      <div class="memories-static-row" data-memories-row="1">
         <% indexedItems.forEach(function (entry) {
           const it = entry.item;
           const aspect = calcAspect(it);
@@ -127,8 +129,9 @@
               <video
                 class="memories-media"
                 muted
-                loop
                 playsinline
+                disablepictureinpicture
+                disableremoteplayback
                 preload="none"
                 poster="<%= it.poster %>"
                 data-src="<%= it.src %>"
@@ -159,6 +162,7 @@
           <div
             class="memories-belt-shell <%= row.extraClass %>"
             data-memories-belt="true"
+            data-memories-row="<%= row.rowId %>"
             data-direction="<%= row.direction %>"
             data-speed="<%= row.speed %>"
             data-gap="<%= beltCfg.gapPx %>"
@@ -188,12 +192,13 @@
                     data-memory-type="<%= it.type %>"
                     style="--card-aspect: <%= aspect %>; margin-right: <%= beltCfg.gapPx %>px;"
                   >
-                    <% if (it.type === 'video' && !isHiddenRepeat) { %>
+                    <% if (it.type === 'video') { %>
                       <video
                         class="memories-media"
                         muted
-                        loop
                         playsinline
+                        disablepictureinpicture
+                        disableremoteplayback
                         preload="none"
                         poster="<%= it.poster %>"
                         data-src="<%= it.src %>"
@@ -205,7 +210,7 @@
                     <% } else { %>
                       <img
                         class="memories-media"
-                        src="<%= it.type === 'video' ? it.poster : it.src %>"
+                        src="<%= it.src %>"
                         alt=""
                         width="<%= it.w %>"
                         height="<%= it.h %>"
@@ -233,17 +238,34 @@
                     data-memory-type="<%= it.type %>"
                     style="--card-aspect: <%= aspect %>; margin-right: <%= beltCfg.gapPx %>px;"
                   >
-                    <img
-                      class="memories-media"
-                      src="<%= it.type === 'video' ? it.poster : it.src %>"
-                      alt=""
-                      width="<%= it.w %>"
-                      height="<%= it.h %>"
-                      loading="lazy"
-                      decoding="async"
-                      draggable="false"
-                      style="object-position: <%= pos %>;"
-                    />
+                    <% if (it.type === 'video') { %>
+                      <video
+                        class="memories-media"
+                        muted
+                        playsinline
+                        disablepictureinpicture
+                        disableremoteplayback
+                        preload="none"
+                        poster="<%= it.poster %>"
+                        data-src="<%= it.src %>"
+                        width="<%= it.w %>"
+                        height="<%= it.h %>"
+                        draggable="false"
+                        style="object-position: <%= pos %>;"
+                      ></video>
+                    <% } else { %>
+                      <img
+                        class="memories-media"
+                        src="<%= it.src %>"
+                        alt=""
+                        width="<%= it.w %>"
+                        height="<%= it.h %>"
+                        loading="lazy"
+                        decoding="async"
+                        draggable="false"
+                        style="object-position: <%= pos %>;"
+                      />
+                    <% } %>
                   </div>
                 <% }); %>
               </div>

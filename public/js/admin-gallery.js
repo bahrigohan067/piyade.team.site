@@ -1303,12 +1303,14 @@
         card.style.setProperty('--card-aspect', String(calcAspect(it)));
         if (withGap) card.style.marginRight = `${gapPx}px`;
 
-        if (it.type === 'video' && !isClone) {
+        if (it.type === 'video') {
           const v = document.createElement('video');
           v.className = 'memories-media';
           v.muted = true;
-          v.loop = true;
+          v.defaultMuted = true;
           v.playsInline = true;
+          v.disablePictureInPicture = true;
+          v.disableRemotePlayback = true;
           v.preload = 'none';
           v.poster = it.poster || '';
           v.dataset.src = it.src;

@@ -2212,6 +2212,7 @@ html:not([data-ui-fx-glow="off"]) [data-fx="danger"]:not(:disabled):not([aria-di
   max-width: min(86vw, 580px);
   border-radius: 20px;
   overflow: hidden;
+  contain: paint;
   background-color: var(--memories-card-bg);
   background-image: var(--memories-shimmer);
   background-size: 220% 100%;
@@ -2255,6 +2256,7 @@ html:not([data-ui-fx-glow="off"]) [data-fx="danger"]:not(:disabled):not([aria-di
   height: 100%;
   display: block;
   object-fit: cover;
+  contain: paint;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;

@@ -53,7 +53,22 @@ const BELT_CONFIG = Object.freeze({
   maxAspectRatio: 1.8,
   twoRowThreshold: 8,        // <= 8 tek sıra, > 8 iki zıt yönlü sıra
   staticThreshold: 2,        // 1-2 öğede kemer yok, ortalı statik
-  maxPlayingVideos: 3,       // Aynı anda en fazla 3 video oynar
+  budgets: Object.freeze({
+    desktop: 6,              // >= 1024px: 6 eşzamanlı video
+    tablet: 4,               // 641..1023px: 4 eşzamanlı video
+    mobile: 3,               // <= 640px: 3 eşzamanlı video
+  }),
+  hysteresis: Object.freeze({
+    acquireRatio: 0.2,       // Jeton alma görünürlük eşiği
+    releaseRatio: 0.05,      // Jeton bırakma görünürlük eşiği
+    minHoldMs: 3000,         // En az 3 sn elde tutma (churn önleme)
+    batchIntervalMs: 200,    // Toplu değerlendirme aralığı
+    watchdogIntervalMs: 1500, // Takılma bekçi kontrol aralığı
+    stallThresholdMs: 2000,  // 2 sn ilerleme yoksa kurtarma adımı
+    maxFailures: 3,          // 3 ardışık başarısızlıkta poster'a düş
+    retryCooldownMs: 30000,  // Poster'dan 30 sn sonra tekrar dene
+    rootMarginX: '200px',    // Kenardan giren kartları önceden hazırla
+  }),
   dragClickThresholdPx: 6,   // Sürükleme vs tıklama eşiği
   showGradientMask: true,
   autoplay: false,
@@ -102,6 +117,10 @@ function clampAspectRatio(w, h) {
   return Math.min(BELT_CONFIG.maxAspectRatio, Math.max(BELT_CONFIG.minAspectRatio, raw));
 }
 
+function isGalleryDebugEnabled(envObj = process.env) {
+  return String((envObj && envObj.GALLERY_DEBUG) || '').trim() === '1';
+}
+
 module.exports = {
   GALLERY_MANAGER_ROLES,
   LIMITS,
@@ -110,6 +129,7 @@ module.exports = {
   FILENAME_REGEX,
   MIME_BY_EXT,
   isGalleryManager,
+  isGalleryDebugEnabled,
   clampFocus,
   clampAspectRatio,
 };

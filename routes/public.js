@@ -226,6 +226,7 @@ router.get('/', async (req, res) => {
     topGames,
     galleryItems,
     galleryBeltConfig: galleryConfig.BELT_CONFIG,
+    galleryDebug: galleryConfig.isGalleryDebugEnabled(),
     accountDeletedNotice: req.query && req.query.notice === 'account_deleted',
   });
 });

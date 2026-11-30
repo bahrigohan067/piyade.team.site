@@ -41,6 +41,7 @@ function computeAssetVersion(baseVersion = '2.2.0', publicDirOverride = null) {
       'js/ui-dialog.js',
       'js/ui-fx.js',
       'js/memories-belt.js',
+      'js/webm-duration-fix.js',
       'js/gallery-processor.js',
       'js/admin-gallery.js',
     ];

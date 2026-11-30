@@ -738,20 +738,33 @@
         stopRecording(new Error('MEDIARECORDER_ERROR'));
       };
 
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         if (signal) signal.removeEventListener('abort', onAbort);
         cleanupMedia(stream);
         if (signal && signal.aborted) return;
         const baseMime = (recorder.mimeType || mimePick.mime || 'video/webm').split(';')[0];
         const ext = baseMime.includes('mp4') ? 'mp4' : 'webm';
-        const blob = new Blob(chunks, { type: baseMime });
+        const durationMs = Math.round(clipDuration * 1000);
+        let blob = new Blob(chunks, { type: baseMime });
+
+        // WebM çıktısında eksik EBML Duration + Cues bilgisini istemcide yama ile yaz
+        if (ext === 'webm' && typeof window !== 'undefined' && window.WebmDurationFix && typeof window.WebmDurationFix.patchWebmDuration === 'function') {
+          try {
+            const arr = await blob.arrayBuffer();
+            const patched = window.WebmDurationFix.patchWebmDuration(new Uint8Array(arr), durationMs);
+            if (patched && patched.patched && patched.buffer) {
+              blob = new Blob([patched.buffer], { type: baseMime });
+            }
+          } catch (_) {}
+        }
+
         resolve({
           blob,
           ext,
           mime: baseMime,
           w: dims.w,
           h: dims.h,
-          durationMs: Math.round(clipDuration * 1000),
+          durationMs,
           qualityId,
         });
       };

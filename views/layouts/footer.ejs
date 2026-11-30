@@ -252,8 +252,9 @@
   <% } %>
 
   <% if (typeof isAdminGalleryPage !== 'undefined' && isAdminGalleryPage) { %>
-    <!-- Anılarımız Yönetim Paneli, İstemci Medya İşleyici, Video Kırpıcı ve Canlı Kemer Önizleme -->
+    <!-- Anılarımız Yönetim Paneli, WebM Süre Yaması, İstemci Medya İşleyici, Video Kırpıcı ve Canlı Kemer Önizleme -->
     <script src="/js/memories-belt.js?v=<%= assetVer %>" defer></script>
+    <script src="/js/webm-duration-fix.js?v=<%= assetVer %>" defer></script>
     <script src="/js/gallery-processor.js?v=<%= assetVer %>" defer></script>
     <script src="/js/admin-gallery.js?v=<%= assetVer %>" defer></script>
   <% } %>

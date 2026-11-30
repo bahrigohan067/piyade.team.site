@@ -14,6 +14,10 @@ const {
 } = require('../services/galleryStore');
 const galleryProcessor = require('../public/js/gallery-processor');
 const memoriesBelt = require('../public/js/memories-belt');
+const webmDurationFix = require('../public/js/webm-duration-fix');
+const galleryAudit = require('../scripts/gallery-audit');
+const galleryFixWebm = require('../scripts/gallery-fix-webm');
+const galleryRoute = require('../routes/gallery');
 const menuConfig = require('../config/menu.config');
 const { ROLES } = require('../config/roles.config');
 const botApiClient = require('../services/botApiClient');
@@ -888,11 +892,64 @@ test('Full HTTP flow: homepage belt, /anilar/* headers/Range/ETag, role auth 404
     assert.equal(rangeRes.headers['accept-ranges'], 'bytes');
     assert.ok(String(rangeRes.headers['content-range'] || '').startsWith('bytes 0-15/'));
     assert.equal(rangeRes.bodyBuffer.length, 16);
+    assert.ok(rangeRes.headers.etag, 'Dosya yanıtında güçlü ETag olmalı');
+    assert.ok(rangeRes.headers['last-modified'], 'Dosya yanıtında Last-Modified olmalı');
+
+    // RFC 9110 Range uç durumları: bytes=0-, bytes=10-, bytes=-12, bytes=0-0, end>size clamp, HEAD, If-Range
+    const vidFull = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`);
+    const vidLen = vidFull.bodyBuffer.length;
+    const vidEtag = vidFull.headers.etag;
+
+    const rOpen0 = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, { headers: { Range: 'bytes=0-' } });
+    assert.equal(rOpen0.status, 206);
+    assert.equal(rOpen0.headers['content-range'], `bytes 0-${vidLen - 1}/${vidLen}`);
+    assert.equal(rOpen0.bodyBuffer.length, vidLen);
+
+    const rOpen10 = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, { headers: { Range: 'bytes=10-' } });
+    assert.equal(rOpen10.status, 206);
+    assert.equal(rOpen10.bodyBuffer.length, vidLen - 10);
+
+    const rSuffix = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, { headers: { Range: 'bytes=-12' } });
+    assert.equal(rSuffix.status, 206);
+    assert.equal(rSuffix.bodyBuffer.length, 12);
+
+    const rSingle = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, { headers: { Range: 'bytes=0-0' } });
+    assert.equal(rSingle.status, 206);
+    assert.equal(rSingle.bodyBuffer.length, 1);
+
+    const rClamp = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, { headers: { Range: 'bytes=0-99999999' } });
+    assert.equal(rClamp.status, 206);
+    assert.equal(rClamp.headers['content-range'], `bytes 0-${vidLen - 1}/${vidLen}`);
+    assert.equal(rClamp.bodyBuffer.length, vidLen);
+
+    const rHead = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, { method: 'HEAD' });
+    assert.equal(rHead.status, 200);
+    assert.equal(rHead.bodyBuffer.length, 0);
+    assert.equal(Number(rHead.headers['content-length']), vidLen);
+    assert.equal(rHead.headers['accept-ranges'], 'bytes');
+
+    const rIfMatch = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, {
+      headers: { Range: 'bytes=0-9', 'If-Range': vidEtag },
+    });
+    assert.equal(rIfMatch.status, 206);
+    assert.equal(rIfMatch.bodyBuffer.length, 10);
+
+    const rIfMismatch = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, {
+      headers: { Range: 'bytes=0-9', 'If-Range': '"eski-etag"' },
+    });
+    assert.equal(rIfMismatch.status, 200);
+    assert.equal(rIfMismatch.bodyBuffer.length, vidLen);
+
+    const rIfWeak = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, {
+      headers: { Range: 'bytes=0-9', 'If-Range': `W/${vidEtag}` },
+    });
+    assert.equal(rIfWeak.status, 200);
 
     const badRangeRes = await makeHttpRequest(port, `/anilar/dosya/${vidItem.file}`, {
       headers: { Range: 'bytes=999999-1000000' },
     });
     assert.equal(badRangeRes.status, 416);
+    assert.equal(badRangeRes.headers['content-range'], `bytes */${vidLen}`);
 
     assert.equal((await makeHttpRequest(port, '/anilar/dosya/..%2Findex.json')).status, 404);
     assert.equal((await makeHttpRequest(port, '/anilar/dosya/evil.svg')).status, 404);
@@ -930,13 +987,21 @@ test('Full HTTP flow: homepage belt, /anilar/* headers/Range/ETag, role auth 404
     assert.ok(home10.text.includes('data-direction="right"'));
     assert.ok(home10.text.includes('/yasal/kvkk-basvuru'));
 
-    // Kartların içinde sıfır metin düğümü olduğunu doğrula
+    // Kartların içinde sıfır metin düğümü olduğunu ve kopya video kartlarının da <video> (loop'suz) taşıdığını doğrula
     const cardMatches = home10.text.match(/<div\s+class="memories-card"[\s\S]*?<\/div>/g) || [];
     assert.ok(cardMatches.length >= 10);
+    let cloneVideoTagCount = 0;
     for (const cardHtml of cardMatches) {
       const textOnly = cardHtml.replace(/<[^>]+>/g, '').trim();
       assert.equal(textOnly, '', 'Anılar kartlarının içinde HİÇ metin olmamalı!');
+      if (cardHtml.includes('data-memory-type="video"')) {
+        assert.ok(cardHtml.includes('<video'), 'Hem orijinal hem kopya video kartları <video> etiketi taşımalı');
+        assert.equal(/\sloop(\s|>|=)/.test(cardHtml), false, 'Kemer videolarında loop özniteliği olmamalı (manuel ended döngüsü)');
+        if (cardHtml.includes('data-clone="true"')) cloneVideoTagCount += 1;
+      }
     }
+    assert.ok(cloneVideoTagCount >= 1, 'Kopya video kartları da <video> etiketiyle render edilmeli');
+    assert.ok(home10.text.includes('"debug":false'), 'GALLERY_DEBUG kapalıyken üretimde debug false olmalı');
 
     // 9) Silme: video + poster dosyaları diskten silinir (404 döner)
     const delRes = await makeHttpRequest(port, `/yonetim/anilar/api/oge/${vidItem.id}`, {
@@ -995,6 +1060,7 @@ test('Static hygiene: zero hardcoded #hex outside theme.css, TR/EN parity, and l
 
   for (const rel of [
     'public/js/memories-belt.js',
+    'public/js/webm-duration-fix.js',
     'public/js/gallery-processor.js',
     'public/js/admin-gallery.js',
     'public/css/style.css',
@@ -1017,5 +1083,308 @@ test('Static hygiene: zero hardcoded #hex outside theme.css, TR/EN parity, and l
     const md = fs.readFileSync(path.join(rootDir, rel), 'utf8');
     assert.ok(md.includes('version: 1.3'), `${rel} v1.3 olmalı`);
     assert.ok(md.includes('kvkk-basvuru'), `${rel} kaldırma bağlantısını içermeli`);
+  }
+});
+
+// ============================================================================
+// 6) YENİ VİDEO MOTORU: VideoSlot DURUM MAKİNESİ, ADİL BÜTÇE, HİSTEREZİS, WEBM YAMASI & DENETİM
+// ============================================================================
+
+test('computePlaybackBudget & allocatePlaybackTokens enforce device budgets, low-power -1, round-robin fairness, hysteresis, and clone equality', () => {
+  // Cihaz bütçeleri: masaüstü 6, tablet 4, telefon 3, düşük donanım -1, saveData/2g/reducedMotion -> 0
+  assert.equal(memoriesBelt.computePlaybackBudget({ viewportWidth: 1440, hardwareConcurrency: 8, deviceMemory: 8 }), 6);
+  assert.equal(memoriesBelt.computePlaybackBudget({ viewportWidth: 800, hardwareConcurrency: 8, deviceMemory: 8 }), 4);
+  assert.equal(memoriesBelt.computePlaybackBudget({ viewportWidth: 390, hardwareConcurrency: 8, deviceMemory: 8 }), 3);
+  assert.equal(memoriesBelt.computePlaybackBudget({ viewportWidth: 1440, hardwareConcurrency: 4, deviceMemory: 8 }), 5);
+  assert.equal(memoriesBelt.computePlaybackBudget({ viewportWidth: 390, hardwareConcurrency: 8, deviceMemory: 4 }), 2);
+  assert.equal(memoriesBelt.computePlaybackBudget({ viewportWidth: 1440, connection: { saveData: true } }), 0);
+  assert.equal(memoriesBelt.computePlaybackBudget({ viewportWidth: 1440, connection: { effectiveType: '2g' } }), 0);
+  assert.equal(memoriesBelt.computePlaybackBudget({ viewportWidth: 1440, reducedMotion: true }), 0);
+
+  // IO eşikleri kontrolü
+  assert.deepEqual(Array.from(memoriesBelt.IO_THRESHOLDS), [0, 0.05, 0.2, 0.5]);
+
+  // Adil round-robin dağıtım: iki sırada 4'er görünür video (orijinal + kopya) ve bütçe 6 -> her sıraya 3 jeton!
+  const mkSlot = (id, row, visRatio, centerScore, extra = {}) => ({
+    id,
+    row,
+    isClone: Boolean(extra.isClone),
+    visRatio,
+    centerScore,
+    hasToken: Boolean(extra.hasToken),
+    tokenAcquiredAt: extra.tokenAcquiredAt || 0,
+    state: extra.state || 'idle',
+    canAcquire: () => extra.state !== 'poster-only',
+  });
+
+  const twoRowSlots = [
+    mkSlot('r1-1', 1, 0.9, 0.9),
+    mkSlot('r1-2', 1, 0.85, 0.8, { isClone: true }),
+    mkSlot('r1-3', 1, 0.8, 0.7),
+    mkSlot('r1-4', 1, 0.75, 0.6),
+    mkSlot('r2-1', 2, 0.9, 0.9, { isClone: true }),
+    mkSlot('r2-2', 2, 0.85, 0.8, { isClone: true }),
+    mkSlot('r2-3', 2, 0.8, 0.7),
+    mkSlot('r2-4', 2, 0.75, 0.6),
+  ];
+
+  const picked6 = memoriesBelt.allocatePlaybackTokens(twoRowSlots, 6, 10000);
+  const r1Count6 = Array.from(picked6).filter((id) => id.startsWith('r1-')).length;
+  const r2Count6 = Array.from(picked6).filter((id) => id.startsWith('r2-')).length;
+  assert.equal(picked6.size, 6);
+  assert.equal(r1Count6, 3, 'Bütçe 6da 1. sıra tam 3 jeton almalı');
+  assert.equal(r2Count6, 3, 'Bütçe 6da 2. sıra tam 3 jeton almalı (kopyalar dahil!)');
+  assert.equal(picked6.has('r2-1'), true, 'Kopya kart da görünürse jeton almalı');
+
+  // Bütçe 3 (telefon/düşük bütçe): 2+1 ve 1+2 adil dönüşüm
+  const picked3a = memoriesBelt.allocatePlaybackTokens(twoRowSlots, 3, 10000, { roundRobinOffset: 0 });
+  const picked3b = memoriesBelt.allocatePlaybackTokens(twoRowSlots, 3, 10000, { roundRobinOffset: 1 });
+  assert.equal(picked3a.size, 3);
+  assert.equal(Array.from(picked3a).filter((id) => id.startsWith('r1-')).length, 2);
+  assert.equal(Array.from(picked3a).filter((id) => id.startsWith('r2-')).length, 1);
+  assert.equal(Array.from(picked3b).filter((id) => id.startsWith('r1-')).length, 1);
+  assert.equal(Array.from(picked3b).filter((id) => id.startsWith('r2-')).length, 2);
+
+  // Histerezis testi:
+  // - Jetonu OLAN ve visRatio=0.10 (>0.05) + 3 sn dolmamış kart jetonunu KORUR;
+  // - Jetonu OLMAYAN ve visRatio=0.15 (<0.20) kart jeton ALAMAZ;
+  // - Jetonu OLAN ve visRatio=0.02 (<0.05) kart jetonu BIRAKIR!
+  const hystSlots = [
+    mkSlot('held-mid', 1, 0.1, 0.2, { hasToken: true, tokenAcquiredAt: 9000 }),
+    mkSlot('new-low', 1, 0.15, 0.9, { hasToken: false }),
+    mkSlot('held-gone', 1, 0.02, 0.1, { hasToken: true, tokenAcquiredAt: 9500 }),
+    mkSlot('new-strong', 1, 0.95, 0.95, { hasToken: false }),
+  ];
+  const hystPicked = memoriesBelt.allocatePlaybackTokens(hystSlots, 1, 10000);
+  assert.equal(hystPicked.has('held-mid'), true, '3 sn dolmadan ve >=0.05 görünürken histerezis jetonu korumalı');
+  assert.equal(hystPicked.has('new-low'), false, '<0.20 görünürlükte yeni jeton alınmamalı');
+  assert.equal(hystPicked.has('held-gone'), false, '<0.05 altına inen kart jetonu bırakmalı');
+
+  // 3 sn dolduktan sonra daha güçlü yeni kart jetonu devralabilir
+  const hystAfterHold = memoriesBelt.allocatePlaybackTokens(
+    [
+      mkSlot('held-mid', 1, 0.1, 0.2, { hasToken: true, tokenAcquiredAt: 5000 }),
+      mkSlot('new-strong', 1, 0.95, 0.95, { hasToken: false }),
+    ],
+    2,
+    10000
+  );
+  assert.equal(hystAfterHold.has('new-strong'), true);
+});
+
+test('VideoSlot state machine handles play rejection (3x -> poster-only + 30s retry), ended manual loop, and 3-step watchdog recovery', async () => {
+  function makeMockVideoEl() {
+    const listeners = new Map();
+    const attrs = new Map();
+    let playImpl = () => Promise.resolve();
+    const el = {
+      muted: false,
+      defaultMuted: false,
+      playsInline: false,
+      loop: true,
+      disablePictureInPicture: false,
+      disableRemotePlayback: false,
+      preload: 'none',
+      paused: true,
+      ended: false,
+      currentTime: 0,
+      duration: 5,
+      readyState: 4,
+      networkState: 1,
+      loadCalls: 0,
+      playCalls: 0,
+      pauseCalls: 0,
+      setPlayImpl(fn) { playImpl = fn; },
+      getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+      setAttribute(k, v) { attrs.set(k, String(v)); },
+      removeAttribute(k) { attrs.delete(k); },
+      addEventListener(ev, fn) {
+        if (!listeners.has(ev)) listeners.set(ev, []);
+        listeners.get(ev).push(fn);
+      },
+      removeEventListener(ev, fn) {
+        if (!listeners.has(ev)) return;
+        listeners.set(ev, listeners.get(ev).filter((f) => f !== fn));
+      },
+      emit(ev) {
+        for (const fn of listeners.get(ev) || []) fn();
+      },
+      load() { this.loadCalls += 1; this.currentTime = 0; },
+      play() {
+        this.playCalls += 1;
+        this.paused = false;
+        return playImpl();
+      },
+      pause() {
+        this.pauseCalls += 1;
+        this.paused = true;
+      },
+    };
+    return el;
+  }
+
+  let fakeNow = 1000;
+  const v = makeMockVideoEl();
+  const slot = new memoriesBelt.VideoSlot({
+    id: 'test-slot-1',
+    el: v,
+    row: 2,
+    isClone: true,
+    src: '/anilar/dosya/0123456789abcdef0123456789abcdef.mp4',
+    nowFn: () => fakeNow,
+  });
+
+  // 1) grantToken güvenli öznitelikleri play'den önce ayarlar ve playing'e geçer
+  slot.grantToken(fakeNow);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(v.muted, true);
+  assert.equal(v.playsInline, true);
+  assert.equal(v.loop, false);
+  assert.equal(v.disablePictureInPicture, true);
+  assert.equal(v.disableRemotePlayback, true);
+  assert.equal(slot.state, 'playing');
+
+  // 2) Manuel 'ended' döngüsü: currentTime=0 ve yeniden play()
+  v.currentTime = 4.9;
+  const playsBeforeEnd = v.playCalls;
+  v.emit('ended');
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(slot.endedCount, 1);
+  assert.equal(v.currentTime, 0);
+  assert.equal(v.playCalls, playsBeforeEnd + 1);
+
+  // 3) Watchdog 3 adımlı takılma kurtarması (currentTime 2 sn ilerlemezse):
+  // Adım 1: seek(0.01) + play
+  fakeNow += 2200;
+  assert.equal(slot.checkWatchdog(fakeNow), 'recover_seek');
+  assert.equal(v.currentTime, 0.01);
+  assert.equal(slot.recoveryStep, 1);
+
+  // Adım 2: load() + play
+  fakeNow += 2200;
+  const loadsBefore = v.loadCalls;
+  assert.equal(slot.checkWatchdog(fakeNow), 'recover_load');
+  assert.equal(v.loadCalls, loadsBefore + 1);
+  assert.equal(slot.recoveryStep, 2);
+
+  // Adım 3: poster-only + 30 sn bekleme
+  fakeNow += 2200;
+  assert.equal(slot.checkWatchdog(fakeNow), 'fallback_poster');
+  assert.equal(slot.state, 'poster-only');
+  assert.equal(slot.hasToken, false);
+  assert.equal(slot.canAcquire(fakeNow + 10000), false);
+
+  // 30 sn dolunca tekrar denemeye açılır!
+  fakeNow += 31000;
+  assert.equal(slot.canAcquire(fakeNow), true);
+  assert.equal(slot.state, 'idle');
+
+  // 4) play() reddi (NotAllowedError 3 kez ardışık -> poster-only; AbortError zehirlemez)
+  const v2 = makeMockVideoEl();
+  const notAllowedErr = new Error('Autoplay blocked');
+  notAllowedErr.name = 'NotAllowedError';
+  v2.setPlayImpl(() => Promise.reject(notAllowedErr));
+
+  const slot2 = new memoriesBelt.VideoSlot({
+    id: 'test-slot-2',
+    el: v2,
+    row: 1,
+    src: '/anilar/dosya/0123456789abcdef0123456789abcdef.webm',
+    nowFn: () => fakeNow,
+  });
+  slot2.grantToken(fakeNow);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(slot2.consecutiveFailures, 1);
+  assert.equal(slot2.state, 'stalled');
+
+  slot2.grantToken(fakeNow + 100);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(slot2.consecutiveFailures, 2);
+
+  slot2.grantToken(fakeNow + 200);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(slot2.consecutiveFailures, 3);
+  assert.equal(slot2.state, 'poster-only');
+  assert.equal(slot2.hasToken, false);
+  assert.equal(slot2.canAcquire(fakeNow + 5000), false);
+  assert.equal(slot2.canAcquire(fakeNow + 31000), true);
+});
+
+test('webm-duration-fix, gallery-audit, gallery-fix-webm, and Range parser helpers work cleanly', () => {
+  // 1) Range ayrıştırıcı birim testleri
+  const { parseByteRange, matchesIfRange } = galleryRoute._helpers;
+  assert.deepEqual(parseByteRange('bytes=0-', 1000), { kind: 'valid', start: 0, end: 999, length: 1000 });
+  assert.deepEqual(parseByteRange('bytes=100-', 1000), { kind: 'valid', start: 100, end: 999, length: 900 });
+  assert.deepEqual(parseByteRange('bytes=-500', 1000), { kind: 'valid', start: 500, end: 999, length: 500 });
+  assert.deepEqual(parseByteRange('bytes=0-0', 1000), { kind: 'valid', start: 0, end: 0, length: 1 });
+  assert.deepEqual(parseByteRange('bytes=0-99999', 1000), { kind: 'valid', start: 0, end: 999, length: 1000 });
+  assert.equal(parseByteRange('bytes=1000-', 1000).kind, 'unsatisfiable');
+  assert.equal(parseByteRange('bytes=50-10', 1000).kind, 'unsatisfiable');
+  assert.equal(matchesIfRange('"gal-1-2"', '"gal-1-2"', 10000), true);
+  assert.equal(matchesIfRange('"gal-other"', '"gal-1-2"', 10000), false);
+  assert.equal(matchesIfRange('W/"gal-1-2"', '"gal-1-2"', 10000), false);
+
+  // 2) WebM Duration + Cues yazma ve geri okuma (bilinmeyen boyutlu MediaRecorder WebM örneği)
+  const ebml = Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x84, 0x42, 0x86, 0x81, 0x01]);
+  const ts = Buffer.from([0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40]);
+  const info = Buffer.concat([Buffer.from([0x15, 0x49, 0xa9, 0x66, 0x80 | ts.length]), ts]);
+  const clusterBody = Buffer.from([0xe7, 0x82, 0x07, 0xd0, 0xa3, 0x85, 0x81, 0x01, 0xf4, 0x80, 0x00]); // timecode=2000, blockRel=500
+  const cluster = Buffer.concat([
+    Buffer.from([0x1f, 0x43, 0xb6, 0x75, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]),
+    clusterBody,
+  ]);
+  const seg = Buffer.concat([
+    Buffer.from([0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]),
+    info,
+    cluster,
+  ]);
+  const rawWebm = Buffer.concat([ebml, seg]);
+
+  const beforeAudit = galleryAudit.inspectWebmBuffer(rawWebm);
+  assert.equal(beforeAudit.hasDuration, false);
+  assert.equal(beforeAudit.hasCues, false);
+  assert.equal(beforeAudit.unknownSegmentSize, true);
+
+  // İpucu olmadan Cluster zaman kodundan tahmin edip yamalar
+  const patchedAuto = webmDurationFix.patchWebmDuration(rawWebm, null);
+  assert.equal(patchedAuto.patched, true);
+  assert.equal(patchedAuto.durationMs, 2540);
+  assert.equal(patchedAuto.cuesCount, 1);
+
+  const afterAudit = galleryAudit.inspectWebmBuffer(Buffer.from(patchedAuto.buffer));
+  assert.equal(afterAudit.hasDuration, true);
+  assert.equal(afterAudit.hasCues, true);
+  assert.equal(afterAudit.unknownSegmentSize, false);
+  assert.equal(afterAudit.durationMs, 2540);
+  assert.deepEqual(afterAudit.issues, []);
+
+  // galleryValidator da yamanmış süreyi doğru okur!
+  assert.equal(galleryValidator.parseWebmDurationMs(Buffer.from(patchedAuto.buffer)), 2540);
+
+  // 3) scripts/gallery-fix-webm.js yedek alarak, dosya adını değiştirmeden atomik onarır!
+  const tmpDir = makeTempDir('piyade-fixwebm-');
+  try {
+    const filesDir = path.join(tmpDir, 'files');
+    fs.mkdirSync(filesDir, { recursive: true });
+    const fname = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.webm';
+    fs.writeFileSync(path.join(filesDir, fname), rawWebm);
+    fs.writeFileSync(
+      path.join(tmpDir, 'index.json'),
+      JSON.stringify({ version: 1, updatedAt: Date.now(), items: [{ id: 'x1', type: 'video', file: fname, bytes: rawWebm.length, durationMs: null }] }),
+      'utf8'
+    );
+
+    const fixRes = galleryFixWebm.fixWebmDirectory(tmpDir);
+    assert.equal(fixRes.scanned, 1);
+    assert.equal(fixRes.fixed, 1);
+    assert.equal(fixRes.failed, 0);
+    assert.ok(fixRes.backupDir && fs.existsSync(path.join(fixRes.backupDir, fname)), 'Yedek dosya alınmalı');
+    assert.equal(fs.existsSync(path.join(filesDir, fname)), true, 'Dosya adı değişmemeli');
+
+    const auditAfterFix = galleryAudit.auditGalleryDirectory(tmpDir);
+    assert.equal(auditAfterFix.totalVideos, 1);
+    assert.equal(auditAfterFix.problematicCount, 0, 'Onarım sonrası sorun kalmamalı');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

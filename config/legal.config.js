@@ -75,8 +75,8 @@ const LEGAL_DOCS = Object.freeze([
     slug: 'acik-riza',
     titleTr: 'Açık Rıza Metni',
     titleEn: 'Explicit Consent Notice',
-    descTr: 'Piyade World sohbet inceleme, oyun kullanıcı adı görünürlüğü ve yurt dışı aktarım için ayrı ayrı onaylanabilir açık rıza maddeleri.',
-    descEn: 'Separately opt-in explicit consent items for Piyade World moderation review, game username display, and cross-border transfers.',
+    descTr: 'Piyade World sohbet inceleme, oyun kullanıcı adı görünürlüğü, yurt dışı aktarım ve Piyade AI için ayrı ayrı onaylanabilir açık rıza maddeleri.',
+    descEn: 'Separately opt-in explicit consent items for Piyade World moderation review, game username display, cross-border transfers, and Piyade AI.',
     sitemapPriority: '0.5',
   },
   {

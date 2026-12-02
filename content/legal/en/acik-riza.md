@@ -1,7 +1,7 @@
 ---
 title: Explicit Consent Notice
-version: 1.0
-lastUpdated: 2026-11-26
+version: 1.1
+lastUpdated: 2026-12-02
 ---
 
 # Explicit Consent Notice (Unbundled Opt-In Items)
@@ -30,10 +30,16 @@ Summaries appear below; structured ID and version cards are displayed at the bot
 - **Scope:** Making the game usernames you submitted during registration or on your profile (Roblox, CS2, Zula, Minecraft) visible on your chat profile info card to other members.
 - **Status:** Optional and toggleable anytime from Chat Settings or your Profile page. When turned off, the server never sends your game usernames to other users.
 
-### Item C — Transfer of Data to International Hosting and Identity Providers
+### Item C — Transfer of Data to International Hosting, Identity, and AI Providers
 
-- **Scope:** Transferring necessary technical and account data to cloud hosting infrastructure (Railway) and third-party services (Discord, Google OAuth, Roblox, Google Fonts) whose servers may be located outside Türkiye.
+- **Scope:** Transferring necessary technical and account data to cloud hosting infrastructure (Railway) and third-party services (Discord, Google OAuth, Google Fonts, public Roblox lookups, and Google Gemini AI service for applicable Discord bot features) whose servers may be located outside Türkiye.
 - **Note:** Final KVKK Article 9 cross-border transfer safeguards *(legal review required)* will be finalized prior to production sign-off.
+
+### Item D — Sending My Piyade AI Chat Messages to Google’s AI Service
+
+- **Scope:** Transmitting messages you write inside your private **Piyade AI** Discord thread (up to 2,000 characters plus up to the last 24 messages for context) — and image prompts if image generation is enabled by staff — to **Google’s AI service (Google Gemini API)**, whose servers may be located abroad, to generate replies.
+- **Safeguards & Visibility:** The bot **never stores** Piyade AI chat contents or generated images in its database or on disk. Conversations take place in a private Discord thread (hidden from regular members, though visible to Discord server administrators and authorized staff roles under Discord's permission architecture). You can delete your thread immediately via the "End Chat" button, and inactive threads are automatically deleted after 7 days.
+- **Status & Age Requirement:** Strictly optional; declining does not affect any other website or Discord server feature. Restricted to users aged **13+** (13–17 requires parental/guardian consent); first-use consent is collected directly in Discord.
 
 ## 3. Withdrawing Consent
 

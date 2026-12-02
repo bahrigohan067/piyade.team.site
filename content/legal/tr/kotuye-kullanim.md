@@ -1,7 +1,7 @@
 ---
 title: Kötüye Kullanım ve İhlal Bildirim Prosedürü
-version: 1.0
-lastUpdated: 2026-11-26
+version: 1.1
+lastUpdated: 2026-12-02
 ---
 
 # Kötüye Kullanım ve İhlal Bildirim Prosedürü
@@ -25,7 +25,7 @@ lastUpdated: 2026-11-26
 | ©️ Telif Hakkı / Fikri Mülkiyet (DMCA) | Yönetim (Developer & Yönetmenlik) | **Normal** — Hedef 24–72 saat |
 | 📌 Diğer Site / Güvenlik Bildirimleri | Yönetim (Developer & Yönetmenlik) | **Düşük / Normal** — Hedef 48–72 saat |
 
-> **Sohbet İçi Mesajlar:** Birebir sohbette belirli bir mesajı bildirmek için doğrudan o mesajın üzerindeki **"Raporla"** düğmesini kullanmanız önerilir; böylece mesaj çevresi (30 mesajlık anlık görüntü) güvenli biçimde kopyalanır. [İhlal Bildir](/bildir) sistemi bu özelliği tamamlar.
+> **Sohbet ve Discord / Piyade AI Bildirimleri:** Birebir site sohbetinde belirli bir mesajı bildirmek için doğrudan o mesajın üzerindeki **"Raporla"** düğmesini kullanmanız önerilir; böylece mesaj çevresi (30 mesajlık anlık görüntü) güvenli biçimde kopyalanır. Discord sunucusundaki, günlük özel odalardaki veya **Piyade AI** sohbetlerindeki güvenlik/kötüye kullanım durumları da [İhlal Bildir](/bildir) sayfasında olay yeri **Discord** seçilerek bildirilebilir.
 
 ## 2. Bildirim Nasıl Gönderilir ve Takip Edilir?
 
@@ -41,9 +41,9 @@ lastUpdated: 2026-11-26
 - Her görüntüleme ve durum değişikliği **içerik kopyalanmadan** denetim kaydına yazılır.
 - Bildirim kayıtları ve kanıt dosyaları en fazla **{{REPORT_RETENTION_DAYS}} gün** saklanır.
 
-## 4. Olası Sonuçlar
+## 4. Olası Sonuçlar ve Otomatik Korumalar
 
-İnceleme sonucunda duruma göre şu adımlar uygulanabilir: içeriğin kaldırılması, sözlü veya resmi disiplin uyarısı ([Genel Kurallar](/kurallar)), sohbet susturma/yasaklama, topluluk erişiminin sonlandırılması veya kanunen zorunlu hallerde yetkili makamlara bildirim. Dayanak bulunmayan bildirimler gerekçe notuyla kapatılır.
+İnceleme sonucunda duruma göre şu adımlar uygulanabilir: içeriğin kaldırılması, sözlü veya resmi disiplin uyarısı ([Genel Kurallar](/kurallar)), sohbet susturma/yasaklama, Piyade AI erişiminin geçici veya kalıcı olarak kısıtlanması (tekrarlı kötüye kullanımda örneğin 24 saatte 5 ihlalde 60 dakika otomatik geçici yasak uygulanır), topluluk erişiminin sonlandırılması veya kanunen zorunlu hallerde yetkili makamlara bildirim. Dayanak bulunmayan bildirimler gerekçe notuyla kapatılır.
 
 ## 5. Yanlış / Kötü Niyetli Bildirim Uyarısı ve İtiraz
 

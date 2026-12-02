@@ -1,7 +1,7 @@
 ---
 title: Abuse & Violation Reporting Procedure
-version: 1.0
-lastUpdated: 2026-11-26
+version: 1.1
+lastUpdated: 2026-12-02
 ---
 
 # Abuse and Violation Reporting Procedure
@@ -25,7 +25,7 @@ Through the [Report Abuse](/en/bildir) portal (no login required), you can repor
 | ©️ Copyright / IP (DMCA) | Management (Developer & Directors) | **Normal** — Target 24–72 hours |
 | 📌 Other Site / Safety Concerns | Management (Developer & Directors) | **Low / Normal** — Target 48–72 hours |
 
-> **In-Chat Messages:** To report a specific private chat message, please use the **"Report"** button directly on that message so the surrounding 30-message snapshot is captured automatically. The [Report Abuse](/en/bildir) page complements — and does not replace — in-chat reporting.
+> **In-Chat & Discord / Piyade AI Reports:** To report a specific private website chat message, please use the **"Report"** button directly on that message so the surrounding 30-message snapshot is captured automatically. Safety or abuse issues occurring in our Discord server, daily private rooms, or **Piyade AI** threads can also be reported on [Report Abuse](/en/bildir) by selecting **Discord** as the location.
 
 ## 2. How to Submit and Track a Report
 
@@ -41,9 +41,9 @@ Through the [Report Abuse](/en/bildir) portal (no login required), you can repor
 - Every view and status change is recorded in a contentless audit log.
 - Report records and evidence files are retained for up to **{{REPORT_RETENTION_DAYS}} days**.
 
-## 4. Possible Outcomes
+## 4. Possible Outcomes & Automated Safeguards
 
-Depending on findings, actions may include content removal, verbal or official disciplinary warning ([General Rules](/en/kurallar)), chat mute/ban, membership revocation, or escalation to authorities where legally required. Unfounded reports are closed with an internal justification note.
+Depending on findings, actions may include content removal, verbal or official disciplinary warning ([General Rules](/en/kurallar)), chat mute/ban, temporary or permanent Piyade AI access restriction (repeated misuse automatically triggers a 60-minute temporary ban upon reaching 5 violations within 24 hours), membership revocation, or escalation to authorities where legally required. Unfounded reports are closed with an internal justification note.
 
 ## 5. False Reports & Appeals
 

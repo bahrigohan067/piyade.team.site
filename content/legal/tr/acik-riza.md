@@ -1,7 +1,7 @@
 ---
 title: Açık Rıza Metni
-version: 1.0
-lastUpdated: 2026-11-26
+version: 1.1
+lastUpdated: 2026-12-02
 ---
 
 # Kişisel Verilerin İşlenmesine İlişkin Açık Rıza Metni
@@ -30,10 +30,16 @@ Aşağıda her bir maddenin özeti yer almaktadır; güncel kimlik ve sürüm ka
 - **Kapsam:** Topluluk kaydında veya site profilinizde paylaştığınız oyun kullanıcı adlarının (Roblox, CS2, Zula, Minecraft) sohbet profil bilgi kartınızda diğer üyelere görünür kılınması.
 - **Durum:** İsteğe bağlıdır; sohbet ayarlarından veya profil ekranınızdan dilediğiniz an kapatabilirsiniz. Kapattığınızda oyun kullanıcı adlarınız sunucudan diğer üyelere hiç gönderilmez.
 
-### Madde C — Verilerin Yurt Dışındaki Barındırma ve Kimlik Doğrulama Sağlayıcılarına Aktarılması
+### Madde C — Verilerin Yurt Dışındaki Barındırma, Kimlik ve Yapay Zeka Sağlayıcılarına Aktarılması
 
-- **Kapsam:** Web portalı ve bağlı API altyapısının çalışması için gerekli teknik/hesap verilerinin yurt dışında sunucuları bulunabilen bulut barındırma sağlayıcısına (Railway) ve kimlik/oyun servislerine (Discord, Google OAuth, Roblox, Google Fonts) aktarılması.
+- **Kapsam:** Web portalı, bağlı Discord botu ve kimlik doğrulama altyapısının çalışması için gerekli teknik/hesap verilerinin yurt dışında sunucuları bulunabilen bulut barındırma sağlayıcısına (Railway) ve üçüncü taraf servislere (Discord, Google OAuth, Google Fonts, Roblox herkese açık sorguları ve ilgili Discord bot özellikleri için Google Gemini yapay zeka hizmeti) aktarılması.
 - **Not:** KVKK m.9 kapsamındaki yurt dışı aktarım hukuki dayanağı *(hukuki doğrulama gerekli)* incelenip kesinleştirildikten sonra güncellenecektir.
+
+### Madde D — Piyade AI Sohbetinde Yazdıklarımın Google’ın Yapay Zeka Hizmetine Gönderilmesi
+
+- **Kapsam:** Discord sunucumuzdaki kişiye özel **Piyade AI** gizli alt başlığında yazdığınız mesajların (en fazla 2.000 karakter ve konuşma bağlamı olarak en fazla son 24 mesaj) ile yetkili tarafından görsel üretimi açılırsa görsel üretim istemlerinin, yanıt üretilebilmesi amacıyla yurt dışında bulunabilen **Google’ın yapay zeka hizmetine (Google Gemini API)** aktarılması.
+- **Güvence ve Görünürlük:** Bot, Piyade AI mesaj içeriklerini ve üretilen görselleri kendi veritabanında veya diskinde **saklamaz**. Sohbet Discord’da kişiye özel gizli alt başlıkta tutulur (diğer normal üyeler göremez, ancak Discord izin yapısı gereği sunucu yöneticileri ve yetkili roller görebilir). "Sohbeti Bitir" düğmesiyle sohbetinizi anında silebilirsiniz; ayrıca 7 gün hareketsizlikte otomatik silinir.
+- **Durum ve Yaş Şartı:** Tamamen isteğe bağlıdır; onay vermemeniz sitenin veya Discord sunucusunun diğer hiçbir özelliğini etkilemez. Yalnızca **13 yaş ve üzeri** kullanıcılar içindir (13–17 yaş için veli/vasi izni gerekir); ilk kullanım onayı Discord içinde alınır.
 
 ## 3. Rızanın Geri Alınması
 

@@ -76,7 +76,7 @@ async function renderGoogleProfilePage(req, res, member, { statusCode = 200, fla
   const rememberSessions = memberStore.listRememberSessions(member.id, {
     currentSelector: (req.session && req.session.rememberSelector) || '',
   });
-  const explicitConsents = consentsConfig.getExplicitConsents(lang);
+  const explicitConsents = consentsConfig.getExplicitConsents(lang).filter((c) => c.scope !== 'discord');
   const memberConsentMap = new Map(
     (Array.isArray(member.consents) ? member.consents : []).map((c) => [c.id, c])
   );

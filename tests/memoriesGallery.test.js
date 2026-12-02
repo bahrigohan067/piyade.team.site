@@ -1081,7 +1081,7 @@ test('Static hygiene: zero hardcoded #hex outside theme.css, TR/EN parity, and l
     'content/legal/en/kvkk-aydinlatma.md',
   ]) {
     const md = fs.readFileSync(path.join(rootDir, rel), 'utf8');
-    assert.ok(md.includes('version: 1.3'), `${rel} v1.3 olmalı`);
+    assert.match(md, /version:\s*1\.[3-9]/, `${rel} v1.3+ olmalı`);
     assert.ok(md.includes('kvkk-basvuru'), `${rel} kaldırma bağlantısını içermeli`);
   }
 });

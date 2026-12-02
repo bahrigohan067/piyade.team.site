@@ -1,29 +1,58 @@
 ---
 title: Privacy Policy
-version: 1.3
-lastUpdated: 2026-11-29
+version: 1.4
+lastUpdated: 2026-12-02
 ---
 
 # Privacy Policy (Website & Discord Bot)
 
-This Privacy Policy explains how the **Piyade World (Piyade Dünyası)** web portal ({{SITE_URL}}) and its connected Discord community bot collect, use, protect, and delete personal data.
+This Privacy Policy explains how the **Piyade World (Piyade Dünyası)** web portal ({{SITE_URL}}) and its connected Discord community bot collect, process, transfer, protect, and delete personal data based on our actual codebase and operational flows.
 
-## 1. Scope and Controller
+## 1. Scope and Data Controller
 
-This policy applies to both the website and the connected Discord bot. Data Controller: **{{LEGAL_CONTROLLER_NAME}}** | Email: `{{LEGAL_EMAIL}}` | Address: `{{LEGAL_ADDRESS}}`.
+This policy covers both our website and our connected Discord community bot. Data Controller: **{{LEGAL_CONTROLLER_NAME}}** | Email: `{{LEGAL_EMAIL}}` | Address: `{{LEGAL_ADDRESS}}`.
 
-## 2. Website and Bot Data Flow
+## 2. Website Data Flow
 
-Our website runs on a **"thin client"** architecture:
+Our website operates as a **"thin client"** for Discord members, while direct site member records (without Discord) are persisted atomically on the server disk:
 
 1. **Discord OAuth2 Login:** Requests `identify` scope only (we do not request your Discord email). Your session stores Discord ID, username, display name, avatar URL, and server role levels, synced fresh from the Bot API every 60 seconds.
 2. **Discord Bot REST API:** Your registration data (name/nickname, gender, game usernames, Roblox verification), disciplinary history, monthly game activity, and member directory are retrieved over an authenticated server-to-server connection.
-3. **Monthly Game Activity & Privacy Opt-Out:** Only current-month play duration is summed and reset on the 1st of every month. Members who disable tracking (`tracking: false`) in Discord are never counted or displayed.
-4. **Google Sign-In, Direct Site Membership & Warning History:** Users without Discord may sign in with Google OpenID Connect (`sub`, email, name — Google profile photos are never stored), use the optional "remember me" cookie (`pw_remember`, max 5 devices), optionally display game usernames on their chat profile card, and are subject to site member disciplinary rules. Warning records and contentless audit entries are retained for **12 months** (365 days) after expiry/amnesty/cancellation, and staff-only evidence files are retained for at most **6 months** (180 days) before automatic daily deletion. Deleting your account immediately removes personal warning links and evidence files, leaving only an identity-free audit line.
-5. **Our Servers Showcase (`/sunucular`):** This section processes no personal data; it only queries Discord's publicly accessible invite endpoints for server names, icons/banners, and member/online counts. Server images are loaded directly from Discord's CDN (`cdn.discordapp.com`), and "Go to server" links take you to Discord. Server names, descriptions, and tags displayed on cards are third-party content controlled by the respective server owners.
-6. **Memories Section (Homepage & `/anilar/*`):** A public photo and silent short-video strip displayed on the homepage for all visitors (including logged-out visitors). Only authorized staff freshly verified via Bot API (Developer and Management roles) may upload or remove items; EXIF location/camera metadata is stripped from uploaded images before saving. Staff only publish in-game captures or permitted visuals (explicit consent is required for identifiable real faces or minors). Published memories remain until removed by management; you may request removal of any image or clip at any time via the [KVKK Request Form](/en/yasal/kvkk-basvuru).
+3. **Google Sign-In, Direct Site Membership & Warning History:** Users without Discord may sign in with Google OpenID Connect (`sub`, email, name — Google profile photos are never stored), use the optional "remember me" cookie (`pw_remember`, max 5 devices), optionally display game usernames on their chat profile card, and are subject to site member disciplinary rules. Warning records and contentless audit entries are retained for **12 months** (365 days) after expiry/amnesty/cancellation, and staff-only evidence files are retained for at most **6 months** (180 days) before automatic daily deletion. Deleting your account immediately removes personal warning links and evidence files, leaving only an identity-free audit line.
+4. **Our Servers Showcase (`/sunucular`):** This section processes no personal data; it only queries Discord's publicly accessible invite endpoints for server names, icons/banners, and member/online counts. Server images are loaded directly from Discord's CDN (`cdn.discordapp.com`), and "Go to server" links take you to Discord. Server names, descriptions, and tags displayed on cards are third-party content controlled by the respective server owners.
+5. **Memories Section (Homepage & `/anilar/*`):** A public photo and silent short-video strip displayed on the homepage for all visitors (including logged-out visitors). Only authorized staff freshly verified via Bot API (Developer and Management roles) may upload or remove items; EXIF location/camera metadata is stripped from uploaded images before saving. Staff only publish in-game captures or permitted visuals (explicit consent is required for identifiable real faces or minors). Published memories remain until removed by management; you may request removal of any image or clip at any time via the [KVKK Request Form](/en/yasal/kvkk-basvuru).
 
-## 3. Chat Privacy (`CHAT_ENABLED`: General Chat Group & Private DMs)
+## 3. Discord Bot Data Processing Activities
+
+Our connected Discord bot performs only the following concrete processing activities inside the server:
+
+- **Registration Data, Roblox Verification & Language Preference:** For Discord registrations, the bot stores Discord ID, name/nickname, chosen games and usernames (`Roblox`, `CS2`, `Zula`, `Minecraft` — up to 4 games), gender selection, and manual/client language preferences (`/dil`, `localeHints`; resettable via `/dil-sifirla`) in its persistent database (`database.json`). When Roblox is selected, the bot queries **public** Roblox APIs for user ID, username, profile link, account age, verified badge, friend/follower counts, truncated bio, and `rbxcdn.com` avatar URL (no Roblox login or cookies are ever used; avatar URLs are cached in RAM for up to 6 hours). To enforce the "1 Roblox = 1 member" rule across Discord and Google site members, only an identity-free `siteRobloxClaims` mapping is stored. Private registration threads are closed/deleted upon approval or rejection, and failed-form retry drafts are kept strictly in RAM for **10 minutes**.
+- **Profanity / Slang Detector (Two-Layer):** Messages sent or edited in server text channels (excluding bots, `!` commands, the profanity log channel, and registered Piyade AI threads) pass first through a local word/pattern filter; if matched locally, no data leaves the server. Only if the local filter does not flag the message, `GEMINI_API_KEY` is configured, and the cleaned text contains at least 4 characters (and at least 2 letters), the bot strips custom emojis, user/channel mentions, URLs, and allowed slang and sends **at most the first 800 characters** — without user ID or channel info — to the **Google Gemini API** (`generativelanguage.googleapis.com`) for moderation classification (4s per-user gap, 20 req/min server cap; up to 500 normalized results cached in RAM only). Messages are **not deleted**; on detection, the bot database records only the per-user violation count and last timestamp (`profanityStats`), sends a warning DM to the user, and posts up to 1,000 characters of the message to the staff profanity log channel in Discord.
+- **Game Activity, Activity Roles, Voice Duration & Auto Voice Transfer:** The bot reads live `Playing` status solely via Discord's `Presence Intent` (no PC scanning or Roblox cookies; non-game apps such as `VS Code`, `OBS`, and `Roblox Studio` are ignored). A game session is confirmed after **15 continuous seconds** (with a **5-second** stop grace period) and grants the family activity role when the member is in a voice channel. Manual/mobile `/oyun` roles reset daily at **00:00 TRT** (no duration tracking or voice transfer). When a member is in a voice channel, after a 3-second debounce the bot posts a **10-second cancelable countdown** in the command channel and moves them to the confirmed game's voice channel (up to 3 re-arms per session on disconnect); once the game ends, the member is quietly returned from managed game channels to **Salon 1** (globally toggleable by Developers via `/ses-aktarma`). Persistently, the bot stores only **current calendar month** cumulative seconds per game (`activityStats`) and per voice channel (`activityVoice`, excluding AFK and private room lobby) in 60-second checkpoints — no personal play/voice history or timeline is kept. On the **1st of each month (TRT)**, all personal monthly totals are wiped (opted-in game totals are added without user IDs to anonymous server-wide `activityAllTime`). Disabling tracking via `/aktivitem` (`tracking: false`) **immediately deletes your current-month game and voice durations, clears RAM state, and removes activity roles**; leaving the server deletes all your activity records. Last transfer decisions stay in RAM for **30 minutes** only. The bot's 24/7 static voice stay keeps only the bot itself muted and deafened (`selfMute`, `selfDeaf`) and never listens to or records member audio.
+- **Daily Private Rooms:** For staff-created private voice rooms, the bot stores only channel ID, owner ID, room name (2–40 chars, locally profanity/URL filtered), creation timestamp, and approved member IDs for that day; join requests expire after **15 minutes** and lobby prompts after **10 minutes**. Rooms receive a warning at **02:50 TRT** and are automatically deleted daily at **03:00 TRT** (moving occupants to the lobby), or immediately if the owner leaves the server.
+- **Discord Warning System & Evidence:** Verbal and official warnings (`M1–M13`, `D1–D3`, `Y1–Y5`), penalty point/tier summaries, and optional staff-uploaded evidence images (attached in the Discord `WARNING_LOG` channel) are stored in the disciplinary log. After 30 days with no new warning, participant penalty points and warning roles reset automatically (**30-day automatic amnesty**; historical records and log archives remain intact). The 15+ point `@Askıda` role automatically expires after **7 days**.
+- **Staff Operations & Audit Log Channels:** The Developer-only `/kayıt-düzenle` (`/edit-registration`) command updates a registered member's display name and up to 4 game usernames (gender is unchanged); the database stores only `lastEditedAt` and `lastEditedBy` (no edit history in DB), while a detailed old → new audit embed is sent to Discord's `REGISTRATION_EDIT_LOG` channel (no DM to the member; retry drafts stay in RAM for 10 min). Administrative web panel actions are logged to `WEB_AUDIT_LOG`, and website feedback submissions are routed to `FEEDBACK_CHANNEL`.
+
+## 4. Piyade AI (AI Chat Assistant)
+
+Our optional **Piyade AI** assistant in the Discord server operates under the following strict rules:
+
+- **What Is Processed & Where It Is Sent:** Messages you write in your private Piyade AI thread (up to **2,000 characters** per message, plus up to the last **24 messages** / **36,000-character** context budget) and — only if image generation is enabled by staff (`AI_IMAGE_ENABLED`, **disabled by default**) — image prompts (up to **1,000 characters**) are transmitted to **Google's AI service (Google Gemini API — `generativelanguage.googleapis.com`)** to generate responses. Your disciplinary/warning/suspended/banned roles, color roles, and bot roles are **never sent** to the AI model.
+- **Who Can See It:** Piyade AI conversations take place in a private Discord thread (`PrivateThread`) hidden from regular server members. **However, due to Discord's permission architecture, Discord server administrators and authorized staff roles can view private threads.**
+- **What the Bot Does NOT Store / What It Stores:** **The bot NEVER stores your Piyade AI chat messages, AI replies, or generated images in its own database or on disk** (generated images exist only transiently in RAM before being sent directly to Discord). The bot's database stores only technical metadata: active thread metadata (`threadId`, `ownerId`, creation/last-active timestamps, message count — **no content**), first-use consent record (`version`, `at`), abuse violation counter and temporary/permanent Piyade AI restriction (`bans`: `strikes`, `until`, `updatedAt` — e.g., 5 violations within 24 hours trigger a 60-minute temporary ban; automatic staff alerts are off by default), and **identity-free** daily aggregate counters (`dailyCounters`, reset daily at 00:00 TRT). Registered Piyade AI threads are exempt from the server profanity filter.
+- **How to Delete Your Chat:** You can end and permanently delete your private thread at any time using the **"End Chat" ("Sohbeti Bitir")** button. Threads are also auto-archived after **24 hours** of inactivity and **automatically deleted by the bot after 7 days of inactivity** (clearing bot metadata as well).
+- **Safety, Self-Harm Handling & Important Disclaimers:**
+  - **Age Requirement & First-Use Consent:** Piyade AI is strictly for users aged **13 and older** (users aged 13–17 require parental/guardian consent) and requires explicit first-use disclosure/consent.
+  - **Self-Harm / Crisis Situations:** If self-harm or crisis indicators are detected, the bot provides a supportive safety response and directs the user to professional crisis helpline resources.
+  - **AI Can Make Mistakes:** Piyade AI is a generative AI system and may produce incomplete, outdated, or inaccurate information. Always verify important information with official sources.
+  - **Not Professional Advice:** Piyade AI outputs are **NOT medical/health, legal, financial, or professional advice**.
+  - **Do Not Share Personal Information or Passwords:** Never share national ID numbers, home addresses, phone numbers, passwords, payment card details, or Discord/API tokens inside Piyade AI threads.
+
+## 5. Discord's Independent Data Controllership
+
+All channels, messages, registration threads, daily private rooms, **Piyade AI private threads**, and staff log channels live on **Discord (Discord Inc.)** infrastructure. For all data stored on Discord, Discord acts as an **independent data controller** governed by its own Terms of Service and Privacy Policy. Once our bot deletes a thread or clears its own record, Discord's independent retention, backup, and legal compliance policies govern how long Discord retains data on its platform.
+
+## 6. Website Chat Privacy (`CHAT_ENABLED`: General Chat Group & Private DMs)
 
 - **General Chat Group (Shared Room):** All registered Discord and site members with chat access are automatic members of the mandatory **General Chat** group. Messages posted there are visible to all chat members; only env-configured group admins may delete rule-breaking group messages (logged without message content in the audit log). Group admins gain zero special access to private DMs.
 - **No Routine DM Monitoring:** Moderators have no technical endpoint to browse all private chats or search conversations by username.
@@ -33,24 +62,15 @@ Our website runs on a **"thin client"** architecture:
 - **Local Text-Only Auto-Filter:** Scans text only for severe safety patterns, never blocks messages, and never scans images or videos.
 - **Case Snapshots:** Copied strictly on user report or auto-flag and purged within 7 days of closure (max 90 days open). Sanction and contentless audit logs are retained for 1 year.
 
-## 4. Storage on Disk Volume vs. Memory
+## 7. Storage on Disk Volume, Volatile Memory & International Transfers
 
-- **Persistent Volume (`RAILWAY_VOLUME_MOUNT_PATH`):** Sessions (`sessions/`), Google member accounts (`members/`), site member warning records and staff-only evidence (`warnings/`), chat and moderation files (`chat/`), Memories gallery media and contentless audit log (`gallery/`), KVKK applications (`legal/`), and abuse reports/evidence (`reports/`). Chat attachments, warning evidence, and report evidence are NEVER placed in public static directories and require server-side authorization.
-- **In-Memory Only (RAM):** Rate limiter IP/user counters and short-lived API caches (60s–5m) stay strictly in volatile RAM and are never written to disk.
-- **Error Logs:** Record only HTTP method, path, 8-char error code, and masked stack traces; secrets, session cookies, and chat message contents are never logged.
+- **Persistent Disk Volume (Railway Volume):** On the website: sessions (`sessions/`), Google member accounts (`members/`), site member warnings and staff-only evidence (`warnings/`), chat and moderation files (`chat/`), Memories media and contentless audit log (`gallery/`), KVKK applications (`legal/`), and abuse reports/evidence (`reports/`). On the Discord bot: `database.json`. Chat attachments, warning evidence, and report evidence are NEVER placed in public static directories and require server-side authorization.
+- **Volatile Memory Only (RAM):** Rate limiter IP/user counters, short-lived API caches, Roblox avatar cache (6 hours), form retry drafts (10 minutes), last voice transfer decisions (30 minutes), and profanity AI result cache (max 500 entries) remain strictly in RAM and are never written to disk.
+- **Error Logs:** Record only HTTP method, path, 8-char error code, and masked stack traces; secrets, API keys, session cookies, and chat message contents are never logged.
+- **Third-Party & International Services:** Strictly necessary data may be transferred to **Railway** (cloud hosting), **Discord** (OAuth2, guild/channel/role infrastructure, and `cdn.discordapp.com`), **Google** (Google OAuth, Google Fonts, and **Google Gemini API** — `generativelanguage.googleapis.com` for applicable bot features), and **Roblox** (public profile verification APIs and `rbxcdn.com`) *(legal review required for KVKK Article 9 cross-border transfer safeguards)*.
 
-## 5. Cookies and Browser Storage
+## 8. Cookies, Security Measures, Age Limits, and Rights
 
-We do not use advertising or cross-site tracking cookies. See the exact list of strictly necessary cookies and browser storage keys in our [Cookie Policy](/en/yasal/cerez-politikasi).
-
-## 6. Security Measures
-
-- HTTPS enforcement and strict Helmet Content-Security-Policy headers,
-- `HttpOnly`, `Secure` (in production), `SameSite=Lax` session cookies,
-- Session-bound CSRF tokens, single-use idempotency keys, honeypot traps, and rate limiting,
-- Strict magic-byte file verification and randomized filenames,
-- Fresh uncached Bot API role checks and conflict-of-interest enforcement on all staff actions.
-
-## 7. Age Limits, Rights, and Contact
-
-Users under 13 may not use the service; users aged 13–17 require parental/guardian permission. Submit data rights inquiries via the [KVKK Request Form](/en/yasal/kvkk-basvuru) or `{{LEGAL_EMAIL}}`, and report abuse or violations via [Report Abuse](/en/bildir).
+- **Cookies:** We do not use advertising or cross-site tracking cookies. See the exact list of strictly necessary cookies and browser storage keys in our [Cookie Policy](/en/yasal/cerez-politikasi).
+- **Security Measures:** HTTPS enforcement and strict Helmet Content-Security-Policy headers; `HttpOnly`, `Secure` (in production), and `SameSite=Lax` session cookies; session-bound CSRF tokens, single-use idempotency keys, honeypot traps, and rate limiting; strict magic-byte file verification and randomized filenames; transmitting API keys strictly in HTTP headers (never in URLs) with automatic redaction in errors; fresh uncached Bot API role checks and conflict-of-interest enforcement on staff actions.
+- **Age Limits, Rights & Contact:** Users under 13 may not use the website, Discord bot, or Piyade AI; users aged 13–17 require parental/guardian permission. Submit KVKK Article 11 data rights inquiries via the [KVKK Request Form](/en/yasal/kvkk-basvuru) or `{{LEGAL_EMAIL}}`, and report abuse or safety violations via [Report Abuse](/en/bildir).

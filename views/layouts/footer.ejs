@@ -23,9 +23,11 @@
             { path: '/yasal/telif-dmca', labelTr: 'Telif Hakkı / DMCA', labelEn: 'Copyright / DMCA' },
             { path: '/bildir', labelTr: 'İhlal Bildir', labelEn: 'Report Abuse' },
           ];
-      const discordUrl = (typeof brandConfig !== 'undefined' && brandConfig && typeof brandConfig.getDiscordInviteUrl === 'function' && brandConfig.getDiscordInviteUrl())
+      const discordUrl = (typeof brandConfig !== 'undefined' && brandConfig && typeof brandConfig.getDiscordInviteUrl === 'function')
         ? brandConfig.getDiscordInviteUrl()
-        : ((typeof seo !== 'undefined' && Array.isArray(seo.sameAs) && seo.sameAs.length > 0) ? seo.sameAs[0] : '');
+        : 'https://discord.gg/CK2davUCPp';
+      const footerIsRegistered = Boolean(typeof currentUser !== 'undefined' && currentUser && typeof isRegistered !== 'undefined' && isRegistered);
+      const footerIsGoogleApplicant = Boolean(typeof currentUser !== 'undefined' && currentUser && typeof isGoogleApplicant !== 'undefined' && isGoogleApplicant);
       const showFeedbackPill = Boolean(
         (typeof feedbackConfig === 'undefined' || feedbackConfig.enabled !== false) &&
         (typeof disableFeedbackPill === 'undefined' || !disableFeedbackPill) &&
@@ -60,9 +62,15 @@
         <ul class="footer-links">
           <li><a href="/"><%= t('nav.home') %></a></li>
           <li><a href="/kurallar"><%= t('nav.rules') %></a></li>
-          <li><a href="/kayit"><%= t('nav.register') %></a></li>
+          <% if (footerIsRegistered) { %>
+            <li><a href="/profil"><%= t('nav.profile') %></a></li>
+          <% } else if (footerIsGoogleApplicant) { %>
+            <li><a href="/basvuru-durumu"><%= t('nav.applicationStatus') %></a></li>
+          <% } else { %>
+            <li><a href="/kayit"><%= t('nav.register') %></a></li>
+          <% } %>
           <% if (discordUrl) { %>
-            <li><a href="<%= discordUrl %>" target="_blank" rel="noopener"><%= t('footer.discordServer') %></a></li>
+            <li><a href="<%= discordUrl %>" target="_blank" rel="noopener noreferrer"><%= t('footer.discordServer') %></a></li>
           <% } %>
         </ul>
 
@@ -179,7 +187,7 @@
   <script src="/js/app.js?v=<%= assetVer %>" defer></script>
   <script src="/js/cookie-notice.js?v=<%= assetVer %>" defer></script>
 
-  <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.id) { %>
+  <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.id && (typeof isGoogleApplicant === 'undefined' || !isGoogleApplicant)) { %>
     <!-- Merkezi Gerçek Zamanlı Bağlantı Yöneticisi (Sekmeler Arası Tek SSE + BroadcastChannel) -->
     <script src="/js/realtime.js?v=<%= assetVer %>" defer></script>
   <% } %>
@@ -200,12 +208,12 @@
     <script src="/js/top-games.js?v=<%= assetVer %>" defer></script>
   <% } %>
 
-  <% if (typeof isRegisterPage !== 'undefined' && isRegisterPage) { %>
-    <script src="/js/register.js?v=<%= assetVer %>" defer></script>
+  <% if ((typeof isRegisterPage !== 'undefined' && isRegisterPage) || (typeof isGoogleSignupPage !== 'undefined' && isGoogleSignupPage)) { %>
+    <script src="/js/register-wizard.js?v=<%= assetVer %>" defer></script>
   <% } %>
 
-  <% if (typeof isGoogleSignupPage !== 'undefined' && isGoogleSignupPage) { %>
-    <script src="/js/google-signup.js?v=<%= assetVer %>" defer></script>
+  <% if (typeof isApplicationStatusPage !== 'undefined' && isApplicationStatusPage) { %>
+    <script src="/js/application-status.js?v=<%= assetVer %>" defer></script>
   <% } %>
 
   <% if (typeof isGoogleProfilePage !== 'undefined' && isGoogleProfilePage) { %>
@@ -227,7 +235,7 @@
     <script src="/js/report-form.js?v=<%= assetVer %>" defer></script>
   <% } %>
 
-  <% if (typeof isGoogleMember !== 'undefined' && isGoogleMember) { %>
+  <% if (typeof isGoogleMember !== 'undefined' && isGoogleMember && (typeof isGoogleApplicant === 'undefined' || !isGoogleApplicant)) { %>
     <!-- Site (Google) Üyesi Kapatılabilir Uyarı Bildirim Kartları (SSR + Canlı SSE) -->
     <script src="/js/warning-notices.js?v=<%= assetVer %>" defer></script>
   <% } %>

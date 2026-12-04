@@ -62,6 +62,21 @@ const MENU_ITEMS = [
     description: 'Topluluğa kayıt olarak sunucu üye rollerinizi alın',
     descriptionEn: 'Register to the community and receive your member roles',
   },
+  {
+    id: 'application-status',
+    title: 'Başvuru Durumu',
+    titleEn: 'Application Status',
+    path: '/basvuru-durumu',
+    icon: 'bell',
+    section: 'public',
+    minLevel: 'public',
+    identities: ['google'],
+    showWhenLoggedIn: true,
+    showWhenLoggedOut: false,
+    onlyWhenGoogleApplicant: true,
+    description: 'Google site üyeliği başvurunuzun onay durumunu takip edin',
+    descriptionEn: 'Track the approval status of your Google site membership application',
+  },
 
   // ==========================================
   // 2. KAYITLI ÜYE / SİTE ÜYESİ MENÜLERİ
@@ -248,7 +263,13 @@ function getVisibleMenuItems(user, lang = 'tr') {
   const isGoogle = identityKind === 'google';
   const userLevel = user?.level || 'none';
   const userRoles = isGoogle ? [] : (user?.roles || []);
-  const registered = isLogged && (isGoogle ? true : isRegisteredMember(userRoles, userLevel, user?.registered));
+  const isGoogleActive =
+    isGoogle &&
+    (user?.status === 'active' || (user?.status === undefined && user?.registered !== false));
+  const isGoogleApplicant =
+    isGoogle && ['pending', 'rejected', 'expired', 'withdrawn'].includes(user?.status);
+  const registered =
+    isLogged && (isGoogle ? isGoogleActive : isRegisteredMember(userRoles, userLevel, user?.registered));
   const management = isLogged && !isGoogle && isManagement(userRoles, userLevel);
   const developer = isLogged && !isGoogle && isDeveloper(userRoles, userLevel);
   const communityOfficial = isLogged && !isGoogle && isCommunityOfficial(userRoles);
@@ -262,6 +283,10 @@ function getVisibleMenuItems(user, lang = 'tr') {
     if (item.id === 'chat' && isGoogle && !chatGoogleEnabled) return false;
     if (isLogged && !item.showWhenLoggedIn) return false;
     if (!isLogged && !item.showWhenLoggedOut) return false;
+
+    if (item.onlyWhenGoogleApplicant && !isGoogleApplicant) {
+      return false;
+    }
 
     if (isLogged && Array.isArray(item.identities) && !item.identities.includes(identityKind)) {
       return false;

@@ -10,7 +10,7 @@
       };
   const discordInviteUrl = (typeof brandConfig !== 'undefined' && brandConfig && typeof brandConfig.getDiscordInviteUrl === 'function')
     ? brandConfig.getDiscordInviteUrl()
-    : ((typeof brandConfig !== 'undefined' && brandConfig && brandConfig.DISCORD_INVITE_URL) ? brandConfig.DISCORD_INVITE_URL : '');
+    : 'https://discord.gg/CK2davUCPp';
   const safeHeroStats = (typeof activeStats !== 'undefined' && activeStats && typeof activeStats === 'object') ? activeStats : {};
   const heroActiveCount = (typeof safeHeroStats.activeThisMonth === 'number' && Number.isFinite(safeHeroStats.activeThisMonth))
     ? safeHeroStats.activeThisMonth
@@ -149,6 +149,10 @@
         <% if (currentUser && typeof isRegistered !== 'undefined' && isRegistered) { %>
           <a href="/profil" class="btn btn-primary btn-lg">
             <span><%= t('home.btnMyProfile') %></span>
+          </a>
+        <% } else if (currentUser && typeof isGoogleApplicant !== 'undefined' && isGoogleApplicant) { %>
+          <a href="/basvuru-durumu" class="btn btn-primary btn-lg">
+            <span><%= t('nav.applicationStatus') %></span>
           </a>
         <% } else { %>
           <a href="/kayit" class="btn btn-primary btn-lg">

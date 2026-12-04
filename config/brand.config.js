@@ -47,13 +47,46 @@ function getBrandAliases() {
   return [...BRAND_ALIASES];
 }
 
-function getDiscordInviteUrl(envObj = process.env) {
+const DEFAULT_DISCORD_INVITE_URL = 'https://discord.gg/CK2davUCPp';
+const DISCORD_INVITE_URL_RE = /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[A-Za-z0-9_-]{2,64}(?:[/?#][^\s]*)?$/i;
+
+let lastWarnedInvalidDiscordInvite = null;
+
+/**
+ * Yalnızca https://discord.gg/... veya https://discord.com/invite/... biçimindeki davet adreslerini kabul eder.
+ */
+function validateDiscordInviteUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return { ok: false, url: '' };
+  const trimmed = rawUrl.trim();
+  if (!trimmed || /\s/.test(trimmed)) return { ok: false, url: '' };
+  if (!DISCORD_INVITE_URL_RE.test(trimmed)) return { ok: false, url: '' };
+  return { ok: true, url: trimmed };
+}
+
+function getDiscordInviteUrl(envObj = process.env, { warnOnInvalid = true } = {}) {
   const raw = envObj && typeof envObj.DISCORD_INVITE_URL === 'string' ? envObj.DISCORD_INVITE_URL.trim() : '';
-  return /^https?:\/\/\S+/i.test(raw) ? raw : '';
+  if (!raw) {
+    return DEFAULT_DISCORD_INVITE_URL;
+  }
+  const checked = validateDiscordInviteUrl(raw);
+  if (checked.ok) {
+    return checked.url;
+  }
+  if (warnOnInvalid && envObj === process.env && lastWarnedInvalidDiscordInvite !== raw) {
+    lastWarnedInvalidDiscordInvite = raw;
+    console.warn(
+      `⚠️ [MARKA] Geçersiz DISCORD_INVITE_URL yok sayıldı (yalnızca https://discord.gg/ veya https://discord.com/invite/ kabul edilir); varsayılan adres (${DEFAULT_DISCORD_INVITE_URL}) kullanılıyor.`
+    );
+  }
+  return DEFAULT_DISCORD_INVITE_URL;
+}
+
+function logDiscordInviteStartupCheck(envObj = process.env) {
+  getDiscordInviteUrl(envObj, { warnOnInvalid: true });
 }
 
 const SITE_NAME = getSiteName();
-const DISCORD_INVITE_URL = getDiscordInviteUrl();
+const DISCORD_INVITE_URL = getDiscordInviteUrl(process.env, { warnOnInvalid: false });
 
 const PATHS = {
   logo256: '/img/brand/logo-256.webp',
@@ -111,13 +144,16 @@ module.exports = {
   BRAND_ALIASES,
   ALTERNATE_NAMES: BRAND_ALIASES,
   SITE_NAME,
+  DEFAULT_DISCORD_INVITE_URL,
   DISCORD_INVITE_URL,
   getSiteName,
   getTurkishSiteName,
   getShortSiteName,
   getBilingualSiteName,
   getBrandAliases,
+  validateDiscordInviteUrl,
   getDiscordInviteUrl,
+  logDiscordInviteStartupCheck,
   PATHS,
   ASSETS,
   DIMENSIONS,

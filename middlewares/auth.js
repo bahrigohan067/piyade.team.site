@@ -153,6 +153,8 @@ async function syncRolesMiddleware(req, res, next) {
   res.locals.currentUser = null;
   res.locals.userKind = null;
   res.locals.isGoogleMember = false;
+  res.locals.isGoogleApplicant = false;
+  res.locals.googleMemberStatus = null;
   res.locals.isGoogleSuspended = false;
   res.locals.siteWarningNotices = [];
   res.locals.isDiscordMember = false;
@@ -303,6 +305,85 @@ async function syncRolesMiddleware(req, res, next) {
       return next();
     }
 
+    // Onay bekleyen / reddedilen / süresi dolan / geri çekilen Google başvurusu:
+    // Oturum açık kalır ancak üye alanlarına (Sohbet, Profil, Sunucularımız vb.) erişemez.
+    // Anasayfa ve herkese açık sayfalar ziyaretçi gibi normal görünür; yalnızca durum sayfası ve izinli yollar açıktır.
+    if (['pending', 'rejected', 'expired', 'withdrawn'].includes(freshMember.status)) {
+      const sessionUser = buildGoogleSessionUser(freshMember);
+      req.session.identity = { kind: 'google', memberId: freshMember.id };
+      req.session.user = sessionUser;
+      clearRememberCookie(res);
+
+      res.locals.currentUser = sessionUser;
+      res.locals.user = buildUnifiedUserLocal(sessionUser);
+      res.locals.userKind = 'google';
+      res.locals.isGoogleMember = true;
+      res.locals.isGoogleApplicant = true;
+      res.locals.googleMemberStatus = freshMember.status;
+      res.locals.isGoogleSuspended = false;
+      res.locals.isDiscordMember = false;
+      res.locals.isRegistered = false;
+      res.locals.isManagement = false;
+      res.locals.isDeveloper = false;
+      res.locals.isCommunityOfficial = false;
+      res.locals.siteWarningNotices = [];
+      res.locals.visibleMenus = getVisibleMenuItems(sessionUser, req.lang || 'tr');
+
+      const p = req.path || '/';
+      const isPublicOrApplicantPath =
+        p === '/' ||
+        p === '/tr' ||
+        p === '/en' ||
+        p === '/kurallar' ||
+        p === '/tr/kurallar' ||
+        p === '/en/kurallar' ||
+        p === '/kayit' ||
+        p === '/tr/kayit' ||
+        p === '/en/kayit' ||
+        p === '/basvuru-durumu' ||
+        p.startsWith('/basvuru-durumu/') ||
+        p === '/api/basvuru-durumu' ||
+        p === '/uye-ol' ||
+        p.startsWith('/uye-ol/') ||
+        p.startsWith('/yasal') ||
+        p.startsWith('/tr/yasal') ||
+        p.startsWith('/en/yasal') ||
+        p.startsWith('/bildir') ||
+        p.startsWith('/tr/bildir') ||
+        p.startsWith('/en/bildir') ||
+        p.startsWith('/anilar/') ||
+        p.startsWith('/api/stats/') ||
+        p.startsWith('/lang') ||
+        p === '/auth/logout' ||
+        p === '/auth/google' ||
+        p === '/auth/google/callback' ||
+        p === '/giris' ||
+        p === '/robots.txt' ||
+        p === '/sitemap.xml' ||
+        p === '/site.webmanifest' ||
+        p === '/favicon.ico' ||
+        p === '/health';
+
+      if (!isPublicOrApplicantPath) {
+        const isSseReq = Boolean(
+          p === '/sohbet/akis' ||
+            (req.headers && req.headers.accept && req.headers.accept.includes('text/event-stream'))
+        );
+        if (wantsJson(req) || p.startsWith('/sohbet/api/') || isSseReq) {
+          return res.status(403).json({
+            ok: false,
+            code: 'APPLICATION_NOT_ACTIVE',
+            status: freshMember.status,
+            error: req.t
+              ? req.t('appStatus.errNotActiveAccess')
+              : 'Üyeliğiniz henüz onaylanmadı. Başvuru durumunuzu takip edin.',
+          });
+        }
+        return res.redirect('/basvuru-durumu');
+      }
+      return next();
+    }
+
     if (freshMember.status !== 'active') {
       const blockedInfo = {
         status: freshMember.status,
@@ -342,10 +423,28 @@ async function syncRolesMiddleware(req, res, next) {
     req.session.identity = { kind: 'google', memberId: freshMember.id };
     req.session.user = sessionUser;
 
+    // Onaydan sonra ilk kez normal bir HTML sayfasına gelindiyse "Hoş geldin" bildirimi göster
+    if (
+      freshMember.pendingWelcomeNotice &&
+      req.method === 'GET' &&
+      !wantsJson(req) &&
+      !req.path.startsWith('/api/') &&
+      !req.path.startsWith('/auth/') &&
+      !req.path.startsWith('/lang/') &&
+      req.path !== '/health'
+    ) {
+      memberStore.updateMember(freshMember.id, { pendingWelcomeNotice: false });
+      if (!res.locals.welcomeFlash) {
+        res.locals.welcomeFlash = { displayName: freshMember.displayName };
+      }
+    }
+
     res.locals.currentUser = sessionUser;
     res.locals.user = buildUnifiedUserLocal(sessionUser);
     res.locals.userKind = 'google';
     res.locals.isGoogleMember = true;
+    res.locals.isGoogleApplicant = false;
+    res.locals.googleMemberStatus = 'active';
     res.locals.isGoogleSuspended = false;
     res.locals.isDiscordMember = false;
     res.locals.isRegistered = true;
@@ -483,6 +582,20 @@ function requireSiteMember(req, res, next) {
   }
 
   if (isGoogleSession(req)) {
+    const gStatus = req.session.user && req.session.user.status;
+    if (gStatus && gStatus !== 'active') {
+      if (wantsJson(req)) {
+        return res.status(403).json({
+          ok: false,
+          code: 'APPLICATION_NOT_ACTIVE',
+          status: gStatus,
+          error: req.t
+            ? req.t('appStatus.errNotActiveAccess')
+            : 'Üyeliğiniz henüz onaylanmadı.',
+        });
+      }
+      return res.redirect('/basvuru-durumu');
+    }
     return next();
   }
 

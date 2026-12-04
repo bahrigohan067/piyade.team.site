@@ -25,6 +25,31 @@ const DELETE_REAUTH_MAX_AGE_MS = 10 * 60 * 1000; // Hesap silme yeniden doğrula
 const PENDING_GOOGLE_TTL_MS = 30 * 60 * 1000; // Geçici Google oturumu ömrü: 30 dk
 const MAX_SIGNUPS_PER_HOUR_PER_IP = 3;
 
+const APPLICATION_SYNC_INTERVAL_MS = 15 * 1000; // Bekleyen Google başvuruları arka plan senkronu: 15 sn
+const APPLICATION_CLIENT_POLL_MS = 10 * 1000; // Durum sayfası istemci yoklaması: 10 sn
+const OUTBOX_BASE_RETRY_MS = 30 * 1000; // Outbox ilk yeniden deneme: 30 sn
+const OUTBOX_MAX_RETRY_MS = 15 * 60 * 1000; // Üstel geri çekilme tavanı: 15 dk
+const OUTBOX_MAX_AGE_MS = 24 * 60 * 60 * 1000; // Outbox azami ömrü: 24 saat
+const REAPPLY_COOLDOWN_MS = 24 * 60 * 60 * 1000; // Reddedildikten sonra yeniden başvuru bekleme süresi: 24 saat
+const MAX_APPLICATION_REJECTIONS = 3; // 3. redden sonra doğrudan yeniden başvuru engellenir
+
+/**
+ * Google sihirbazında isteğe bağlı cinsiyet adımı (varsayılan: FALSE).
+ */
+function isGoogleSignupAskGender(envObj = process.env) {
+  return String((envObj && envObj.GOOGLE_SIGNUP_ASK_GENDER) || '').trim().toLowerCase() === 'true';
+}
+
+/**
+ * Site içi yaş grubu kodunu ('13_17' | '18_plus') bot sözleşmesindeki biçime ('13-17' | '18+') dönüştürür.
+ */
+function mapSiteAgeGroupToBot(ageGroup) {
+  const clean = String(ageGroup || '').trim();
+  if (clean === '13_17' || clean === '13-17') return '13-17';
+  if (clean === '18_plus' || clean === '18+') return '18+';
+  return '';
+}
+
 function getGoogleCredentials(envObj = process.env) {
   const clientId = String((envObj && envObj.GOOGLE_CLIENT_ID) || '').trim();
   const clientSecret = String((envObj && envObj.GOOGLE_CLIENT_SECRET) || '').trim();
@@ -100,6 +125,15 @@ module.exports = {
   DELETE_REAUTH_MAX_AGE_MS,
   PENDING_GOOGLE_TTL_MS,
   MAX_SIGNUPS_PER_HOUR_PER_IP,
+  APPLICATION_SYNC_INTERVAL_MS,
+  APPLICATION_CLIENT_POLL_MS,
+  OUTBOX_BASE_RETRY_MS,
+  OUTBOX_MAX_RETRY_MS,
+  OUTBOX_MAX_AGE_MS,
+  REAPPLY_COOLDOWN_MS,
+  MAX_APPLICATION_REJECTIONS,
+  isGoogleSignupAskGender,
+  mapSiteAgeGroupToBot,
   getGoogleCredentials,
   isGoogleEnabled,
   getGoogleRedirectUri,

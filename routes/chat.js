@@ -127,8 +127,8 @@ function isNewGoogleMemberRestricted(user) {
   if (!member) return false;
   const limitMs = authConfig.getNewMemberRestrictionMs();
   if (limitMs <= 0) return false;
-  const createdAt = Number(member.createdAt) || 0;
-  return createdAt > 0 && Date.now() - createdAt < limitMs;
+  const baselineTs = Number(member.approvedAt) || Number(member.decidedAt) || Number(member.createdAt) || 0;
+  return baselineTs > 0 && Date.now() - baselineTs < limitMs;
 }
 
 function isUserChatEligible(user) {

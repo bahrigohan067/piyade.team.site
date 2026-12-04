@@ -5,6 +5,7 @@ const helmet = require('helmet');
 
 const appConfig = require('./config/app.config');
 const authConfig = require('./config/auth.config');
+const brandConfig = require('./config/brand.config');
 const chatConfig = require('./config/chat.config');
 const siteConfig = require('./config/site.config');
 const PersistentSessionStore = require('./services/sessionStore');
@@ -39,6 +40,7 @@ const { getChatModStore } = require('./services/chatModStore');
 const { getLegalStore } = require('./services/legalStore');
 const { getReportStore } = require('./services/reportStore');
 const { getMemberStore } = require('./services/memberStore');
+const { getSiteApplicationSync } = require('./services/siteApplicationSync');
 const { getSiteWarningStore } = require('./services/siteWarningStore');
 const { getServerDirectory } = require('./services/serverDirectory');
 const { getGalleryStore } = require('./services/galleryStore');
@@ -235,6 +237,19 @@ if (require.main === module) {
     // Google OAuth env yoksa tek satır uyarı yaz (düğme gizli kalır)
     authConfig.logGoogleStartupStatus();
 
+    // DISCORD_INVITE_URL geçersizse tek satır uyarı yaz ve varsayılana düş
+    brandConfig.logDiscordInviteStartupCheck();
+
+    // Grandfather geçişi: eski aktif Google üyelerini approvedVia='legacy' olarak koru (idempotent)
+    try {
+      getMemberStore().migrateLegacyActiveMembers();
+    } catch (_) {}
+
+    // Bekleyen Google başvuruları outbox + 15 sn'lik toplu durum senkronizasyonunu başlat
+    try {
+      getSiteApplicationSync().startScheduler();
+    } catch (_) {}
+
     // Madde 3: Açılışta BOT_API_URL'e bir kez test isteği at ve sonucu (başarılı/başarısız + sebep sınıfı) loga yaz
     botApiClient.runStartupConnectivityTest().catch(() => null);
 
@@ -277,6 +292,7 @@ if (require.main === module) {
       getLegalStore().flush();
       getReportStore().flush();
       getMemberStore().flush();
+      getSiteApplicationSync().stopScheduler();
       getSiteWarningStore().stopMaintenanceScheduler();
       getSiteWarningStore().flush();
       getServerDirectory().stopRefreshScheduler();

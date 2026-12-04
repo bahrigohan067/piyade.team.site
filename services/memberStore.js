@@ -5,6 +5,21 @@ const authConfig = require('../config/auth.config');
 
 const MEMBER_ID_RE = /^m_[A-Za-z0-9]{6,48}$/;
 const UNIFIED_GOOGLE_ID_RE = /^g_(m_[A-Za-z0-9]{6,48})$/;
+const APPLICATION_ID_RE = /^ga_[0-9a-fA-F]{24}$/;
+const VALID_MEMBER_STATUSES = Object.freeze([
+  'pending',
+  'active',
+  'rejected',
+  'withdrawn',
+  'expired',
+  'suspended',
+  'banned',
+]);
+const ROBLOX_HOLDING_STATUSES = new Set(['pending', 'active', 'suspended']);
+
+function generateApplicationId() {
+  return `ga_${crypto.randomBytes(12).toString('hex')}`;
+}
 
 let memberSeq = 0;
 let memberLastTs = 0;
@@ -118,6 +133,7 @@ class MemberStore {
     this.membersFile = path.join(this.baseDir, 'members.json');
     this.rememberFile = path.join(this.baseDir, 'remember-tokens.json');
     this.auditFile = path.join(this.baseDir, 'members-audit.jsonl');
+    this.legacyMigrationSnapshotFile = path.join(this.baseDir, 'legacy-migration-snapshot.json');
 
     fs.mkdirSync(this.baseDir, { recursive: true });
 
@@ -145,7 +161,121 @@ class MemberStore {
           ? raw.bannedSubHashes
           : {},
     };
+    // Grandfather uyumluluğu: bu sürümden önce oluşturulmuş (approvedVia alanı olmayan) 'active' üyeler
+    // bellekte otomatik olarak approvedVia='legacy' kabul edilir; yeniden onay İSTENMEZ.
+    for (const rec of Object.values(this._state.members)) {
+      if (rec && rec.status === 'active' && !rec.approvedVia) {
+        rec.approvedVia = 'legacy';
+      }
+    }
     return this._state;
+  }
+
+  /**
+   * Grandfather geçiş betiği: bu sürümden önce oluşturulmuş tüm aktif Google üyelerine
+   * kalıcı olarak approvedVia='legacy' yazar ve geri alınabilir yedek anlık görüntü alır.
+   */
+  migrateLegacyActiveMembers({ nowMs = Date.now() } = {}) {
+    const st = this._loadState();
+    // Diskteki ham durumu oku ki zaten approvedVia olmayanları tespit edelim
+    const diskRaw = safeReadJson(this.membersFile, {
+      version: 1,
+      members: {},
+      googleDiscordLinks: {},
+      bannedSubHashes: {},
+    });
+    const diskMembers = diskRaw && typeof diskRaw.members === 'object' && diskRaw.members ? diskRaw.members : {};
+    const toMigrateIds = [];
+    for (const [id, rec] of Object.entries(st.members)) {
+      if (!rec) continue;
+      const diskRec = diskMembers[id];
+      const lackedOnDisk = diskRec && diskRec.status === 'active' && !diskRec.approvedVia;
+      const needsField = rec.status === 'active' && (!rec.approvedVia || lackedOnDisk);
+      if (needsField) {
+        toMigrateIds.push(id);
+      }
+    }
+
+    if (toMigrateIds.length === 0) {
+      return { ok: true, migratedCount: 0, alreadyUpToDate: true, migratedIds: [] };
+    }
+
+    // Geri alınabilir yedek anlık görüntü (yalnızca daha önce yoksa oluştur)
+    if (!fs.existsSync(this.legacyMigrationSnapshotFile)) {
+      atomicWriteJson(this.legacyMigrationSnapshotFile, {
+        createdAt: nowMs,
+        migratedIds: toMigrateIds,
+        previousRecords: Object.fromEntries(
+          toMigrateIds.map((id) => [
+            id,
+            {
+              approvedVia: diskMembers[id] ? diskMembers[id].approvedVia || null : null,
+              legacyMigratedAt: diskMembers[id] ? diskMembers[id].legacyMigratedAt || null : null,
+              status: diskMembers[id] ? diskMembers[id].status : st.members[id].status,
+            },
+          ])
+        ),
+      });
+    }
+
+    for (const id of toMigrateIds) {
+      const rec = st.members[id];
+      if (!rec) continue;
+      rec.status = 'active';
+      rec.approvedVia = 'legacy';
+      rec.legacyMigratedAt = nowMs;
+    }
+
+    this._saveState();
+    this.appendAudit({ action: 'legacy_members_migrated', detail: `count=${toMigrateIds.length}` });
+    return { ok: true, migratedCount: toMigrateIds.length, alreadyUpToDate: false, migratedIds: toMigrateIds };
+  }
+
+  /**
+   * Grandfather geçişini geri alır (test ve geri dönüş güvenliği için).
+   */
+  rollbackLegacyMigration() {
+    if (!fs.existsSync(this.legacyMigrationSnapshotFile)) {
+      return { ok: false, code: 'NO_SNAPSHOT', restoredCount: 0 };
+    }
+    const snap = safeReadJson(this.legacyMigrationSnapshotFile, null);
+    if (!snap || !snap.previousRecords || typeof snap.previousRecords !== 'object') {
+      return { ok: false, code: 'INVALID_SNAPSHOT', restoredCount: 0 };
+    }
+    const st = this._loadState();
+    let restoredCount = 0;
+    for (const [id, prev] of Object.entries(snap.previousRecords)) {
+      const rec = st.members[id];
+      if (!rec) continue;
+      if (prev.approvedVia === null || prev.approvedVia === undefined) {
+        delete rec.approvedVia;
+      } else {
+        rec.approvedVia = prev.approvedVia;
+      }
+      if (prev.legacyMigratedAt === null || prev.legacyMigratedAt === undefined) {
+        delete rec.legacyMigratedAt;
+      } else {
+        rec.legacyMigratedAt = prev.legacyMigratedAt;
+      }
+      if (prev.status) {
+        rec.status = prev.status;
+      }
+      restoredCount += 1;
+    }
+
+    // Doğrudan diske yaz (bellekte yeniden _loadState çağrılmadan önceki hali korur)
+    atomicWriteJson(this.membersFile, {
+      version: 1,
+      updatedAt: Date.now(),
+      members: st.members,
+      googleDiscordLinks: st.googleDiscordLinks,
+      bannedSubHashes: st.bannedSubHashes,
+    });
+    try {
+      fs.unlinkSync(this.legacyMigrationSnapshotFile);
+    } catch (_) {}
+    this.appendAudit({ action: 'legacy_members_migration_rolled_back', detail: `count=${restoredCount}` });
+    return { ok: true, restoredCount };
   }
 
   _saveState() {
@@ -325,12 +455,25 @@ class MemberStore {
     return null;
   }
 
-  findByRobloxId(robloxId, { excludeMemberId = null } = {}) {
+  findByApplicationId(applicationId) {
+    const cleanAppId = String(applicationId || '').trim();
+    if (!cleanAppId) return null;
+    const st = this._loadState();
+    for (const rec of Object.values(st.members)) {
+      if (rec && rec.applicationId === cleanAppId) {
+        return this._cloneMember(rec);
+      }
+    }
+    return null;
+  }
+
+  findByRobloxId(robloxId, { excludeMemberId = null, includeNonHolding = false } = {}) {
     const cleanRb = String(robloxId || '').trim();
     if (!cleanRb) return null;
     const st = this._loadState();
     for (const rec of Object.values(st.members)) {
       if (!rec || (excludeMemberId && rec.id === excludeMemberId)) continue;
+      if (!includeNonHolding && !ROBLOX_HOLDING_STATUSES.has(rec.status)) continue;
       const games = Array.isArray(rec.games) ? rec.games : [];
       if (games.some((g) => g && g.id === 'roblox' && String(g.robloxId || '') === cleanRb)) {
         return this._cloneMember(rec);
@@ -343,6 +486,13 @@ class MemberStore {
     const st = this._loadState();
     return Object.values(st.members)
       .filter((m) => m && m.status === 'active')
+      .map((m) => this._cloneMember(m));
+  }
+
+  listPendingMembers() {
+    const st = this._loadState();
+    return Object.values(st.members)
+      .filter((m) => m && m.status === 'pending')
       .map((m) => this._cloneMember(m));
   }
 
@@ -366,9 +516,21 @@ class MemberStore {
     nickname,
     games = [],
     ageGroup,
+    parentConsent = false,
+    gender = null,
+    applicationLang = 'tr',
     consents = [],
     privacy = { showGamesInChat: true },
     status = 'active',
+    applicationId = null,
+    submittedAt = null,
+    decidedAt = null,
+    approvedAt = null,
+    approvedVia = null,
+    rejectionReason = null,
+    rejectCount = 0,
+    nextApplyAt = null,
+    outboxState = null,
     linkedDiscordId = null,
     nowMs = Date.now(),
   }) {
@@ -400,7 +562,13 @@ class MemberStore {
       });
 
     const rbGame = cleanGames.find((g) => g.id === 'roblox');
-    if (rbGame && rbGame.robloxId && this.findByRobloxId(rbGame.robloxId)) {
+    const resolvedStatus = VALID_MEMBER_STATUSES.includes(status) ? status : 'active';
+    if (
+      ROBLOX_HOLDING_STATUSES.has(resolvedStatus) &&
+      rbGame &&
+      rbGame.robloxId &&
+      this.findByRobloxId(rbGame.robloxId)
+    ) {
       return { ok: false, code: 'ROBLOX_ALREADY_REGISTERED' };
     }
 
@@ -408,6 +576,12 @@ class MemberStore {
     const cleanNick = String(nickname || '').trim().slice(0, 32);
     const displayName = buildDisplayName(cleanNick, cleanGames);
     const createdAt = Number(nowMs) || Date.now();
+    const resolvedAppId =
+      applicationId && APPLICATION_ID_RE.test(String(applicationId))
+        ? String(applicationId)
+        : resolvedStatus === 'pending'
+          ? generateApplicationId()
+          : null;
 
     const record = {
       id: memberId,
@@ -419,6 +593,9 @@ class MemberStore {
       displayName,
       games: cleanGames,
       ageGroup: ['13_17', '18_plus'].includes(ageGroup) ? ageGroup : '18_plus',
+      parentConsent: Boolean(parentConsent),
+      gender: gender === 'male' || gender === 'female' ? gender : null,
+      applicationLang: applicationLang === 'en' ? 'en' : 'tr',
       consents: (Array.isArray(consents) ? consents : []).map((c) => ({
         id: String(c.id || '').trim(),
         version: String(c.version || '1.0').trim(),
@@ -427,7 +604,26 @@ class MemberStore {
       privacy: {
         showGamesInChat: privacy && typeof privacy.showGamesInChat === 'boolean' ? privacy.showGamesInChat : true,
       },
-      status: ['active', 'suspended', 'banned'].includes(status) ? status : 'active',
+      status: resolvedStatus,
+      applicationId: resolvedAppId,
+      submittedAt: submittedAt !== null ? Number(submittedAt) : resolvedStatus === 'pending' ? createdAt : null,
+      decidedAt: decidedAt !== null ? Number(decidedAt) : null,
+      approvedAt:
+        approvedAt !== null
+          ? Number(approvedAt)
+          : resolvedStatus === 'active'
+            ? createdAt
+            : null,
+      approvedVia:
+        approvedVia || (resolvedStatus === 'active' ? 'legacy' : null),
+      rejectionReason: typeof rejectionReason === 'string' && rejectionReason.trim() ? rejectionReason.trim().slice(0, 300) : null,
+      rejectCount: Math.max(0, Number(rejectCount) || 0),
+      nextApplyAt: typeof nextApplyAt === 'number' && Number.isFinite(nextApplyAt) ? nextApplyAt : null,
+      outboxState: outboxState || null,
+      outboxFailedAt: null,
+      outboxErrorCode: null,
+      unknownResentForAppId: null,
+      pendingWelcomeNotice: false,
       createdAt,
       lastLoginAt: createdAt,
       ...(linkedDiscordId ? { linkedDiscordId: String(linkedDiscordId) } : {}),
@@ -436,9 +632,190 @@ class MemberStore {
     const st = this._loadState();
     st.members[memberId] = record;
     this._saveState();
-    this.appendAudit({ action: 'google_member_created' });
+    this.appendAudit({ action: resolvedStatus === 'pending' ? 'google_application_created' : 'google_member_created' });
 
     return { ok: true, member: this._cloneMember(record) };
+  }
+
+  /**
+   * Reddedilmiş, süresi dolmuş veya geri çekilmiş bir Google üyesinin aynı hesapla
+   * yeni başvuru göndermesini kaydeder (rejectCount korunur, yeni applicationId üretilir).
+   */
+  reapplyMember(memberId, {
+    nickname,
+    games = [],
+    ageGroup,
+    parentConsent = false,
+    gender = null,
+    applicationLang = 'tr',
+    consents = [],
+    privacy = { showGamesInChat: true },
+    applicationId = null,
+    outboxState = null,
+    nowMs = Date.now(),
+  } = {}) {
+    const cleanId = String(memberId || '').trim();
+    const st = this._loadState();
+    const rec = st.members[cleanId];
+    if (!rec) return { ok: false, code: 'NOT_FOUND' };
+    if (!['rejected', 'expired', 'withdrawn'].includes(rec.status)) {
+      return { ok: false, code: 'INVALID_STATUS_FOR_REAPPLY' };
+    }
+
+    const cleanGames = (Array.isArray(games) ? games : [])
+      .filter((g) => g && g.id && g.username)
+      .map((g) => {
+        const entry = {
+          id: String(g.id).trim().toLowerCase(),
+          username: String(g.username).trim().slice(0, 100),
+        };
+        if (g.robloxId) entry.robloxId = String(g.robloxId).trim();
+        if (g.robloxAvatarUrl) entry.robloxAvatarUrl = String(g.robloxAvatarUrl).trim();
+        if (g.robloxProfileUrl) entry.robloxProfileUrl = String(g.robloxProfileUrl).trim();
+        return entry;
+      });
+
+    const rbGame = cleanGames.find((g) => g.id === 'roblox');
+    if (rbGame && rbGame.robloxId && this.findByRobloxId(rbGame.robloxId, { excludeMemberId: cleanId })) {
+      return { ok: false, code: 'ROBLOX_ALREADY_REGISTERED' };
+    }
+
+    const ts = Number(nowMs) || Date.now();
+    rec.nickname = String(nickname || rec.nickname || '').trim().slice(0, 32);
+    rec.games = cleanGames;
+    rec.displayName = buildDisplayName(rec.nickname, rec.games);
+    rec.ageGroup = ['13_17', '18_plus'].includes(ageGroup) ? ageGroup : rec.ageGroup || '18_plus';
+    rec.parentConsent = Boolean(parentConsent);
+    rec.gender = gender === 'male' || gender === 'female' ? gender : null;
+    rec.applicationLang = applicationLang === 'en' ? 'en' : 'tr';
+    if (Array.isArray(consents) && consents.length > 0) {
+      rec.consents = consents.map((c) => ({
+        id: String(c.id || '').trim(),
+        version: String(c.version || '1.0').trim(),
+        at: Number(c.at) || ts,
+      }));
+    }
+    if (privacy && typeof privacy.showGamesInChat === 'boolean') {
+      rec.privacy = { ...(rec.privacy || {}), showGamesInChat: privacy.showGamesInChat };
+    }
+
+    rec.status = 'pending';
+    rec.applicationId =
+      applicationId && APPLICATION_ID_RE.test(String(applicationId))
+        ? String(applicationId)
+        : generateApplicationId();
+    rec.submittedAt = ts;
+    rec.decidedAt = null;
+    rec.rejectionReason = null;
+    rec.nextApplyAt = null;
+    rec.outboxState = outboxState || null;
+    rec.outboxFailedAt = null;
+    rec.outboxErrorCode = null;
+    rec.unknownResentForAppId = null;
+    rec.pendingWelcomeNotice = false;
+    rec.lastLoginAt = ts;
+
+    this._saveState();
+    this.appendAudit({ action: 'google_application_reapplied' });
+    return { ok: true, member: this._cloneMember(rec) };
+  }
+
+  /**
+   * Bot veya geri çekme işleminden gelen başvuru kararını idempotent biçimde uygular.
+   */
+  applyApplicationDecision(memberId, {
+    status,
+    decidedAt = null,
+    reason = null,
+    nowMs = Date.now(),
+  } = {}) {
+    const cleanId = String(memberId || '').trim();
+    const st = this._loadState();
+    const rec = st.members[cleanId];
+    if (!rec) return { ok: false, code: 'NOT_FOUND' };
+
+    const normalized = String(status || '').trim().toLowerCase();
+    const ts = Number(decidedAt) || Number(nowMs) || Date.now();
+
+    if (normalized === 'approved') {
+      if (rec.status === 'active') {
+        return { ok: true, changed: false, member: this._cloneMember(rec) };
+      }
+      if (rec.status === 'suspended' || rec.status === 'banned') {
+        return { ok: false, code: 'SANCTIONED_MEMBER' };
+      }
+      rec.status = 'active';
+      rec.decidedAt = ts;
+      rec.approvedAt = ts;
+      rec.approvedVia = 'discord_staff';
+      rec.rejectionReason = null;
+      rec.nextApplyAt = null;
+      rec.outboxState = 'sent';
+      rec.outboxFailedAt = null;
+      rec.outboxErrorCode = null;
+      rec.pendingWelcomeNotice = true;
+      this._saveState();
+      this.appendAudit({ action: 'google_application_approved' });
+      return { ok: true, changed: true, member: this._cloneMember(rec) };
+    }
+
+    if (normalized === 'rejected') {
+      // Aynı kararın tekrar işlenmesinde rejectCount iki kez artmasın
+      if (rec.status === 'rejected' && rec.decidedAt && Math.abs(rec.decidedAt - ts) < 1000) {
+        return { ok: true, changed: false, member: this._cloneMember(rec) };
+      }
+      const wasPending = rec.status === 'pending';
+      rec.status = 'rejected';
+      rec.decidedAt = ts;
+      rec.rejectionReason = typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 300) : null;
+      if (wasPending) {
+        rec.rejectCount = (Number(rec.rejectCount) || 0) + 1;
+      }
+      rec.nextApplyAt = ts + authConfig.REAPPLY_COOLDOWN_MS;
+      rec.outboxState = 'sent';
+      rec.outboxFailedAt = null;
+      rec.outboxErrorCode = null;
+      rec.pendingWelcomeNotice = false;
+      this._saveState();
+      this.appendAudit({ action: 'google_application_rejected' });
+      return { ok: true, changed: true, member: this._cloneMember(rec) };
+    }
+
+    if (normalized === 'expired') {
+      if (rec.status === 'expired') {
+        return { ok: true, changed: false, member: this._cloneMember(rec) };
+      }
+      rec.status = 'expired';
+      rec.decidedAt = ts;
+      rec.rejectionReason = null;
+      rec.nextApplyAt = null;
+      rec.outboxState = 'sent';
+      rec.outboxFailedAt = null;
+      rec.outboxErrorCode = null;
+      rec.pendingWelcomeNotice = false;
+      this._saveState();
+      this.appendAudit({ action: 'google_application_expired' });
+      return { ok: true, changed: true, member: this._cloneMember(rec) };
+    }
+
+    if (normalized === 'withdrawn') {
+      if (rec.status === 'withdrawn') {
+        return { ok: true, changed: false, member: this._cloneMember(rec) };
+      }
+      rec.status = 'withdrawn';
+      rec.decidedAt = ts;
+      rec.rejectionReason = null;
+      rec.nextApplyAt = null;
+      rec.outboxState = null;
+      rec.outboxFailedAt = null;
+      rec.outboxErrorCode = null;
+      rec.pendingWelcomeNotice = false;
+      this._saveState();
+      this.appendAudit({ action: 'google_application_withdrawn' });
+      return { ok: true, changed: true, member: this._cloneMember(rec) };
+    }
+
+    return { ok: false, code: 'UNSUPPORTED_DECISION' };
   }
 
   updateMember(memberId, patch = {}) {
@@ -491,12 +868,34 @@ class MemberStore {
       rec.lastLoginAt = patch.lastLoginAt;
     }
 
-    if (patch.status && ['active', 'suspended', 'banned'].includes(patch.status)) {
+    if (patch.status && VALID_MEMBER_STATUSES.includes(patch.status)) {
       rec.status = patch.status;
     }
 
     if (typeof patch.statusReason === 'string') {
       rec.statusReason = patch.statusReason.slice(0, 300);
+    }
+
+    if (patch.outboxState !== undefined) {
+      rec.outboxState = patch.outboxState;
+    }
+    if (patch.outboxFailedAt !== undefined) {
+      rec.outboxFailedAt = patch.outboxFailedAt;
+    }
+    if (patch.outboxErrorCode !== undefined) {
+      rec.outboxErrorCode = patch.outboxErrorCode;
+    }
+    if (patch.unknownResentForAppId !== undefined) {
+      rec.unknownResentForAppId = patch.unknownResentForAppId;
+    }
+    if (patch.pendingWelcomeNotice !== undefined) {
+      rec.pendingWelcomeNotice = Boolean(patch.pendingWelcomeNotice);
+    }
+    if (patch.approvedAt !== undefined) {
+      rec.approvedAt = patch.approvedAt;
+    }
+    if (patch.approvedVia !== undefined) {
+      rec.approvedVia = patch.approvedVia;
     }
 
     if (patch.statusExpiresAt === null) {
@@ -831,8 +1230,11 @@ function resetMemberStoreForTests() {
 module.exports = {
   MEMBER_ID_RE,
   UNIFIED_GOOGLE_ID_RE,
+  APPLICATION_ID_RE,
+  VALID_MEMBER_STATUSES,
   MemberStore,
   generateMemberId,
+  generateApplicationId,
   toUnifiedGoogleId,
   parseUnifiedGoogleId,
   buildDisplayName,

@@ -247,8 +247,10 @@ router.get('/auth/google/callback', authLimiter, async (req, res) => {
       return req.session.save(() => renderGoogleError(req, res, 403, 'reauth_mismatch'));
     }
     req.session.googleDeleteReauthAt = Date.now();
+    const deleteReturnUrl =
+      currentMember.status === 'active' ? '/profil#hesap-sil' : '/basvuru-durumu#hesap-sil';
     return req.session.save(() => {
-      return res.redirect('/profil#hesap-sil');
+      return res.redirect(deleteReturnUrl);
     });
   }
 
@@ -287,6 +289,15 @@ router.get('/auth/google/callback', authLimiter, async (req, res) => {
       };
       clearRememberCookie(res);
       return req.session.save(() => res.redirect('/giris/askida'));
+    }
+
+    if (['pending', 'rejected', 'expired', 'withdrawn'].includes(existingMember.status)) {
+      req.session.identity = { kind: 'google', memberId: existingMember.id };
+      req.session.user = buildGoogleSessionUser(existingMember);
+      delete req.session.pendingGoogle;
+      delete req.session.googleBlockedInfo;
+      clearRememberCookie(res);
+      return req.session.save(() => res.redirect('/basvuru-durumu'));
     }
 
     if (existingMember.status !== 'active') {

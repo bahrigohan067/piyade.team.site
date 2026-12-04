@@ -423,6 +423,8 @@ router.post(
         flashText = req.t('googleProfile.flashConsentAWithdrawn');
       } else if (consentId === 'international_data_transfer') {
         flashText = req.t('googleProfile.flashConsentCWithdrawn');
+      } else if (consentId === 'google_application_staff_review') {
+        flashText = req.t('googleProfile.flashConsentEWithdrawn');
       }
       req.session.profileFlash = { type: 'warning', text: flashText };
     } else {

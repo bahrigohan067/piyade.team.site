@@ -12,10 +12,19 @@ const { parseFrontmatter } = require('../utils/markdownRenderer');
 const {
   getMemberStore,
   generateMemberId,
+  generateApplicationId,
   toUnifiedGoogleId,
 } = require('../services/memberStore');
+const { getSiteApplicationSync } = require('../services/siteApplicationSync');
 const { getChatStore } = require('../services/chatStore');
-const { buildGoogleSessionUser, setRememberCookie } = require('../middlewares/auth');
+const { getSiteWarningStore } = require('../services/siteWarningStore');
+const { chatSseHub } = require('../services/chatSseHub');
+const {
+  isGoogleSession,
+  buildGoogleSessionUser,
+  setRememberCookie,
+  clearRememberCookie,
+} = require('../middlewares/auth');
 const { verifyCsrfToken, verifyCsrfRequest } = require('../middlewares/csrf');
 const { generateIdempotencyKey, consumeIdempotencyKey } = require('../middlewares/idempotency');
 const { googleSignupLimiter, robloxLookupLimiter } = require('../middlewares/rateLimiter');
@@ -40,6 +49,15 @@ function getValidPendingGoogle(req) {
     return null;
   }
   return pending;
+}
+
+function getCurrentGoogleMember(req) {
+  if (!isGoogleSession(req)) return null;
+  const memberId =
+    (req.session.identity && req.session.identity.memberId) ||
+    (req.session.user && req.session.user.memberId);
+  if (!memberId) return null;
+  return getMemberStore().findById(memberId);
 }
 
 function formatMsg(template, vars = {}) {
@@ -75,6 +93,75 @@ function localizeNicknameError(req, reason) {
   return req.t('googleSignup.errNickLength');
 }
 
+/**
+ * Botun POST /api/site-applications hata kodlarını sade TR/EN mesajlara çevirir.
+ * Ham bot hata ayrıntısı ASLA kullanıcıya sızdırılmaz.
+ */
+function mapBotSiteAppError(req, code, details, gamesList) {
+  const cleanCode = String(code || '').toUpperCase();
+  const fieldErrors = {};
+  let globalError = null;
+  let focusFieldId = null;
+
+  switch (cleanCode) {
+    case 'NAME_INVALID':
+      fieldErrors.nickname = req.t('googleSignup.errNickLength');
+      focusFieldId = 'regName';
+      break;
+    case 'AGE_INVALID':
+      fieldErrors.ageGroup = req.t('googleSignup.errAgeRequired');
+      focusFieldId = 'age-18-plus';
+      break;
+    case 'NO_GAME_SELECTED':
+      fieldErrors.games = req.t('register.errNoGameSelected');
+      focusFieldId = 'step1-games';
+      break;
+    case 'GAME_USERNAME_INVALID': {
+      const gid = details && typeof details.game === 'string' ? details.game.toLowerCase() : '';
+      const gDef = (gamesList || []).find((g) => g.id === gid);
+      if (gDef) {
+        const lang = req.lang === 'en' ? 'en' : 'tr';
+        const gameName = gamesConfig.pickLocalizedGameField(gDef.name, lang, gDef.id);
+        const min = (gDef.validate && gDef.validate.min) || 2;
+        const max = (gDef.validate && gDef.validate.max) || 32;
+        fieldErrors[`game_${gid}`] = formatMsg(req.t('register.errGameUsernameLength'), {
+          game: gameName,
+          min,
+          max,
+        });
+        focusFieldId = `username-${gid}`;
+      } else {
+        globalError = req.t('register.errGenericRegistration');
+      }
+      break;
+    }
+    case 'ROBLOX_NOT_FOUND':
+      fieldErrors.game_roblox = req.t('register.errRobloxNotFound');
+      focusFieldId = 'username-roblox';
+      break;
+    case 'ROBLOX_BANNED':
+      fieldErrors.game_roblox = req.t('register.errRobloxBanned');
+      focusFieldId = 'username-roblox';
+      break;
+    case 'ROBLOX_ALREADY_REGISTERED':
+      fieldErrors.game_roblox = req.t('register.errRobloxAlreadyRegistered');
+      focusFieldId = 'username-roblox';
+      break;
+    case 'ROBLOX_LOOKUP_FAILED':
+      fieldErrors.game_roblox = req.t('register.errRobloxLookupFailed');
+      focusFieldId = 'username-roblox';
+      break;
+    case 'PENDING_EXISTS':
+      globalError = req.t('appStatus.errPendingExists');
+      break;
+    default:
+      globalError = req.t('register.errGenericRegistration');
+      break;
+  }
+
+  return { fieldErrors, globalError, focusFieldId };
+}
+
 function buildEmptySignupForm(gamesList) {
   const usernames = {};
   for (const g of gamesList || []) {
@@ -88,10 +175,37 @@ function buildEmptySignupForm(gamesList) {
     consentA: false,
     consentB: true,
     consentC: false,
+    consentE: false,
+    gender: '',
     games: [],
     nickname: '',
     usernames,
-    robloxVerifiedUser: null,
+  };
+}
+
+function buildPrefilledSignupForm(member, gamesList) {
+  const base = buildEmptySignupForm(gamesList);
+  if (!member) return base;
+  const consentIds = new Set((Array.isArray(member.consents) ? member.consents : []).map((c) => c.id));
+  const selectedGames = [];
+  for (const g of Array.isArray(member.games) ? member.games : []) {
+    if (!g || !g.id) continue;
+    selectedGames.push(g.id);
+    if (g.username) base.usernames[g.id] = g.username;
+  }
+  return {
+    ...base,
+    ageGroup: member.ageGroup || '',
+    parentConsent: Boolean(member.parentConsent || consentIds.has('parent_guardian_consent')),
+    consentKvkk: consentIds.has('kvkk_notice'),
+    consentRules: consentIds.has('general_rules'),
+    consentA: consentIds.has('chat_moderation_review'),
+    consentB: member.privacy ? Boolean(member.privacy.showGamesInChat) : consentIds.has('chat_profile_game_usernames'),
+    consentC: consentIds.has('international_data_transfer'),
+    consentE: consentIds.has('google_application_staff_review'),
+    gender: member.gender || '',
+    games: selectedGames,
+    nickname: member.nickname || '',
   };
 }
 
@@ -113,6 +227,7 @@ function extractSignupForm(body, gamesList) {
   }
 
   const isTruthy = (v) => v === true || v === 'true' || v === '1' || v === 'on' || v === 'yes';
+  const rawNick = typeof b.nickname === 'string' ? b.nickname : (typeof b.name === 'string' ? b.name : '');
 
   return {
     ageGroup: String(b.ageGroup || '').trim(),
@@ -122,9 +237,11 @@ function extractSignupForm(body, gamesList) {
     consentA: isTruthy(b.consent_chat_moderation_review),
     consentB: isTruthy(b.consent_chat_profile_game_usernames),
     consentC: isTruthy(b.consent_international_data_transfer),
+    consentE: isTruthy(b.consent_google_application_staff_review),
+    gender: String(b.gender || '').trim().toLowerCase(),
     rawGameIds,
     games: [...new Set(rawGameIds)],
-    nickname: gamesConfig.normalizeWhitespace(typeof b.nickname === 'string' ? b.nickname : ''),
+    nickname: gamesConfig.normalizeWhitespace(rawNick),
     usernames,
   };
 }
@@ -141,22 +258,26 @@ function getKvkkNoticeVersion(lang) {
       }
     }
   } catch (_) {}
-  return '1.1';
+  return '1.5';
 }
 
 function buildRenderLocals(req, {
   gamesList,
+  gamesFallbackNotice = false,
   formData,
   fieldErrors = {},
   globalError = null,
   focusFieldId = null,
   idempotencyKey = '',
+  isReapply = false,
 }) {
   const lang = req.lang === 'en' ? 'en' : 'tr';
   return {
-    title: req.t('googleSignup.pageTitle'),
+    title: isReapply ? req.t('appStatus.reapplyHeading') : req.t('googleSignup.pageTitle'),
     isGoogleSignupPage: true,
+    askGender: authConfig.isGoogleSignupAskGender(),
     gamesList: gamesList || [],
+    gamesFallbackNotice: Boolean(gamesFallbackNotice),
     explicitConsents: consentsConfig.getExplicitConsents(lang),
     kvkkVersion: getKvkkNoticeVersion(lang),
     formData: formData || buildEmptySignupForm(gamesList),
@@ -164,121 +285,86 @@ function buildRenderLocals(req, {
     globalError,
     focusFieldId,
     idempotencyKey,
+    isReapply: Boolean(isReapply),
   };
 }
 
-/**
- * GET /uye-ol
- * Yalnızca oturumda geçici Google kimliği (pendingGoogle) bulunan yeni kişiler erişebilir.
- */
-router.get('/uye-ol', async (req, res) => {
-  markPrivateNoIndex(req, res);
-  if (req.session && req.session.user && req.session.user.id) {
-    return res.redirect('/');
+function canMemberReapply(member, nowMs = Date.now()) {
+  if (!member) return { ok: false, reason: 'NOT_FOUND', maxRejectionsReached: false };
+  const rejectCount = Number(member.rejectCount) || 0;
+  const maxRejectionsReached = rejectCount >= authConfig.MAX_APPLICATION_REJECTIONS;
+  if (member.status === 'expired' || member.status === 'withdrawn') {
+    if (maxRejectionsReached) {
+      return { ok: false, reason: 'MAX_REJECTIONS', maxRejectionsReached: true };
+    }
+    return { ok: true, reason: null, maxRejectionsReached: false };
   }
-  const pending = getValidPendingGoogle(req);
-  if (!pending) {
-    return res.redirect('/giris');
+  if (member.status === 'rejected') {
+    if (maxRejectionsReached) {
+      return { ok: false, reason: 'MAX_REJECTIONS', maxRejectionsReached: true };
+    }
+    const nextApplyAt = Number(member.nextApplyAt) || 0;
+    if (nextApplyAt > nowMs) {
+      return { ok: false, reason: 'COOLDOWN', maxRejectionsReached: false, nextApplyAt };
+    }
+    return { ok: true, reason: null, maxRejectionsReached: false };
   }
-
-  const guestActorId = googleAuthService.deriveSiteGuestActorId(pending.sub);
-  const { games: gamesList } = await botApiClient.getGames({
-    actorType: 'site-guest',
-    actorId: guestActorId,
-  });
-
-  return res.render(
-    'pages/google-signup',
-    buildRenderLocals(req, {
-      gamesList,
-      formData: buildEmptySignupForm(gamesList),
-      idempotencyKey: generateIdempotencyKey(req),
-    })
-  );
-});
+  return { ok: false, reason: 'INVALID_STATUS', maxRejectionsReached };
+}
 
 /**
- * GET /uye-ol/roblox-kontrol
- * Sihirbazda Roblox hesabını site-guest aktörüyle (X-Actor-Id = g_<hmac32>) doğrular.
+ * Ortak Google başvuru / yeniden başvuru gönderim işleyicisi (C2 + C5).
  */
-router.get('/uye-ol/roblox-kontrol', verifyCsrfRequest, robloxLookupLimiter, async (req, res) => {
+async function handleGoogleApplicationSubmit(req, res, { isReapply = false } = {}) {
   markPrivateNoIndex(req, res);
-  const pending = getValidPendingGoogle(req);
-  if (!pending) {
-    return res.status(401).json({
-      code: 'AUTH_REQUIRED',
-      status: 'TEMPORARY_ERROR',
-      message: req.t('googleSignup.errSessionExpired'),
-    });
-  }
 
-  const cleanQuery = gamesConfig.normalizeWhitespace(
-    typeof req.query.query === 'string' ? req.query.query : ''
-  );
-  if (!cleanQuery || cleanQuery.length > 100) {
-    return res.status(400).json({
-      status: 'NOT_FOUND',
-      user: null,
-      alreadyRegistered: false,
-      message: req.t('register.robloxLookupInvalidQuery'),
-    });
-  }
+  const memberStore = getMemberStore();
+  const syncService = getSiteApplicationSync();
+  const lang = req.lang === 'en' ? 'en' : 'tr';
+  const askGender = authConfig.isGoogleSignupAskGender();
 
-  const guestActorId = googleAuthService.deriveSiteGuestActorId(pending.sub);
-  const result = await botApiClient.lookupRobloxAccount(cleanQuery, {
-    actorType: 'site-guest',
-    actorId: guestActorId,
-  });
+  let pending = null;
+  let existingMember = null;
 
-  let alreadyRegistered = Boolean(result.alreadyRegistered);
-  if (result.status === 'FOUND' && result.user && result.user.id) {
-    if (getMemberStore().findByRobloxId(result.user.id)) {
-      alreadyRegistered = true;
+  if (isReapply) {
+    existingMember = getCurrentGoogleMember(req);
+    if (!existingMember) {
+      return res.redirect('/giris');
+    }
+    if (existingMember.status === 'active') {
+      return res.redirect('/');
+    }
+    if (existingMember.status === 'pending') {
+      return res.redirect('/basvuru-durumu');
+    }
+    const reapplyCheck = canMemberReapply(existingMember);
+    if (!reapplyCheck.ok) {
+      req.session.appStatusFlash = {
+        type: 'warning',
+        text: reapplyCheck.maxRejectionsReached
+          ? req.t('appStatus.maxRejectDesc')
+          : req.t('appStatus.errCooldownActive'),
+      };
+      return req.session.save(() => res.redirect(303, '/basvuru-durumu'));
+    }
+  } else {
+    if (req.session && req.session.user && req.session.user.id) {
+      const m = getCurrentGoogleMember(req);
+      if (m && ['pending', 'rejected', 'expired', 'withdrawn'].includes(m.status)) {
+        return res.redirect('/basvuru-durumu');
+      }
+      return res.redirect('/');
+    }
+    pending = getValidPendingGoogle(req);
+    if (!pending) {
+      return res.redirect('/giris');
     }
   }
 
-  let message = '';
-  if (result.status === 'FOUND') {
-    message = alreadyRegistered
-      ? req.t('register.robloxLookupAlreadyRegistered')
-      : req.t('register.robloxLookupFound');
-  } else if (result.status === 'NOT_FOUND') {
-    message = req.t('register.robloxLookupNotFound');
-  } else if (result.status === 'BANNED') {
-    message = req.t('register.robloxLookupBanned');
-  } else {
-    message = req.t('register.robloxLookupTempError');
-  }
-
-  return res.json({
-    status: result.status,
-    user: result.user || null,
-    alreadyRegistered,
-    message,
-  });
-});
-
-/**
- * POST /uye-ol
- * 4 adımlı Google site üyeliğini sunucu tarafında doğrular, bot erişimini ve Roblox benzersizliğini
- * teyit eder, claim yazar, üyeyi kaydeder ve pw_remember ile oturumu açar.
- */
-router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) => {
-  markPrivateNoIndex(req, res);
-  if (req.session && req.session.user && req.session.user.id) {
-    return res.redirect('/');
-  }
-  const pending = getValidPendingGoogle(req);
-  if (!pending) {
-    return res.redirect('/giris');
-  }
-
-  const lang = req.lang === 'en' ? 'en' : 'tr';
-  const guestActorId = googleAuthService.deriveSiteGuestActorId(pending.sub);
-  const { games: gamesList } = await botApiClient.getGames({
-    actorType: 'site-guest',
-    actorId: guestActorId,
-  });
+  const actorType = isReapply ? 'site-service' : 'site-guest';
+  const actorId = isReapply ? 'site' : googleAuthService.deriveSiteGuestActorId(pending.sub);
+  const gamesResult = await botApiClient.getGames({ actorType, actorId });
+  const gamesList = gamesResult.games;
   const gamesById = new Map(gamesList.map((g) => [g.id, g]));
   const extracted = extractSignupForm(req.body, gamesList);
 
@@ -287,11 +373,13 @@ router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) =>
       'pages/google-signup',
       buildRenderLocals(req, {
         gamesList,
+        gamesFallbackNotice: Boolean(gamesResult.fallback),
         formData: extracted,
         fieldErrors,
         globalError,
         focusFieldId,
         idempotencyKey: generateIdempotencyKey(req),
+        isReapply,
       })
     );
 
@@ -326,6 +414,10 @@ router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) =>
     fieldErrors.consentC = req.t('googleSignup.errTransferRequired');
     focusFieldId = focusFieldId || 'consentCCheck';
   }
+  if (!extracted.consentE) {
+    fieldErrors.consentE = req.t('googleSignup.errStaffShareRequired');
+    focusFieldId = focusFieldId || 'consentECheck';
+  }
   if (!extracted.consentRules) {
     fieldErrors.consentRules = req.t('googleSignup.errRulesRequired');
     focusFieldId = focusFieldId || 'consentRulesCheck';
@@ -334,26 +426,32 @@ router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) =>
   // 3) Adım 1 — Oyun seçimi (1-4 geçerli oyun)
   if (extracted.rawGameIds.length === 0) {
     fieldErrors.games = req.t('register.errNoGameSelected');
-    focusFieldId = focusFieldId || 'gsStep1Games';
+    focusFieldId = focusFieldId || 'step1-games';
   } else if (extracted.rawGameIds.length > gamesConfig.MAX_REGISTRATION_GAMES) {
     fieldErrors.games = formatMsg(req.t('register.errTooManyGames'), {
       max: gamesConfig.MAX_REGISTRATION_GAMES,
     });
-    focusFieldId = focusFieldId || 'gsStep1Games';
+    focusFieldId = focusFieldId || 'step1-games';
   } else if (new Set(extracted.rawGameIds).size !== extracted.rawGameIds.length) {
     fieldErrors.games = req.t('register.errDuplicateGame');
-    focusFieldId = focusFieldId || 'gsStep1Games';
+    focusFieldId = focusFieldId || 'step1-games';
   } else if (extracted.rawGameIds.some((id) => !gamesById.has(id))) {
     fieldErrors.games = req.t('register.errInvalidGame');
-    focusFieldId = focusFieldId || 'gsStep1Games';
+    focusFieldId = focusFieldId || 'step1-games';
   }
 
-  // 4) Adım 2 — Takma ad ve seçili oyunların kullanıcı adları
+  // 3.5) İsteğe bağlı Cinsiyet adımı (GOOGLE_SIGNUP_ASK_GENDER=true ise zorunlu)
+  if (askGender && extracted.gender !== 'male' && extracted.gender !== 'female') {
+    fieldErrors.gender = req.t('register.errSelectGender');
+    focusFieldId = focusFieldId || 'gender-male';
+  }
+
+  // 4) Adım 3 — Takma ad ve seçili oyun kullanıcı adları
   const nickCheck = validateNickname(extracted.nickname);
   extracted.nickname = nickCheck.value;
   if (!nickCheck.ok) {
     fieldErrors.nickname = localizeNicknameError(req, nickCheck.reason);
-    focusFieldId = focusFieldId || 'gsNickname';
+    focusFieldId = focusFieldId || 'regName';
   }
 
   const selectedIdSet = new Set(extracted.games);
@@ -364,7 +462,7 @@ router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) =>
       extracted.usernames[gameDef.id] = valResult.value;
       if (!valResult.ok) {
         fieldErrors[`game_${gameDef.id}`] = localizeGameUsernameError(req, gameDef, valResult);
-        focusFieldId = focusFieldId || `gs-username-${gameDef.id}`;
+        focusFieldId = focusFieldId || `username-${gameDef.id}`;
       }
     }
   }
@@ -373,80 +471,87 @@ router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) =>
     return renderError(400, { fieldErrors, focusFieldId });
   }
 
-  const memberStore = getMemberStore();
-
-  // 5) googleSub yasak ve tekillik kontrolü
-  if (memberStore.isGoogleSubBanned(pending.sub)) {
-    req.session.googleBlockedInfo = { status: 'banned', reason: '' };
-    return req.session.save(() => res.redirect('/giris/askida'));
+  // 5) googleSub yasak ve mevcut başvuru kontrolü (Google başına en çok 1 bekleyen başvuru)
+  if (!isReapply) {
+    if (memberStore.isGoogleSubBanned(pending.sub)) {
+      req.session.googleBlockedInfo = { status: 'banned', reason: '' };
+      return req.session.save(() => res.redirect('/giris/askida'));
+    }
+    const existingBySub = memberStore.findByGoogleSub(pending.sub);
+    if (existingBySub) {
+      if (existingBySub.status === 'pending') {
+        return renderError(409, { globalError: req.t('appStatus.errPendingExists') });
+      }
+      return renderError(409, { globalError: req.t('googleSignup.errGoogleAlreadyRegistered') });
+    }
   }
-  if (memberStore.findByGoogleSub(pending.sub)) {
-    return renderError(409, { globalError: req.t('googleSignup.errGoogleAlreadyRegistered') });
-  }
 
-  // 6) Bot canlılık kontrolü: bot kapalıysa benzersizliği korumak için üyelik oluşturma ENGELLENİR
+  // 6) Roblox doğrulaması ve claim (seçildiyse)
   const hasRobloxSelected = selectedGamesInOrder.some((g) => g.id === 'roblox');
+  const memberId = isReapply ? existingMember.id : generateMemberId();
   let verifiedRoblox = null;
+  let claimAcquired = false;
 
   if (hasRobloxSelected) {
     const rbResult = await botApiClient.lookupRobloxAccount(extracted.usernames.roblox, {
       actorType: 'site-service',
       actorId: 'site',
+      ignoreOwnerRef: isReapply ? memberId : undefined,
     });
     if (rbResult.offline) {
-      return renderError(503, { globalError: req.t('googleSignup.errBotOffline') });
+      return renderError(503, {
+        fieldErrors: { game_roblox: req.t('register.errRobloxLookupFailed') },
+        focusFieldId: 'username-roblox',
+      });
     }
     if (rbResult.status === 'NOT_FOUND') {
       return renderError(400, {
         fieldErrors: { game_roblox: req.t('register.errRobloxNotFound') },
-        focusFieldId: 'gs-username-roblox',
+        focusFieldId: 'username-roblox',
       });
     }
     if (rbResult.status === 'BANNED') {
       return renderError(400, {
         fieldErrors: { game_roblox: req.t('register.errRobloxBanned') },
-        focusFieldId: 'gs-username-roblox',
+        focusFieldId: 'username-roblox',
       });
     }
     if (rbResult.status !== 'FOUND' || !rbResult.user || !rbResult.user.id) {
       return renderError(503, {
         fieldErrors: { game_roblox: req.t('register.errRobloxLookupFailed') },
-        focusFieldId: 'gs-username-roblox',
+        focusFieldId: 'username-roblox',
       });
     }
-    if (rbResult.alreadyRegistered || memberStore.findByRobloxId(rbResult.user.id)) {
+    if (
+      rbResult.alreadyRegistered ||
+      memberStore.findByRobloxId(rbResult.user.id, { excludeMemberId: isReapply ? memberId : null })
+    ) {
       return renderError(409, {
         fieldErrors: { game_roblox: req.t('register.errRobloxAlreadyRegistered') },
-        focusFieldId: 'gs-username-roblox',
+        focusFieldId: 'username-roblox',
       });
     }
     verifiedRoblox = rbResult.user;
-  } else {
-    const reachable = await botApiClient.isBotReachable();
-    if (!reachable) {
-      return renderError(503, { globalError: req.t('googleSignup.errBotOffline') });
-    }
-  }
 
-  // 7) Üye ID'sini üret, Roblox seçiliyse bota site-claims yaz (409 -> üye OLUŞMAZ!)
-  const memberId = generateMemberId();
-  let claimAcquired = false;
-
-  if (verifiedRoblox) {
-    const claimRes = await botApiClient.claimSiteRobloxId(verifiedRoblox.id, memberId);
-    if (!claimRes.ok) {
-      if (claimRes.conflict) {
-        return renderError(409, {
-          fieldErrors: { game_roblox: req.t('register.errRobloxAlreadyRegistered') },
-          focusFieldId: 'gs-username-roblox',
-        });
+    // Claim kilidi başvuru anında alınır
+    try {
+      const claimRes = await botApiClient.claimSiteRobloxId(verifiedRoblox.id, memberId);
+      if (!claimRes.ok) {
+        if (claimRes.conflict) {
+          return renderError(409, {
+            fieldErrors: { game_roblox: req.t('register.errRobloxAlreadyRegistered') },
+            focusFieldId: 'username-roblox',
+          });
+        }
+        return renderError(503, { globalError: req.t('googleSignup.errBotOffline') });
       }
+      claimAcquired = true;
+    } catch (_) {
       return renderError(503, { globalError: req.t('googleSignup.errBotOffline') });
     }
-    claimAcquired = true;
   }
 
-  // 8) Onay kayıtlarını kimlik + sürüm + zaman biçiminde hazırla
+  // 7) Onay kayıtlarını hazırla (Madde E dahil)
   const nowTs = Date.now();
   const recordedConsents = [
     { id: 'kvkk_notice', version: getKvkkNoticeVersion(lang), at: nowTs },
@@ -458,6 +563,7 @@ router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) =>
   const consentA = consentsConfig.getExplicitConsentById('chat_moderation_review');
   const consentB = consentsConfig.getExplicitConsentById('chat_profile_game_usernames');
   const consentC = consentsConfig.getExplicitConsentById('international_data_transfer');
+  const consentE = consentsConfig.getExplicitConsentById('google_application_staff_review');
 
   if (extracted.consentA && consentA) {
     recordedConsents.push({ id: consentA.id, version: consentA.version, at: nowTs });
@@ -468,12 +574,15 @@ router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) =>
   if (extracted.consentC && consentC) {
     recordedConsents.push({ id: consentC.id, version: consentC.version, at: nowTs });
   }
+  if (extracted.consentE && consentE) {
+    recordedConsents.push({ id: consentE.id, version: consentE.version, at: nowTs });
+  }
 
   const finalGames = selectedGamesInOrder.map((g) => {
     if (g.id === 'roblox' && verifiedRoblox) {
       return {
         id: 'roblox',
-        username: verifiedRoblox.username || extracted.usernames.roblox,
+        username: verifiedRoblox.name || verifiedRoblox.username || extracted.usernames.roblox,
         robloxId: String(verifiedRoblox.id),
         robloxAvatarUrl: verifiedRoblox.avatarUrl || '',
         robloxProfileUrl: verifiedRoblox.profileUrl || `https://www.roblox.com/users/${verifiedRoblox.id}/profile`,
@@ -485,63 +594,539 @@ router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, async (req, res) =>
     };
   });
 
-  const createRes = memberStore.createMember({
-    id: memberId,
-    googleSub: pending.sub,
-    email: pending.email,
-    emailVerified: true,
-    googleName: pending.googleName || '',
-    nickname: extracted.nickname,
-    games: finalGames,
-    ageGroup: extracted.ageGroup,
-    consents: recordedConsents,
-    privacy: {
-      showGamesInChat: Boolean(extracted.consentB),
-    },
-    status: 'active',
-    nowMs: nowTs,
-  });
+  const applicationId = generateApplicationId();
+  let savedMember = null;
+  const previousSnapshot = isReapply ? JSON.parse(JSON.stringify(existingMember)) : null;
 
-  if (!createRes.ok) {
+  if (isReapply) {
+    const reapplyRes = memberStore.reapplyMember(memberId, {
+      nickname: extracted.nickname,
+      games: finalGames,
+      ageGroup: extracted.ageGroup,
+      parentConsent: extracted.ageGroup === '13_17' ? extracted.parentConsent : false,
+      gender: askGender ? extracted.gender : null,
+      applicationLang: lang,
+      consents: recordedConsents,
+      privacy: { showGamesInChat: Boolean(extracted.consentB) },
+      applicationId,
+      outboxState: 'queued',
+      nowMs: nowTs,
+    });
+    if (!reapplyRes.ok) {
+      if (claimAcquired && verifiedRoblox) {
+        await botApiClient.releaseSiteRobloxClaim(verifiedRoblox.id, memberId).catch(() => null);
+      }
+      const errMsg =
+        reapplyRes.code === 'ROBLOX_ALREADY_REGISTERED'
+          ? req.t('register.errRobloxAlreadyRegistered')
+          : req.t('googleSignup.errCreateFailed');
+      return renderError(409, { globalError: errMsg });
+    }
+    savedMember = reapplyRes.member;
+  } else {
+    const createRes = memberStore.createMember({
+      id: memberId,
+      googleSub: pending.sub,
+      email: pending.email,
+      emailVerified: true,
+      googleName: pending.googleName || '',
+      nickname: extracted.nickname,
+      games: finalGames,
+      ageGroup: extracted.ageGroup,
+      parentConsent: extracted.ageGroup === '13_17' ? extracted.parentConsent : false,
+      gender: askGender ? extracted.gender : null,
+      applicationLang: lang,
+      consents: recordedConsents,
+      privacy: { showGamesInChat: Boolean(extracted.consentB) },
+      status: 'pending',
+      applicationId,
+      submittedAt: nowTs,
+      outboxState: 'queued',
+      nowMs: nowTs,
+    });
+    if (!createRes.ok) {
+      if (claimAcquired && verifiedRoblox) {
+        await botApiClient.releaseSiteRobloxClaim(verifiedRoblox.id, memberId).catch(() => null);
+      }
+      const errMsg =
+        createRes.code === 'ROBLOX_ALREADY_REGISTERED'
+          ? req.t('register.errRobloxAlreadyRegistered')
+          : req.t('googleSignup.errCreateFailed');
+      return renderError(409, { globalError: errMsg });
+    }
+    savedMember = createRes.member;
+  }
+
+  // 8) Bota POST /api/site-applications gönder (geçici hatada atomik outbox.jsonl kuyruğuna alır!)
+  const dispatch = await syncService.submitOrEnqueue(savedMember, { nowMs: nowTs });
+  if (!dispatch.ok) {
+    // Kalıcı doğrulama hatası (400/409): oluşturulan/güncellenen pending kaydı ve yeni claim'i geri al
     if (claimAcquired && verifiedRoblox) {
       await botApiClient.releaseSiteRobloxClaim(verifiedRoblox.id, memberId).catch(() => null);
     }
-    const errMsg =
-      createRes.code === 'ROBLOX_ALREADY_REGISTERED'
-        ? req.t('register.errRobloxAlreadyRegistered')
-        : req.t('googleSignup.errCreateFailed');
-    return renderError(409, { globalError: errMsg });
+    if (isReapply && previousSnapshot) {
+      memberStore.updateMember(memberId, {
+        status: previousSnapshot.status,
+        nickname: previousSnapshot.nickname,
+        games: previousSnapshot.games,
+        outboxState: previousSnapshot.outboxState || null,
+      });
+    } else {
+      memberStore.deleteMember(memberId);
+    }
+    const mapped = mapBotSiteAppError(
+      req,
+      dispatch.code,
+      dispatch.res && dispatch.res.details,
+      gamesList
+    );
+    const httpCode = dispatch.res && dispatch.res.httpStatus >= 400 && dispatch.res.httpStatus < 500
+      ? dispatch.res.httpStatus
+      : 400;
+    return renderError(httpCode, mapped);
   }
 
-  const createdMember = createRes.member;
-
-  // Madde A onaylandıysa sohbet ilk kullanım onayını da uyumlu şekilde kaydet
+  // Madde A onaylandıysa sohbet ilk kullanım onayını uyumlu kaydet
   if (extracted.consentA) {
     try {
-      const unifiedId = toUnifiedGoogleId(createdMember.id);
+      const unifiedId = toUnifiedGoogleId(savedMember.id);
       if (unifiedId) {
         getChatStore().recordConsent(unifiedId);
       }
     } catch (_) {}
   }
 
-  // 9) Geçici kimliği sil, Google oturumu ve pw_remember çerezini aç, / sayfasına Hoş geldin ile yönlendir
+  // 9) Başvuru sahibine kısıtlı oturum aç (pw_remember aktif olmadan VERİLMEZ), /basvuru-durumu sayfasına PRG yönlendir
+  const freshMember = memberStore.findById(savedMember.id) || savedMember;
   delete req.session.pendingGoogle;
-  req.session.identity = { kind: 'google', memberId: createdMember.id };
-  req.session.user = buildGoogleSessionUser(createdMember);
+  req.session.identity = { kind: 'google', memberId: freshMember.id };
+  req.session.user = buildGoogleSessionUser(freshMember);
+  clearRememberCookie(res);
 
-  const remember = memberStore.createRememberToken(createdMember.id, {
-    userAgent: req.get('user-agent') || '',
+  if (dispatch.queued) {
+    req.session.appStatusFlash = {
+      type: 'info',
+      text: req.t('appStatus.outboxQueuedTitle'),
+    };
+  }
+
+  return req.session.save(() => res.redirect(303, '/basvuru-durumu'));
+}
+
+// ============================================================================
+// SİHİRBAZ VE ROBLOX KONTROL ROTALARI
+// ============================================================================
+
+/**
+ * GET /uye-ol
+ */
+router.get('/uye-ol', async (req, res) => {
+  markPrivateNoIndex(req, res);
+
+  if (req.session && req.session.user && req.session.user.id) {
+    const member = getCurrentGoogleMember(req);
+    if (member && ['pending', 'rejected', 'expired', 'withdrawn'].includes(member.status)) {
+      return res.redirect('/basvuru-durumu');
+    }
+    return res.redirect('/');
+  }
+
+  const pending = getValidPendingGoogle(req);
+  if (!pending) {
+    return res.redirect('/giris');
+  }
+
+  const guestActorId = googleAuthService.deriveSiteGuestActorId(pending.sub);
+  const gamesResult = await botApiClient.getGames({
+    actorType: 'site-guest',
+    actorId: guestActorId,
   });
-  req.session.rememberSelector = remember.selector;
-  setRememberCookie(res, remember.cookieValue);
 
-  req.session.welcomeFlash = {
-    displayName: createdMember.displayName,
+  return res.render(
+    'pages/google-signup',
+    buildRenderLocals(req, {
+      gamesList: gamesResult.games,
+      gamesFallbackNotice: Boolean(gamesResult.fallback),
+      formData: buildEmptySignupForm(gamesResult.games),
+      idempotencyKey: generateIdempotencyKey(req),
+      isReapply: false,
+    })
+  );
+});
+
+/**
+ * GET /uye-ol/roblox-kontrol
+ */
+router.get('/uye-ol/roblox-kontrol', verifyCsrfRequest, robloxLookupLimiter, async (req, res) => {
+  markPrivateNoIndex(req, res);
+  const pending = getValidPendingGoogle(req);
+  const applicantMember = getCurrentGoogleMember(req);
+  const isReapplyApplicant = Boolean(
+    applicantMember && ['rejected', 'expired', 'withdrawn'].includes(applicantMember.status)
+  );
+
+  if (!pending && !isReapplyApplicant) {
+    return res.status(401).json({
+      code: 'AUTH_REQUIRED',
+      status: 'TEMPORARY_ERROR',
+      message: req.t('googleSignup.errSessionExpired'),
+    });
+  }
+
+  const cleanQuery = gamesConfig.normalizeWhitespace(
+    typeof req.query.query === 'string' ? req.query.query : ''
+  );
+  if (!cleanQuery || cleanQuery.length > 100) {
+    return res.status(400).json({
+      status: 'NOT_FOUND',
+      user: null,
+      alreadyRegistered: false,
+      message: req.t('register.robloxLookupInvalidQuery'),
+    });
+  }
+
+  const lookupOpts = isReapplyApplicant
+    ? { actorType: 'site-service', actorId: 'site', ignoreOwnerRef: applicantMember.id }
+    : { actorType: 'site-guest', actorId: googleAuthService.deriveSiteGuestActorId(pending.sub) };
+
+  const result = await botApiClient.lookupRobloxAccount(cleanQuery, lookupOpts);
+
+  let alreadyRegistered = Boolean(result.alreadyRegistered);
+  if (result.status === 'FOUND' && result.user && result.user.id) {
+    if (
+      getMemberStore().findByRobloxId(result.user.id, {
+        excludeMemberId: isReapplyApplicant ? applicantMember.id : null,
+      })
+    ) {
+      alreadyRegistered = true;
+    }
+  }
+
+  let message = '';
+  if (result.status === 'FOUND') {
+    message = alreadyRegistered
+      ? req.t('register.robloxLookupAlreadyRegistered')
+      : req.t('register.robloxLookupFound');
+  } else if (result.status === 'NOT_FOUND') {
+    message = req.t('register.robloxLookupNotFound');
+  } else if (result.status === 'BANNED') {
+    message = req.t('register.robloxLookupBanned');
+  } else {
+    message = req.t('register.robloxLookupTempError');
+  }
+
+  return res.json({
+    status: result.status,
+    user: result.user || null,
+    alreadyRegistered,
+    message,
+  });
+});
+
+/**
+ * POST /uye-ol
+ */
+router.post('/uye-ol', googleSignupLimiter, verifyCsrfToken, (req, res) =>
+  handleGoogleApplicationSubmit(req, res, { isReapply: false })
+);
+
+// ============================================================================
+// GOOGLE BAŞVURU DURUM SAYFASI, YOKLAMA, GERİ ÇEKME, YENİDEN BAŞVURU, HESAP SİL
+// ============================================================================
+
+async function renderApplicationStatusPage(req, res, member, { statusCode = 200, flash = null, deleteError = null } = {}) {
+  const gamesResult = await botApiClient.getGames({ actorType: 'site-service', actorId: 'site' });
+  const gamesById = new Map((gamesResult.games || []).map((g) => [g.id, g]));
+  const enrichedGames = (Array.isArray(member.games) ? member.games : []).map((g) => {
+    const def = gamesById.get(g.id);
+    return {
+      ...g,
+      emoji: (def && def.emoji) || '🎮',
+      name: (def && def.name) || { tr: g.id, en: g.id },
+    };
+  });
+
+  const reapplyEval = canMemberReapply(member);
+  const deleteReauthAt = (req.session && Number(req.session.googleDeleteReauthAt)) || 0;
+  const deleteReauthValid =
+    deleteReauthAt > 0 && Date.now() - deleteReauthAt <= authConfig.DELETE_REAUTH_MAX_AGE_MS;
+
+  return res.status(statusCode).render('pages/application-status', {
+    title: req.t('appStatus.pageTitle'),
+    isApplicationStatusPage: true,
+    member,
+    enrichedGames,
+    canReapply: reapplyEval.ok,
+    isMaxRejectionsReached: reapplyEval.maxRejectionsReached,
+    deleteReauthValid,
+    googleAuthEnabled: authConfig.isGoogleEnabled(),
+    statusFlash: flash,
+    deleteError,
+  });
+}
+
+/**
+ * GET /basvuru-durumu
+ */
+router.get('/basvuru-durumu', async (req, res) => {
+  markPrivateNoIndex(req, res);
+
+  if (!req.session || !req.session.user || !req.session.user.id) {
+    return res.redirect('/giris');
+  }
+  if (!isGoogleSession(req)) {
+    return res.redirect('/kayit');
+  }
+
+  let member = getCurrentGoogleMember(req);
+  if (!member) {
+    return res.redirect('/giris');
+  }
+
+  if (member.status === 'pending') {
+    member = (await getSiteApplicationSync().syncSingleMemberStatus(member.id)) || member;
+  }
+
+  if (member.status === 'active') {
+    const memberStore = getMemberStore();
+    req.session.user = buildGoogleSessionUser(member);
+    if (!req.session.rememberSelector) {
+      const remember = memberStore.createRememberToken(member.id, {
+        userAgent: req.get('user-agent') || '',
+      });
+      req.session.rememberSelector = remember.selector;
+      setRememberCookie(res, remember.cookieValue);
+    }
+    memberStore.updateMember(member.id, { pendingWelcomeNotice: false });
+    req.session.welcomeFlash = { displayName: member.displayName };
+    return req.session.save(() => res.redirect('/'));
+  }
+
+  if (member.status === 'suspended' || member.status === 'banned') {
+    return res.redirect('/giris/askida');
+  }
+
+  const flash = req.session.appStatusFlash || null;
+  delete req.session.appStatusFlash;
+  return renderApplicationStatusPage(req, res, member, { flash });
+});
+
+/**
+ * GET /api/basvuru-durumu
+ * Durum sayfası açıkken 10 sn'de bir yoklanır (SSE gerekmez).
+ */
+router.get('/api/basvuru-durumu', async (req, res) => {
+  res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+
+  if (!isGoogleSession(req)) {
+    return res.status(401).json({ ok: false, code: 'AUTH_REQUIRED' });
+  }
+
+  let member = getCurrentGoogleMember(req);
+  if (!member) {
+    return res.status(404).json({ ok: false, code: 'NOT_FOUND' });
+  }
+
+  if (member.status === 'pending') {
+    member = (await getSiteApplicationSync().syncSingleMemberStatus(member.id)) || member;
+  }
+
+  if (member.status === 'active') {
+    const memberStore = getMemberStore();
+    req.session.user = buildGoogleSessionUser(member);
+    if (!req.session.rememberSelector) {
+      const remember = memberStore.createRememberToken(member.id, {
+        userAgent: req.get('user-agent') || '',
+      });
+      req.session.rememberSelector = remember.selector;
+      setRememberCookie(res, remember.cookieValue);
+    }
+    req.session.welcomeFlash = { displayName: member.displayName };
+    memberStore.updateMember(member.id, { pendingWelcomeNotice: false });
+    return req.session.save(() =>
+      res.json({
+        ok: true,
+        status: 'active',
+        displayName: member.displayName,
+        redirectUrl: '/',
+      })
+    );
+  }
+
+  const reapplyEval = canMemberReapply(member);
+  return res.json({
+    ok: true,
+    status: member.status,
+    outboxState: member.outboxState || 'sent',
+    outboxFailedAt: member.outboxFailedAt || null,
+    rejectionReason: member.status === 'rejected' ? member.rejectionReason || null : null,
+    rejectCount: Number(member.rejectCount) || 0,
+    nextApplyAt: member.nextApplyAt || null,
+    canReapply: reapplyEval.ok,
+    maxRejectionsReached: reapplyEval.maxRejectionsReached,
+  });
+});
+
+/**
+ * POST /basvuru-durumu/geri-cek
+ * Bekleyen başvuruyu geri çeker: outbox'tan siler, bota withdraw gönderir, Roblox claim'ini bırakır.
+ */
+router.post('/basvuru-durumu/geri-cek', verifyCsrfToken, async (req, res) => {
+  markPrivateNoIndex(req, res);
+  const member = getCurrentGoogleMember(req);
+  if (!member) return res.redirect('/giris');
+  if (member.status !== 'pending') return res.redirect(303, '/basvuru-durumu');
+
+  const syncService = getSiteApplicationSync();
+  const memberStore = getMemberStore();
+
+  syncService.removeOutboxForMember(member.id);
+
+  if (member.applicationId) {
+    const wdRes = await botApiClient.withdrawSiteApplication(member.applicationId, member.id);
+    if (wdRes.alreadyDecided && wdRes.currentStatus) {
+      // Bot üzerinde tam o anda karara bağlanmış; güncel kararı çek ve uygula
+      await syncService.syncSingleMemberStatus(member.id, { force: true });
+      return res.redirect(303, '/basvuru-durumu');
+    }
+  }
+
+  // Roblox claim'i varsa güvenli biçimde bırak
+  const rbGame = (Array.isArray(member.games) ? member.games : []).find((g) => g && g.id === 'roblox');
+  if (rbGame && rbGame.robloxId) {
+    await botApiClient.releaseSiteRobloxClaim(rbGame.robloxId, member.id).catch(() => null);
+  }
+
+  memberStore.applyApplicationDecision(member.id, { status: 'withdrawn', nowMs: Date.now() });
+  const fresh = memberStore.findById(member.id);
+  if (fresh) {
+    req.session.user = buildGoogleSessionUser(fresh);
+  }
+  req.session.appStatusFlash = {
+    type: 'info',
+    text: req.t('appStatus.flashWithdrawn'),
   };
+  return req.session.save(() => res.redirect(303, '/basvuru-durumu'));
+});
 
-  return req.session.save(() => {
-    return res.redirect(303, '/');
+/**
+ * POST /basvuru-durumu/tekrar-gonder
+ * 24 saat boyunca bota ulaşılamadığı için outbox'tan düşen başvuruyu elle yeniden gönderir.
+ */
+router.post('/basvuru-durumu/tekrar-gonder', verifyCsrfToken, async (req, res) => {
+  markPrivateNoIndex(req, res);
+  const member = getCurrentGoogleMember(req);
+  if (!member) return res.redirect('/giris');
+  if (member.status !== 'pending') return res.redirect(303, '/basvuru-durumu');
+
+  const dispatch = await getSiteApplicationSync().submitOrEnqueue(member, { nowMs: Date.now() });
+  if (dispatch.ok && !dispatch.queued) {
+    req.session.appStatusFlash = { type: 'success', text: req.t('appStatus.flashResentSuccess') };
+  } else if (dispatch.ok && dispatch.queued) {
+    req.session.appStatusFlash = { type: 'info', text: req.t('appStatus.outboxQueuedTitle') };
+  } else {
+    req.session.appStatusFlash = { type: 'danger', text: req.t('appStatus.flashResentFailed') };
+  }
+  return req.session.save(() => res.redirect(303, '/basvuru-durumu'));
+});
+
+/**
+ * GET /basvuru-durumu/yeniden-basvur
+ * Reddedilen (24 sa doldu & rejectCount < 3), süresi dolan veya geri çekilen başvuru için ön dolu sihirbaz.
+ */
+router.get('/basvuru-durumu/yeniden-basvur', async (req, res) => {
+  markPrivateNoIndex(req, res);
+  const member = getCurrentGoogleMember(req);
+  if (!member) return res.redirect('/giris');
+  if (member.status === 'active') return res.redirect('/');
+  if (member.status === 'pending') return res.redirect('/basvuru-durumu');
+
+  const reapplyEval = canMemberReapply(member);
+  if (!reapplyEval.ok) {
+    req.session.appStatusFlash = {
+      type: 'warning',
+      text: reapplyEval.maxRejectionsReached
+        ? req.t('appStatus.maxRejectDesc')
+        : req.t('appStatus.errCooldownActive'),
+    };
+    return req.session.save(() => res.redirect(303, '/basvuru-durumu'));
+  }
+
+  const gamesResult = await botApiClient.getGames({ actorType: 'site-service', actorId: 'site' });
+  return res.render(
+    'pages/google-signup',
+    buildRenderLocals(req, {
+      gamesList: gamesResult.games,
+      gamesFallbackNotice: Boolean(gamesResult.fallback),
+      formData: buildPrefilledSignupForm(member, gamesResult.games),
+      idempotencyKey: generateIdempotencyKey(req),
+      isReapply: true,
+    })
+  );
+});
+
+/**
+ * POST /basvuru-durumu/yeniden-basvur
+ */
+router.post('/basvuru-durumu/yeniden-basvur', googleSignupLimiter, verifyCsrfToken, (req, res) =>
+  handleGoogleApplicationSubmit(req, res, { isReapply: true })
+);
+
+/**
+ * POST /basvuru-durumu/hesap-sil
+ * Başvuru aşamasındaki (pending/rejected/expired/withdrawn) Google kullanıcısının hesabını siler.
+ */
+router.post('/basvuru-durumu/hesap-sil', verifyCsrfToken, async (req, res) => {
+  markPrivateNoIndex(req, res);
+  const member = getCurrentGoogleMember(req);
+  if (!member) return res.redirect('/giris');
+
+  const deleteReauthAt = (req.session && Number(req.session.googleDeleteReauthAt)) || 0;
+  const hasFreshReauth =
+    deleteReauthAt > 0 && Date.now() - deleteReauthAt <= authConfig.DELETE_REAUTH_MAX_AGE_MS;
+
+  if (!hasFreshReauth) {
+    return renderApplicationStatusPage(req, res, member, {
+      statusCode: 403,
+      deleteError: req.t('googleProfile.errDeleteReauthRequired'),
+    });
+  }
+
+  const confirmName = String((req.body && req.body.confirmDisplayName) || '').trim();
+  const expectedName = String(member.displayName || member.nickname || '').trim();
+  if (!confirmName || confirmName !== expectedName) {
+    return renderApplicationStatusPage(req, res, member, {
+      statusCode: 400,
+      deleteError: req.t('googleProfile.errDeleteNameMismatch'),
+    });
+  }
+
+  const syncService = getSiteApplicationSync();
+  syncService.removeOutboxForMember(member.id);
+
+  if (member.status === 'pending' && member.applicationId) {
+    await botApiClient.withdrawSiteApplication(member.applicationId, member.id).catch(() => null);
+  }
+
+  const rbGame = (Array.isArray(member.games) ? member.games : []).find((g) => g && g.id === 'roblox');
+  if (rbGame && rbGame.robloxId) {
+    await botApiClient.releaseSiteRobloxClaim(rbGame.robloxId, member.id).catch(() => null);
+  }
+
+  const unifiedId = toUnifiedGoogleId(member.id);
+  if (unifiedId) {
+    try { chatSseHub.disconnectUser(unifiedId, 'account_deleted'); } catch (_) {}
+    try { getChatStore().purgeUserData(unifiedId); } catch (_) {}
+  }
+  try { getSiteWarningStore().purgePersonalLinksForDeletedMember(member.id); } catch (_) {}
+
+  getMemberStore().deleteMember(member.id);
+
+  return req.session.destroy(() => {
+    res.clearCookie('piyade.sid');
+    clearRememberCookie(res);
+    return res.redirect(303, '/?notice=account_deleted');
   });
 });
 

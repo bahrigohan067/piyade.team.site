@@ -2,13 +2,16 @@ const path = require('path');
 const express = require('express');
 const router = express.Router();
 const siteConfig = require('../config/site.config');
+const authConfig = require('../config/auth.config');
 const brandConfig = require('../config/brand.config');
 const gamesConfig = require('../config/games.config');
 const legalConfig = require('../config/legal.config');
 const galleryConfig = require('../config/gallery.config');
+const { isRegisteredMember } = require('../config/roles.config');
 const { getGroupedRules } = require('../rules');
 const botApiClient = require('../services/botApiClient');
 const { getGalleryStore } = require('../services/galleryStore');
+const { getMemberStore } = require('../services/memberStore');
 const { requireDiscordMember, isGoogleSession } = require('../middlewares/auth');
 const { verifyCsrfToken, verifyCsrfRequest } = require('../middlewares/csrf');
 const { formActionLimiter, robloxLookupLimiter, publicStatsLimiter } = require('../middlewares/rateLimiter');
@@ -478,6 +481,7 @@ function applyBotErrorToForm(err, req, gamesList) {
 function buildRegisterRenderLocals(req, {
   gamesList,
   gamesSource,
+  gamesFallbackNotice = false,
   state,
   statusData = null,
   flashSuccess = null,
@@ -486,6 +490,8 @@ function buildRegisterRenderLocals(req, {
   globalError = null,
   focusFieldId = null,
   idempotencyKey = '',
+  errorCode = null,
+  showStaffHint = false,
 }) {
   return {
     title: resTitle(req),
@@ -493,6 +499,7 @@ function buildRegisterRenderLocals(req, {
     discordInviteUrl: brandConfig.getDiscordInviteUrl(),
     gamesList: gamesList || [],
     gamesSource: gamesSource || 'fallback',
+    gamesFallbackNotice: Boolean(gamesFallbackNotice),
     state,
     statusData,
     flashSuccess,
@@ -502,6 +509,9 @@ function buildRegisterRenderLocals(req, {
     globalError,
     focusFieldId,
     idempotencyKey,
+    errorCode: errorCode || null,
+    showStaffHint: Boolean(showStaffHint),
+    googleAuthEnabled: authConfig.isGoogleEnabled(),
     isRegisterPage: true,
   };
 }
@@ -548,7 +558,10 @@ router.get(
       });
     }
 
-    const result = await botApiClient.lookupRobloxAccount(cleanQuery);
+    const result = await botApiClient.lookupRobloxAccount(cleanQuery, {
+      actorType: 'discord',
+      actorId: String(req.session.user.id),
+    });
     let message = '';
 
     if (result.status === 'FOUND') {
@@ -573,39 +586,153 @@ router.get(
 );
 
 /**
+ * GET /kayit/durum
+ * Bekleyen Discord kaydı olan üyenin tarayıcısı 15 sn'de bir bu ucu yoklar;
+ * onay geldiğinde oturum güncellenir ve "Zaten kayıtlısın" ekranına geçilir.
+ */
+router.get('/kayit/durum', async (req, res) => {
+  res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+
+  if (!req.session || !req.session.user || !req.session.user.id) {
+    return res.status(401).json({ ok: false, code: 'AUTH_REQUIRED' });
+  }
+  if (isGoogleSession(req)) {
+    return res.status(403).json({ ok: false, code: 'DISCORD_ONLY' });
+  }
+
+  const user = req.session.user;
+  if (isRegisteredMember(user.roles, user.level, user.registered)) {
+    return res.json({ ok: true, state: 'approved', registered: true });
+  }
+
+  try {
+    const statusData = await botApiClient.getRegistrationStatus(user.id);
+    if (statusData.registered || statusData.state === 'approved') {
+      user.registered = true;
+      try {
+        const freshRoles = await botApiClient.getMemberRoles(user.id);
+        if (freshRoles) {
+          user.roles = freshRoles.roles || user.roles || [];
+          user.level = freshRoles.level || 'registered';
+          user.highestRolePosition = freshRoles.highestRolePosition || user.highestRolePosition || 0;
+          user.displayName = freshRoles.displayName || user.displayName;
+          user.inGuild = true;
+        }
+      } catch (_) {}
+      user.rolesSyncedAt = Date.now();
+      return req.session.save(() =>
+        res.json({ ok: true, state: 'approved', registered: true })
+      );
+    }
+    return res.json({
+      ok: true,
+      state: statusData.state || 'none',
+      registered: false,
+      rejected: statusData.rejected || null,
+    });
+  } catch (err) {
+    const code = (err && err.errorCategory) || 'BOT_UNREACHABLE';
+    return res.status(503).json({ ok: false, code });
+  }
+});
+
+/**
  * GET /kayit
- * Herkese açık, indekslenebilir oyun bazlı kayıt başvuru ve durum sayfası.
+ * Karar sırası (Madde A.2):
+ *  1) Oturum yok -> giriş seçenekleri (Discord + Google) — bot çağrısı YAPILMAZ.
+ *  2) Google oturumu -> active ise "Zaten üyesin ✅"; pending/rejected/expired/withdrawn ise /basvuru-durumu.
+ *  3) Discord oturumu:
+ *     - Önce oturumdaki kayıt/rol bilgisi kontrol edilir -> kayıtlıysa bot kapalı olsa bile "Zaten kayıtlısın ✅"!
+ *     - Kayıtsızsa GET /api/capabilities ile yetenek tabanlı karar (401/403 -> yapılandırma hatası,
+ *       ulaşılamıyor -> bağlantı hatası, ulaşılabilir + 'games' eksik -> "Bot Güncelleniyor").
+ *     - Ardından /api/register/status/:id ile bekleyen / onaylı / reddedilmiş kontrolü.
+ *     - Yalnızca yeni form gerekiyorsa GET /api/games (SWR + 24 sa bayat + config yedeği).
  */
 router.get('/kayit', async (req, res, next) => {
-  if (isGoogleSession(req)) {
-    return res.redirect('/profil');
-  }
-  const user = req.session?.user;
-  const { games: gamesList, source: gamesSource } = await botApiClient.getGames();
   const pageTitle = res.locals.seo ? res.locals.seo.title : req.t('register.pageTitle');
+  const user = req.session?.user;
 
-  // Kullanıcı henüz Discord ile giriş yapmamışsa
+  // 1) Google oturumu
+  if (isGoogleSession(req)) {
+    const memberId =
+      (req.session.identity && req.session.identity.memberId) || (user && user.memberId);
+    const member = memberId ? getMemberStore().findById(memberId) : null;
+    if (member && member.status === 'active') {
+      return res.render('pages/register', {
+        ...buildRegisterRenderLocals(req, {
+          gamesList: [],
+          gamesSource: 'none',
+          state: 'already_registered_google',
+          statusData: {
+            registered: true,
+            state: 'approved',
+            displayName: member.displayName || member.nickname,
+          },
+        }),
+        title: pageTitle,
+      });
+    }
+    if (member && ['pending', 'rejected', 'expired', 'withdrawn'].includes(member.status)) {
+      return res.redirect('/basvuru-durumu');
+    }
+    return res.redirect('/giris');
+  }
+
+  // 2) Oturum yok (geçici Google kimliği varsa doğrudan /uye-ol sihirbazına devam et)
   if (!user || !user.id) {
+    const pendingGoogle = req.session && req.session.pendingGoogle;
+    if (
+      pendingGoogle &&
+      pendingGoogle.sub &&
+      Date.now() - (Number(pendingGoogle.createdAt) || 0) <= authConfig.PENDING_GOOGLE_TTL_MS
+    ) {
+      return res.redirect('/uye-ol');
+    }
     return res.render('pages/register', {
       ...buildRegisterRenderLocals(req, {
-        gamesList,
-        gamesSource,
+        gamesList: [],
+        gamesSource: 'none',
         state: 'login_required',
       }),
       title: pageTitle,
     });
   }
 
-  // PRG tek kullanımlık başarı mesajı varsa göster (F5 yenilemesinde tekrar POST edilmez)
-  const flashSuccess = req.session && req.session.registerFlashSuccess
-    ? req.session.registerFlashSuccess
-    : null;
+  // 3) Discord üyesi ZATEN KAYITLIYSA (rol veya son bilinen registered bilgisi) -> bot çağrısı OLMADAN "Zaten kayıtlısın ✅"
+  if (isRegisteredMember(user.roles, user.level, user.registered)) {
+    if (req.session && req.session.registerFlashSuccess) {
+      delete req.session.registerFlashSuccess;
+    }
+    return res.render('pages/register', {
+      ...buildRegisterRenderLocals(req, {
+        gamesList: [],
+        gamesSource: 'none',
+        state: 'approved',
+        statusData: {
+          registered: true,
+          state: 'approved',
+          registration: {
+            registered: true,
+            displayName: user.displayName || user.username || null,
+            games: [],
+            hasGames: false,
+          },
+        },
+      }),
+      title: pageTitle,
+    });
+  }
+
+  // 4) PRG tek kullanımlık başarı mesajı varsa göster (F5 yenilemesinde tekrar POST edilmez)
+  const flashSuccess =
+    req.session && req.session.registerFlashSuccess ? req.session.registerFlashSuccess : null;
   if (flashSuccess) {
     delete req.session.registerFlashSuccess;
     return res.render('pages/register', {
       ...buildRegisterRenderLocals(req, {
-        gamesList,
-        gamesSource,
+        gamesList: [],
+        gamesSource: 'none',
         state: 'submitted_success',
         flashSuccess,
       }),
@@ -613,46 +740,141 @@ router.get('/kayit', async (req, res, next) => {
     });
   }
 
-  try {
-    const statusData = await botApiClient.getRegistrationStatus(user.id);
+  // 5) Kayıtsız Discord üyesi -> önce GET /api/capabilities ile yetenek tabanlı karar
+  const forceCapsRefresh = req.query.check === '1' || req.query.retry === '1';
+  const caps = await botApiClient.getCapabilities({
+    forceRefresh: forceCapsRefresh,
+    actorType: 'discord',
+    actorId: String(user.id),
+  });
 
-    if (statusData.incompatibleBot || statusData.state === 'unavailable') {
-      return res.render('pages/register', {
+  if (caps.authError) {
+    console.warn(`[KAYIT] Bot API yapılandırma/yetki hatası: code=${caps.errorCode || 'BOT_AUTH'}`);
+    return res.status(503).render('pages/register', {
+      ...buildRegisterRenderLocals(req, {
+        gamesList: [],
+        gamesSource: 'none',
+        state: 'bot_config_error',
+        errorCode: caps.errorCode || 'BOT_AUTH_401',
+        showStaffHint: Boolean(res.locals.isDeveloper || res.locals.isManagement),
+      }),
+      title: pageTitle,
+    });
+  }
+
+  if (!caps.reachable) {
+    console.warn(`[KAYIT] Bot API ulaşılamıyor: code=${caps.errorCode || 'BOT_UNREACHABLE'}`);
+    return res.status(503).render('pages/register', {
+      ...buildRegisterRenderLocals(req, {
+        gamesList: [],
+        gamesSource: 'none',
+        state: 'bot_unreachable',
+        errorCode: caps.errorCode || 'BOT_UNREACHABLE',
+      }),
+      title: pageTitle,
+    });
+  }
+
+  if (!caps.hasFeature('games')) {
+    console.warn(`[KAYIT] Bot yetenek listesinde "games" eksik: code=${caps.errorCode || 'BOT_CAP_GAMES_MISSING'}`);
+    return res.status(503).render('pages/register', {
+      ...buildRegisterRenderLocals(req, {
+        gamesList: [],
+        gamesSource: 'none',
+        state: 'unavailable',
+        errorCode: caps.errorCode || 'BOT_CAP_GAMES_MISSING',
+      }),
+      title: pageTitle,
+    });
+  }
+
+  // 6) Bot ulaşılabilir ve 'games' destekli -> kullanıcının başvuru durumunu sorgula
+  let statusData;
+  try {
+    statusData = await botApiClient.getRegistrationStatus(user.id);
+  } catch (err) {
+    const errCode = (err && err.errorCategory) || 'BOT_UNREACHABLE';
+    if (err && (err.statusCode === 401 || err.statusCode === 403)) {
+      console.warn(`[KAYIT] Kayıt durumu yetki hatası: code=${errCode}`);
+      return res.status(503).render('pages/register', {
         ...buildRegisterRenderLocals(req, {
-          gamesList,
-          gamesSource,
-          state: 'unavailable',
-          statusData,
+          gamesList: [],
+          gamesSource: 'none',
+          state: 'bot_config_error',
+          errorCode: err.statusCode === 403 ? 'BOT_AUTH_403' : 'BOT_AUTH_401',
+          showStaffHint: Boolean(res.locals.isDeveloper || res.locals.isManagement),
         }),
         title: pageTitle,
       });
     }
-
-    let resolvedState = 'form';
-    if (statusData.registered || statusData.state === 'approved') {
-      resolvedState = 'approved';
-    } else if (statusData.state === 'pending') {
-      resolvedState = 'pending';
-    } else if (statusData.state === 'rejected') {
-      resolvedState = 'rejected';
-    }
-
-    return res.render('pages/register', {
+    console.warn(`[KAYIT] Kayıt durumu alınamadı: code=${errCode}`);
+    return res.status(503).render('pages/register', {
       ...buildRegisterRenderLocals(req, {
-        gamesList,
-        gamesSource,
-        state: resolvedState,
-        statusData,
-        idempotencyKey:
-          resolvedState === 'form' || resolvedState === 'rejected'
-            ? generateIdempotencyKey(req)
-            : '',
+        gamesList: [],
+        gamesSource: 'none',
+        state: 'bot_unreachable',
+        errorCode: errCode === 'TIMEOUT' ? 'BOT_TIMEOUT' : 'BOT_UNREACHABLE',
       }),
       title: pageTitle,
     });
-  } catch (err) {
-    return next(err);
   }
+
+  if (statusData.incompatibleBot || statusData.state === 'unavailable') {
+    return res.status(503).render('pages/register', {
+      ...buildRegisterRenderLocals(req, {
+        gamesList: [],
+        gamesSource: 'none',
+        state: 'unavailable',
+        statusData,
+        errorCode: 'BOT_STATUS_INCOMPATIBLE',
+      }),
+      title: pageTitle,
+    });
+  }
+
+  if (statusData.registered || statusData.state === 'approved') {
+    user.registered = true;
+    return res.render('pages/register', {
+      ...buildRegisterRenderLocals(req, {
+        gamesList: [],
+        gamesSource: 'none',
+        state: 'approved',
+        statusData,
+      }),
+      title: pageTitle,
+    });
+  }
+
+  if (statusData.state === 'pending') {
+    return res.render('pages/register', {
+      ...buildRegisterRenderLocals(req, {
+        gamesList: [],
+        gamesSource: 'none',
+        state: 'pending',
+        statusData,
+      }),
+      title: pageTitle,
+    });
+  }
+
+  // 7) Yalnızca yeni kayıt formu gerektiğinde oyun listesini al (SWR + 24 sa bayat + config yedeği)
+  const gamesResult = await botApiClient.getGames({
+    actorType: 'discord',
+    actorId: String(user.id),
+  });
+  const resolvedState = statusData.state === 'rejected' ? 'rejected' : 'form';
+
+  return res.render('pages/register', {
+    ...buildRegisterRenderLocals(req, {
+      gamesList: gamesResult.games,
+      gamesSource: gamesResult.source,
+      gamesFallbackNotice: Boolean(gamesResult.fallback),
+      state: resolvedState,
+      statusData,
+      idempotencyKey: generateIdempotencyKey(req),
+    }),
+    title: pageTitle,
+  });
 });
 
 /**
@@ -663,9 +885,19 @@ router.get('/kayit', async (req, res, next) => {
 router.post('/kayit', requireDiscordMember, formActionLimiter, verifyCsrfToken, async (req, res, next) => {
   const user = req.session.user;
   const lang = req.lang === 'en' ? 'en' : 'tr';
-  const { games: gamesList, source: gamesSource } = await botApiClient.getGames();
-  const gamesById = new Map(gamesList.map((g) => [g.id, g]));
   const pageTitle = res.locals.seo ? res.locals.seo.title : req.t('register.pageTitle');
+
+  if (isRegisteredMember(user.roles, user.level, user.registered)) {
+    return res.redirect(303, resolveRegisterPath(req));
+  }
+
+  const gamesResult = await botApiClient.getGames({
+    actorType: 'discord',
+    actorId: String(user.id),
+  });
+  const gamesList = gamesResult.games;
+  const gamesSource = gamesResult.source;
+  const gamesById = new Map(gamesList.map((g) => [g.id, g]));
 
   const extracted = extractRawSubmittedFormData(req.body, gamesList);
   const formData = {
@@ -675,7 +907,7 @@ router.post('/kayit', requireDiscordMember, formActionLimiter, verifyCsrfToken, 
     usernames: extracted.usernames,
   };
 
-  async function renderFormError(statusCode, { fieldErrors = {}, globalError = null, focusFieldId = null, forceState = null }) {
+  async function renderFormError(statusCode, { fieldErrors = {}, globalError = null, focusFieldId = null, forceState = null, errorCode = null }) {
     const currentStatus = await botApiClient
       .getRegistrationStatus(user.id)
       .catch(() => ({ state: 'none', registered: false }));
@@ -699,12 +931,14 @@ router.post('/kayit', requireDiscordMember, formActionLimiter, verifyCsrfToken, 
       ...buildRegisterRenderLocals(req, {
         gamesList,
         gamesSource,
+        gamesFallbackNotice: Boolean(gamesResult.fallback),
         state: nextState,
         statusData: currentStatus,
         formData,
         fieldErrors,
         globalError,
         focusFieldId,
+        errorCode,
         idempotencyKey:
           nextState === 'form' || nextState === 'rejected'
             ? generateIdempotencyKey(req)
@@ -802,11 +1036,25 @@ router.post('/kayit', requireDiscordMember, formActionLimiter, verifyCsrfToken, 
 
     return res.redirect(303, resolveRegisterPath(req));
   } catch (err) {
+    if (err && (err.statusCode === 401 || err.statusCode === 403)) {
+      console.warn(`[KAYIT] Gönderim yetki hatası: code=${err.errorCategory || 'BOT_AUTH'}`);
+      return renderFormError(503, {
+        forceState: 'bot_config_error',
+        errorCode: err.statusCode === 403 ? 'BOT_AUTH_403' : 'BOT_AUTH_401',
+      });
+    }
     if (err && err.isOffline) {
-      return next(err);
+      console.warn(`[KAYIT] Gönderim bağlantı hatası: code=${err.errorCategory || 'BOT_UNREACHABLE'}`);
+      return renderFormError(503, {
+        forceState: 'bot_unreachable',
+        errorCode: err.errorCategory === 'TIMEOUT' ? 'BOT_TIMEOUT' : 'BOT_UNREACHABLE',
+      });
     }
     if (isLegacyBotError(err)) {
-      return renderFormError(503, { forceState: 'unavailable' });
+      return renderFormError(503, {
+        forceState: 'unavailable',
+        errorCode: 'BOT_CAP_GAMES_MISSING',
+      });
     }
     const mapped = applyBotErrorToForm(err, req, gamesList);
     const httpStatus =

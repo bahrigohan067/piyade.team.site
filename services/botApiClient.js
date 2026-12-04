@@ -2,12 +2,18 @@ const appConfig = require('../config/app.config');
 const gamesConfig = require('../config/games.config');
 const { formatDuration, safeNonNegInt } = require('../utils/formatDuration');
 
-const BOT_GAMES_CACHE_TTL_MS = 5 * 60 * 1000; // 5 dakika
+const BOT_GAMES_CACHE_TTL_MS = 5 * 60 * 1000; // 5 dakika taze
+const BOT_GAMES_STALE_TTL_MS = 24 * 60 * 60 * 1000; // 24 saat bayat kullanılabilir (stale-while-revalidate)
+const BOT_GAMES_NEGATIVE_TTL_MS = 15 * 1000; // Hata negatif önbelleği en çok 15 sn
+
 let gamesCache = {
   games: null,
   source: null,
   expiresAt: 0,
+  staleUntil: 0,
   fetchedAt: 0,
+  negativeUntil: 0,
+  bgRefreshInFlight: false,
 };
 
 function clearGamesCache() {
@@ -15,7 +21,25 @@ function clearGamesCache() {
     games: null,
     source: null,
     expiresAt: 0,
+    staleUntil: 0,
     fetchedAt: 0,
+    negativeUntil: 0,
+    bgRefreshInFlight: false,
+  };
+}
+
+const CAPABILITIES_CACHE_TTL_MS = 60 * 1000; // 60 saniye yetenek önbelleği
+const CAPABILITIES_NEGATIVE_TTL_MS = 15 * 1000; // Hata negatif önbelleği en çok 15 sn
+
+let capabilitiesCache = {
+  result: null,
+  expiresAt: 0,
+};
+
+function clearCapabilitiesCache() {
+  capabilitiesCache = {
+    result: null,
+    expiresAt: 0,
   };
 }
 
@@ -300,13 +324,22 @@ async function executeSingleRequest(endpoint, options = {}) {
       const isRailwayAppNotFound = /application not found|failed to respond|bad gateway|service unavailable/i.test(rawErrorMsg);
       const isMemberLookupEndpoint =
         endpoint.startsWith('/api/member/') || /^\/api\/admin\/members\/[^/?]+/.test(endpoint);
+      const isDomainNotFound =
+        response.status === 404 &&
+        isJson &&
+        !isRailwayAppNotFound &&
+        Boolean(data && typeof data.code === 'string' && data.code !== 'NOT_FOUND');
+
       const isVersionedFeatureEndpoint =
+        endpoint === '/api/capabilities' ||
         endpoint === '/api/games' ||
         endpoint.startsWith('/api/roblox/lookup') ||
         endpoint.startsWith('/api/roblox/site-claims/') ||
         endpoint === '/api/roblox/avatars' ||
         endpoint === '/api/register' ||
         endpoint.startsWith('/api/register/status/') ||
+        endpoint === '/api/site-applications' ||
+        endpoint.startsWith('/api/site-applications?') ||
         endpoint.startsWith('/api/stats/top-games') ||
         endpoint === '/api/stats/summary' ||
         endpoint === '/api/directory' ||
@@ -323,6 +356,28 @@ async function executeSingleRequest(endpoint, options = {}) {
           true,
           'AUTH_SECRET_MISMATCH',
           { status: 401 }
+        );
+      }
+
+      // 1.2) 403 Aktör / Yapılandırma Hatası
+      if (response.status === 403 && isJson && data && data.code === 'ACTOR_NOT_ALLOWED') {
+        throw new BotApiError(
+          rawErrorMsg,
+          403,
+          false,
+          'ACTOR_NOT_ALLOWED',
+          data
+        );
+      }
+
+      // 1.4) Alan düzeyinde bilinen 404 (örn. UNKNOWN_APPLICATION): bot sağlıklı ama kayıt yok
+      if (isDomainNotFound) {
+        throw new BotApiError(
+          rawErrorMsg,
+          404,
+          false,
+          data.code,
+          data
         );
       }
 
@@ -1063,59 +1118,266 @@ async function getTopGames(options = {}) {
 }
 
 // ============================================================================
-// 3. KAYIT VE OYUN SİSTEMİ
+// 3. KAYIT, YETENEK (CAPABILITIES), OYUN LİSTESİ VE SİTE BAŞVURULARI
 // ============================================================================
 
+function buildCapabilitiesResult(fields) {
+  const features = Array.isArray(fields.features)
+    ? fields.features.map((f) => String(f || '').trim().toLowerCase()).filter(Boolean)
+    : [];
+  const featureSet = new Set(features);
+  return {
+    ok: Boolean(fields.ok),
+    reachable: Boolean(fields.reachable),
+    authError: Boolean(fields.authError),
+    legacyNoCapabilities: Boolean(fields.legacyNoCapabilities),
+    version: fields.version || null,
+    features,
+    disabledReasons:
+      fields.disabledReasons && typeof fields.disabledReasons === 'object'
+        ? { ...fields.disabledReasons }
+        : {},
+    statusCode: fields.statusCode || 200,
+    errorCode: fields.errorCode || null,
+    cached: Boolean(fields.cached),
+    hasFeature(name) {
+      return featureSet.has(String(name || '').trim().toLowerCase());
+    },
+  };
+}
+
+/**
+ * Botun desteklediği özellikleri GET /api/capabilities üzerinden 60 sn önbellekle okur.
+ * - Bot ulaşılabilir & 200 -> { ok: true, reachable: true, features, hasFeature() }
+ * - Bot ulaşılabilir ama eski sürüm (404 JSON) -> { ok: true, reachable: true, legacyNoCapabilities: true, features: [] }
+ * - 401/403 -> { ok: false, reachable: true, authError: true, errorCode: 'BOT_AUTH_401'|'BOT_AUTH_403' }
+ * - Ulaşılamıyor / zaman aşımı / 5xx -> { ok: false, reachable: false, errorCode: 'BOT_UNREACHABLE'|'BOT_TIMEOUT' }
+ */
+async function getCapabilities(options = {}) {
+  const forceRefresh = Boolean(options && options.forceRefresh);
+  const now = typeof (options && options.nowMs) === 'number' ? options.nowMs : Date.now();
+
+  if (!forceRefresh && capabilitiesCache.result && capabilitiesCache.expiresAt > now) {
+    return buildCapabilitiesResult({
+      ...capabilitiesCache.result,
+      cached: true,
+    });
+  }
+
+  const reqHeaders = {
+    'X-Actor-Type': String((options && options.actorType) || 'site-service'),
+    'X-Actor-Id': String((options && options.actorId) || 'site'),
+  };
+
+  try {
+    const data = await requestBotApi('/api/capabilities', {
+      method: 'GET',
+      headers: reqHeaders,
+      retries: 0,
+      timeoutMs: (options && options.timeoutMs) || 4000,
+    });
+
+    const features = Array.isArray(data && data.features)
+      ? data.features.map((f) => String(f || '').trim().toLowerCase()).filter(Boolean)
+      : [];
+
+    const result = buildCapabilitiesResult({
+      ok: true,
+      reachable: true,
+      authError: false,
+      legacyNoCapabilities: false,
+      version: (data && typeof data.version === 'string' && data.version) || null,
+      features,
+      disabledReasons: (data && data.disabledReasons) || {},
+      statusCode: 200,
+      errorCode: null,
+      cached: false,
+    });
+
+    capabilitiesCache = {
+      result,
+      expiresAt: now + CAPABILITIES_CACHE_TTL_MS,
+    };
+    return result;
+  } catch (err) {
+    const status = err instanceof BotApiError ? err.statusCode : 503;
+    const cat = err instanceof BotApiError ? err.errorCategory : 'NETWORK_UNREACHABLE';
+
+    let result;
+    if (status === 401 || status === 403 || cat === 'AUTH_SECRET_MISMATCH' || cat === 'ACTOR_NOT_ALLOWED') {
+      result = buildCapabilitiesResult({
+        ok: false,
+        reachable: true,
+        authError: true,
+        legacyNoCapabilities: false,
+        features: [],
+        statusCode: status === 403 ? 403 : 401,
+        errorCode: status === 403 ? 'BOT_AUTH_403' : 'BOT_AUTH_401',
+        cached: false,
+      });
+    } else if (status === 404 && cat === 'ENDPOINT_MISSING') {
+      // Bot ulaşılabilir ancak eski sürümde /api/capabilities ucu henüz yok
+      result = buildCapabilitiesResult({
+        ok: true,
+        reachable: true,
+        authError: false,
+        legacyNoCapabilities: true,
+        features: [],
+        statusCode: 404,
+        errorCode: 'BOT_CAP_MISSING',
+        cached: false,
+      });
+    } else {
+      result = buildCapabilitiesResult({
+        ok: false,
+        reachable: false,
+        authError: false,
+        legacyNoCapabilities: false,
+        features: [],
+        statusCode: status || 503,
+        errorCode: cat === 'TIMEOUT' ? 'BOT_TIMEOUT' : 'BOT_UNREACHABLE',
+        cached: false,
+      });
+    }
+
+    capabilitiesCache = {
+      result,
+      expiresAt: now + CAPABILITIES_NEGATIVE_TTL_MS,
+    };
+    return result;
+  }
+}
+
+async function fetchAndStoreGamesFromBot(reqHeaders = {}, nowMs = null) {
+  const data = await requestBotApi('/api/games', {
+    method: 'GET',
+    headers: reqHeaders,
+    retries: 0,
+  });
+
+  if (
+    data &&
+    Array.isArray(data.games) &&
+    data.games.length > 0 &&
+    data.games.some((item) => item && typeof item.id === 'string' && item.name)
+  ) {
+    const normalized = gamesConfig.normalizeGamesList(data.games);
+    const ts = typeof nowMs === 'number' ? nowMs : Date.now();
+    gamesCache = {
+      games: normalized,
+      source: 'bot',
+      expiresAt: ts + BOT_GAMES_CACHE_TTL_MS,
+      staleUntil: ts + BOT_GAMES_STALE_TTL_MS,
+      fetchedAt: ts,
+      negativeUntil: 0,
+      bgRefreshInFlight: false,
+    };
+    return normalized;
+  }
+  return null;
+}
+
+function triggerGamesBackgroundRefresh(reqHeaders = {}, nowMs = null) {
+  const now = typeof nowMs === 'number' ? nowMs : Date.now();
+  if (gamesCache.bgRefreshInFlight || now < gamesCache.negativeUntil) {
+    return;
+  }
+  gamesCache.bgRefreshInFlight = true;
+  fetchAndStoreGamesFromBot(reqHeaders, nowMs)
+    .then((normalized) => {
+      if (!normalized) {
+        gamesCache.negativeUntil = (typeof nowMs === 'number' ? nowMs : Date.now()) + BOT_GAMES_NEGATIVE_TTL_MS;
+      }
+    })
+    .catch(() => {
+      gamesCache.negativeUntil = (typeof nowMs === 'number' ? nowMs : Date.now()) + BOT_GAMES_NEGATIVE_TTL_MS;
+    })
+    .finally(() => {
+      gamesCache.bgRefreshInFlight = false;
+    });
+}
+
+/**
+ * Stale-While-Revalidate oyun listesi:
+ * - Taze önbellek: 5 dakika
+ * - Bayat önbellek: 24 saat boyunca hemen döner ve arka planda yeniler
+ * - Hata negatif önbelleği: en çok 15 saniye
+ * - Hiç veri yoksa config/games.config.js yedek listesi (fallback: true)
+ */
 async function getGames(options = {}) {
   const forceRefresh = Boolean(options && options.forceRefresh);
-  const now = Date.now();
-
-  if (!forceRefresh && gamesCache.games && gamesCache.expiresAt > now) {
-    return {
-      games: gamesCache.games,
-      source: gamesCache.source || 'bot',
-      cached: true,
-    };
-  }
+  const hasCustomNow = typeof (options && options.nowMs) === 'number';
+  const now = hasCustomNow ? options.nowMs : Date.now();
 
   const reqHeaders = {};
   if (options && options.actorType) reqHeaders['X-Actor-Type'] = String(options.actorType);
   if (options && options.actorId) reqHeaders['X-Actor-Id'] = String(options.actorId);
 
-  try {
-    const data = await requestBotApi('/api/games', {
-      method: 'GET',
-      headers: reqHeaders,
-      retries: 0,
-    });
+  if (!forceRefresh && gamesCache.games && gamesCache.expiresAt > now) {
+    return {
+      games: gamesCache.games,
+      source: 'bot',
+      cached: true,
+      stale: false,
+      fallback: false,
+    };
+  }
 
-    if (
-      data &&
-      Array.isArray(data.games) &&
-      data.games.length > 0 &&
-      data.games.some((item) => item && typeof item.id === 'string' && item.name)
-    ) {
-      const normalized = gamesConfig.normalizeGamesList(data.games);
-      gamesCache = {
-        games: normalized,
-        source: 'bot',
-        expiresAt: Date.now() + BOT_GAMES_CACHE_TTL_MS,
-        fetchedAt: Date.now(),
-      };
+  if (!forceRefresh && gamesCache.games && gamesCache.staleUntil > now) {
+    triggerGamesBackgroundRefresh(reqHeaders, hasCustomNow ? now : null);
+    return {
+      games: gamesCache.games,
+      source: 'stale',
+      cached: true,
+      stale: true,
+      fallback: false,
+    };
+  }
+
+  if (!forceRefresh && !gamesCache.games && now < gamesCache.negativeUntil) {
+    return {
+      games: gamesConfig.getGamesConfig(),
+      source: 'fallback',
+      cached: true,
+      stale: false,
+      fallback: true,
+    };
+  }
+
+  try {
+    const normalized = await fetchAndStoreGamesFromBot(reqHeaders, hasCustomNow ? now : null);
+    if (normalized) {
       return {
         games: normalized,
         source: 'bot',
         cached: false,
+        stale: false,
+        fallback: false,
       };
     }
   } catch {
-    // Bot erişilemez veya eski sürümdeyse sessizce yedek oyun listesine düş
+    // Bot erişilemez veya hata verdi; negatif önbellek en çok 15 sn tutulur
+  }
+
+  const failTs = hasCustomNow ? now : Date.now();
+  gamesCache.negativeUntil = failTs + BOT_GAMES_NEGATIVE_TTL_MS;
+
+  if (gamesCache.games && gamesCache.staleUntil > failTs) {
+    return {
+      games: gamesCache.games,
+      source: 'stale',
+      cached: true,
+      stale: true,
+      fallback: false,
+    };
   }
 
   return {
     games: gamesConfig.getGamesConfig(),
     source: 'fallback',
     cached: false,
+    stale: false,
+    fallback: true,
   };
 }
 
@@ -1280,6 +1542,10 @@ async function getRegistrationStatus(discordId) {
   try {
     data = await requestBotApi(`/api/register/status/${encodeURIComponent(discordId)}`, {
       method: 'GET',
+      headers: {
+        'X-Actor-Type': 'discord',
+        'X-Actor-Id': String(discordId),
+      },
     });
   } catch (err) {
     if (err instanceof BotApiError && (err.errorCategory === 'ENDPOINT_MISSING' || err.statusCode === 501)) {
@@ -1300,11 +1566,15 @@ async function getRegistrationStatus(discordId) {
     };
   }
 
+  // Gerçek bot GET /api/register/status/:id yanıtında "status" ('approved'|'pending'|'rejected'|'unregistered') döner;
+  // geriye dönük uyumluluk için "state" ve "registered" alanları da kabul edilir.
+  const hasKnownStatusShape =
+    typeof data.status === 'string' ||
+    typeof data.state === 'string' ||
+    typeof data.registered === 'boolean';
+
   // Eski klan/legacy bot yanıt yapısı geldiyse çökmeden güncelleme uyarısı göster
-  if (
-    data.options !== undefined ||
-    (typeof data.registered !== 'boolean' && typeof data.state !== 'string')
-  ) {
+  if (data.options !== undefined || !hasKnownStatusShape) {
     return {
       registered: false,
       state: 'unavailable',
@@ -1321,7 +1591,7 @@ async function getRegistrationStatus(discordId) {
 
   if (normalized.application && typeof normalized.application === 'object') {
     const appCopy = { ...normalized.application };
-    appCopy.name = appCopy.name || appCopy.realName || null;
+    appCopy.name = appCopy.name || appCopy.realName || appCopy.displayName || null;
     appCopy.games = sanitizeRegistrationGames(appCopy.games);
     delete appCopy.type;
     delete appCopy.registrationType;
@@ -1330,11 +1600,31 @@ async function getRegistrationStatus(discordId) {
     normalized.application = appCopy;
   }
 
-  normalized.registered = Boolean(normalized.registered || normalized.registration.registered);
-  if (typeof normalized.state === 'string') {
-    normalized.state = normalized.state.trim().toLowerCase();
+  const rawStateStr =
+    typeof normalized.state === 'string' && normalized.state.trim()
+      ? normalized.state.trim().toLowerCase()
+      : typeof normalized.status === 'string' && normalized.status.trim()
+        ? normalized.status.trim().toLowerCase()
+        : '';
+
+  let mappedState;
+  if (rawStateStr === 'unregistered' || rawStateStr === 'none') {
+    mappedState = 'none';
+  } else if (rawStateStr === 'approved' || rawStateStr === 'pending' || rawStateStr === 'rejected') {
+    mappedState = rawStateStr;
   } else {
-    normalized.state = normalized.registered ? 'approved' : 'none';
+    mappedState = Boolean(normalized.registered || normalized.registration.registered) ? 'approved' : 'none';
+  }
+
+  normalized.registered = Boolean(
+    normalized.registered === true ||
+      mappedState === 'approved' ||
+      normalized.registration.registered
+  );
+  normalized.state = mappedState;
+
+  if (normalized.registered && !normalized.registration.registered) {
+    normalized.registration.registered = true;
   }
 
   delete normalized.registrationType;
@@ -1353,6 +1643,7 @@ async function submitRegistration({
   return requestBotApi('/api/register', {
     method: 'POST',
     headers: {
+      'X-Actor-Type': 'discord',
       'X-Actor-Id': String(discordId),
     },
     body: {
@@ -1364,6 +1655,179 @@ async function submitRegistration({
     },
     retries: 0, // Kayıt oluşturmada çift tetiklemeyi önlemek için POST retry kapalı
   });
+}
+
+// ============================================================================
+// 3.5. GOOGLE SİTE ÜYELİĞİ BAŞVURU UÇLARI (/api/site-applications — site-service)
+// ============================================================================
+
+/**
+ * Yeni veya outbox'tan tekrarlanan Google başvurusunu bota gönderir (applicationId ile idempotent).
+ * Başarı (200/201) veya yapılandırılmış hata kodunu (code, httpStatus, retryable) döndürür.
+ */
+async function submitSiteApplication(payload) {
+  try {
+    const data = await requestBotApi('/api/site-applications', {
+      method: 'POST',
+      headers: {
+        'X-Actor-Type': 'site-service',
+        'X-Actor-Id': 'site',
+      },
+      body: payload,
+      retries: 0,
+      timeoutMs: 12000,
+    });
+    return {
+      ok: true,
+      httpStatus: 201,
+      data,
+    };
+  } catch (err) {
+    const httpStatus = err instanceof BotApiError ? err.statusCode : 503;
+    const details = err instanceof BotApiError && err.details && typeof err.details === 'object' ? err.details : {};
+    const code =
+      (typeof details.code === 'string' && details.code) ||
+      (err instanceof BotApiError && err.errorCategory) ||
+      'BOT_UNREACHABLE';
+    const retryable = Boolean(
+      (err instanceof BotApiError && err.isOffline) ||
+        httpStatus === 502 ||
+        httpStatus === 503 ||
+        httpStatus === 504 ||
+        code === 'STAFF_CHANNEL_UNAVAILABLE' ||
+        code === 'ROBLOX_LOOKUP_FAILED' ||
+        code === 'TIMEOUT' ||
+        code === 'NETWORK_UNREACHABLE'
+    );
+    return {
+      ok: false,
+      httpStatus,
+      code,
+      details: details.details || details,
+      retryable,
+      authError: httpStatus === 401 || httpStatus === 403,
+      endpointMissing: code === 'ENDPOINT_MISSING',
+    };
+  }
+}
+
+/**
+ * Bekleyen başvuruların durumlarını topluca sorgular (en çok 50 ID).
+ * @param {string[]} ids
+ * @returns {Promise<{ ok: boolean, applications: Array, missing: string[], httpStatus?: number, code?: string }>}
+ */
+async function getSiteApplicationsBatch(ids = []) {
+  const cleanIds = [...new Set((Array.isArray(ids) ? ids : []).map((x) => String(x || '').trim()).filter(Boolean))].slice(0, 50);
+  if (cleanIds.length === 0) {
+    return { ok: true, applications: [], missing: [] };
+  }
+
+  try {
+    const params = new URLSearchParams({ ids: cleanIds.join(',') });
+    const data = await requestBotApi(`/api/site-applications?${params.toString()}`, {
+      method: 'GET',
+      headers: {
+        'X-Actor-Type': 'site-service',
+        'X-Actor-Id': 'site',
+      },
+      retries: 0,
+      timeoutMs: 8000,
+    });
+
+    const applications = Array.isArray(data && data.applications) ? data.applications : [];
+    const missing = Array.isArray(data && data.missing) ? data.missing.map((x) => String(x)) : [];
+    return {
+      ok: true,
+      httpStatus: 200,
+      applications,
+      missing,
+    };
+  } catch (err) {
+    const httpStatus = err instanceof BotApiError ? err.statusCode : 503;
+    const details = err instanceof BotApiError && err.details && typeof err.details === 'object' ? err.details : {};
+    return {
+      ok: false,
+      httpStatus,
+      code:
+        (typeof details.code === 'string' && details.code) ||
+        (err instanceof BotApiError && err.errorCategory) ||
+        'BOT_UNREACHABLE',
+      applications: [],
+      missing: [],
+    };
+  }
+}
+
+/**
+ * Tek bir site başvurusunun durumunu sorgular.
+ */
+async function getSiteApplicationStatus(applicationId) {
+  const cleanId = String(applicationId || '').trim();
+  if (!cleanId) {
+    return { ok: false, httpStatus: 400, code: 'INVALID_ID', data: null };
+  }
+  try {
+    const data = await requestBotApi(`/api/site-applications/${encodeURIComponent(cleanId)}`, {
+      method: 'GET',
+      headers: {
+        'X-Actor-Type': 'site-service',
+        'X-Actor-Id': 'site',
+      },
+      retries: 0,
+      timeoutMs: 6000,
+    });
+    return { ok: true, httpStatus: 200, data };
+  } catch (err) {
+    const httpStatus = err instanceof BotApiError ? err.statusCode : 503;
+    const details = err instanceof BotApiError && err.details && typeof err.details === 'object' ? err.details : {};
+    const code =
+      (typeof details.code === 'string' && details.code) ||
+      (err instanceof BotApiError && err.errorCategory) ||
+      'BOT_UNREACHABLE';
+    return {
+      ok: false,
+      httpStatus,
+      code,
+      unknown: httpStatus === 404 && code === 'UNKNOWN_APPLICATION',
+      data: null,
+    };
+  }
+}
+
+/**
+ * Bekleyen bir site başvurusunu geri çeker ve bot tarafındaki Roblox sahiplenmesini bırakır.
+ */
+async function withdrawSiteApplication(applicationId, ownerRef) {
+  const cleanId = String(applicationId || '').trim();
+  try {
+    const data = await requestBotApi(`/api/site-applications/${encodeURIComponent(cleanId)}/withdraw`, {
+      method: 'POST',
+      headers: {
+        'X-Actor-Type': 'site-service',
+        'X-Actor-Id': 'site',
+      },
+      body: { ownerRef: String(ownerRef || '').trim() },
+      retries: 0,
+      timeoutMs: 8000,
+    });
+    return { ok: true, httpStatus: 200, data };
+  } catch (err) {
+    const httpStatus = err instanceof BotApiError ? err.statusCode : 503;
+    const details = err instanceof BotApiError && err.details && typeof err.details === 'object' ? err.details : {};
+    const code =
+      (typeof details.code === 'string' && details.code) ||
+      (err instanceof BotApiError && err.errorCategory) ||
+      'BOT_UNREACHABLE';
+    return {
+      ok: false,
+      httpStatus,
+      code,
+      unknown: httpStatus === 404 && code === 'UNKNOWN_APPLICATION',
+      alreadyDecided: httpStatus === 409 && code === 'ALREADY_DECIDED',
+      currentStatus: details.status || null,
+      data: null,
+    };
+  }
 }
 
 // ============================================================================
@@ -1874,6 +2338,11 @@ async function lookupDirectoryMembers(actorId, ids = [], options = {}) {
 }
 
 module.exports = {
+  BOT_GAMES_CACHE_TTL_MS,
+  BOT_GAMES_STALE_TTL_MS,
+  BOT_GAMES_NEGATIVE_TTL_MS,
+  CAPABILITIES_CACHE_TTL_MS,
+  CAPABILITIES_NEGATIVE_TTL_MS,
   TOP_GAMES_CACHE_TTL_MS,
   SUMMARY_CACHE_TTL_MS,
   DIRECTORY_CACHE_TTL_MS,
@@ -1885,10 +2354,12 @@ module.exports = {
   getLastKnownActiveStats,
   updateActiveStatsCache,
   clearGamesCache,
+  clearCapabilitiesCache,
   clearTopGamesCache,
   clearSummaryCache,
   clearDirectoryCache,
   normalizeServerStatsSummaryPayload,
+  getCapabilities,
   getGames,
   lookupRobloxAccount,
   claimSiteRobloxId,
@@ -1903,6 +2374,10 @@ module.exports = {
   refreshActiveStatsInBackground,
   getRegistrationStatus,
   submitRegistration,
+  submitSiteApplication,
+  getSiteApplicationsBatch,
+  getSiteApplicationStatus,
+  withdrawSiteApplication,
   getHelpStatus,
   searchAdminMembers,
   getAdminMemberDetail,

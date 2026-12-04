@@ -1,0 +1,570 @@
+<%
+  const mode = (typeof wizardMode === 'string' && wizardMode === 'google') ? 'google' : 'discord';
+  const showGender = Boolean(typeof askGender !== 'undefined' ? askGender : (mode === 'discord'));
+  const showConsents = mode === 'google';
+  const safeForm = (typeof formData !== 'undefined' && formData) ? formData : {};
+  const safeErrors = (typeof fieldErrors !== 'undefined' && fieldErrors) ? fieldErrors : {};
+  const activeGames = Array.isArray(gamesList) ? gamesList : [];
+  const selectedSet = new Set(Array.isArray(safeForm.games) ? safeForm.games : []);
+  const activeLang = (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'tr';
+  const langPrefix = activeLang === 'en' ? '/en' : '';
+  const consentsArr = Array.isArray(explicitConsents) ? explicitConsents : [];
+  const consentAObj = consentsArr.find((c) => c.id === 'chat_moderation_review');
+  const consentBObj = consentsArr.find((c) => c.id === 'chat_profile_game_usernames');
+  const consentCObj = consentsArr.find((c) => c.id === 'international_data_transfer');
+  const consentEObj = consentsArr.find((c) => c.id === 'google_application_staff_review');
+  const nameFieldName = mode === 'google' ? 'nickname' : 'name';
+  const nameValue = mode === 'google' ? (safeForm.nickname || '') : (safeForm.name || '');
+  const nameError = mode === 'google' ? (safeErrors.nickname || '') : (safeErrors.name || '');
+  const actionUrl = typeof formAction === 'string' && formAction ? formAction : (mode === 'google' ? '/uye-ol' : '/kayit');
+  const lookupUrl = typeof robloxLookupUrl === 'string' && robloxLookupUrl
+    ? robloxLookupUrl
+    : (mode === 'google' ? '/uye-ol/roblox-kontrol' : '/kayit/roblox-kontrol');
+
+  function pickGameText(obj, fallback) {
+    if (typeof obj === 'string') return obj;
+    if (!obj || typeof obj !== 'object') return fallback || '';
+    return activeLang === 'en' ? (obj.en || obj.tr || fallback || '') : (obj.tr || obj.en || fallback || '');
+  }
+
+  const stepsOrder = [];
+  if (showConsents) stepsOrder.push({ key: 'consents', label: t('googleSignup.step0Label') });
+  stepsOrder.push({ key: 'games', label: t('register.step1') });
+  if (showGender) stepsOrder.push({ key: 'gender', label: t('register.step2') });
+  stepsOrder.push({ key: 'survey', label: t('register.step3') });
+  stepsOrder.push({ key: 'summary', label: t('register.stepSummary') });
+
+  let initialStepKey = stepsOrder[0].key;
+  if (
+    showConsents &&
+    (safeErrors.ageGroup ||
+      safeErrors.parentConsent ||
+      safeErrors.consentKvkk ||
+      safeErrors.consentC ||
+      safeErrors.consentE ||
+      safeErrors.consentRules)
+  ) {
+    initialStepKey = 'consents';
+  } else if (safeErrors.games) {
+    initialStepKey = 'games';
+  } else if (showGender && safeErrors.gender) {
+    initialStepKey = 'gender';
+  } else if (nameError || Object.keys(safeErrors).some((k) => k.startsWith('game_'))) {
+    initialStepKey = 'survey';
+  } else if (mode === 'discord' && !safeErrors.games && selectedSet.size > 0) {
+    if (safeForm.gender === 'male' || safeForm.gender === 'female') {
+      initialStepKey = 'survey';
+    } else if (showGender) {
+      initialStepKey = 'gender';
+    }
+  }
+
+  const initialStepIndex = Math.max(0, stepsOrder.findIndex((s) => s.key === initialStepKey));
+
+  const wizardClientConfig = {
+    mode,
+    askGender: showGender,
+    lang: activeLang,
+    stepsOrder: stepsOrder.map((s) => s.key),
+    initialStepKey,
+    focusFieldId: (typeof focusFieldId !== 'undefined' && focusFieldId) ? focusFieldId : '',
+    maxGames: 4,
+    robloxLookupUrl: lookupUrl,
+    csrfToken: typeof csrfToken === 'string' ? csrfToken : '',
+    games: activeGames.map((g) => ({
+      id: g.id,
+      emoji: g.emoji,
+      name: pickGameText(g.name, g.id),
+      validate: g.validate || { min: 2, max: 32, regex: null },
+      verifier: g.verifier || null,
+    })),
+    i18n: {
+      selectedCountPrefix: t('register.selectedCountPrefix'),
+      robloxCheckBtn: t('register.robloxCheckBtn'),
+      robloxCheckingBtn: t('register.robloxCheckingBtn'),
+      robloxProfileOpen: t('register.robloxProfileOpen'),
+      robloxLookupInvalidQuery: t('register.robloxLookupInvalidQuery'),
+      robloxLookupTempError: t('register.robloxLookupTempError'),
+      robloxLookupWarningBeforeSubmit: t('register.robloxLookupWarningBeforeSubmit'),
+      errUnder13: t('googleSignup.errUnder13'),
+      errAgeRequired: t('googleSignup.errAgeRequired'),
+      errParentConsentRequired: t('googleSignup.errParentConsentRequired'),
+      errKvkkRequired: t('googleSignup.errKvkkRequired'),
+      errTransferRequired: t('googleSignup.errTransferRequired'),
+      errStaffShareRequired: t('googleSignup.errStaffShareRequired'),
+      errRulesRequired: t('googleSignup.errRulesRequired'),
+      errNoGameSelected: t('register.errNoGameSelected'),
+      errSelectGender: t('register.errSelectGender'),
+      errNameLength: mode === 'google' ? t('googleSignup.errNickLength') : t('register.errNameLength'),
+      errNickMention: t('googleSignup.errNickMention'),
+      errNickLink: t('googleSignup.errNickLink'),
+      errGameUsernameRequired: t('register.errGameUsernameRequired'),
+      errGameUsernameLength: t('register.errGameUsernameLength'),
+      errMinecraftUsername: t('register.errMinecraftUsername'),
+      errGameUsernamePattern: t('register.errGameUsernamePattern'),
+      errRobloxVerifyRequired: t('googleSignup.errRobloxVerifyRequired'),
+      genderMale: t('register.genderMale'),
+      genderFemale: t('register.genderFemale'),
+      loaderVerifying: t('register.loaderVerifying'),
+      loaderDesc: t('register.loaderDesc'),
+    },
+  };
+%>
+
+<div
+  class="reg-wizard-root"
+  id="unifiedRegisterWizardRoot"
+  data-wizard-mode="<%= mode %>"
+  data-initial-step="<%= initialStepKey %>"
+>
+  <div id="unifiedRegisterWizardConfig" data-config="<%= JSON.stringify(wizardClientConfig) %>" hidden></div>
+
+  <!-- Ortak Adım Çubuğu -->
+  <div class="register-steps-bar reg-wizard-steps-bar" id="wizardStepperBar" role="tablist" aria-label="<%= t('register.heading').replace(/\{siteName\}/g, '') %>">
+    <% stepsOrder.forEach((step, idx) => { %>
+      <% if (idx > 0) { %><div class="register-step-divider" aria-hidden="true"></div><% } %>
+      <button
+        type="button"
+        class="register-step-item <%= idx === initialStepIndex ? 'is-active' : (idx < initialStepIndex ? 'is-done' : 'is-idle') %>"
+        data-wizard-step-nav="<%= step.key %>"
+        aria-selected="<%= idx === initialStepIndex ? 'true' : 'false' %>"
+      >
+        <span class="register-step-circle"><%= idx < initialStepIndex ? '✓' : String(idx + 1) %></span>
+        <span><%= step.label %></span>
+      </button>
+    <% }); %>
+  </div>
+
+  <% if (typeof gamesFallbackNotice !== 'undefined' && gamesFallbackNotice) { %>
+    <div class="alert alert-info reg-games-fallback-note" role="status">
+      <span aria-hidden="true">ℹ️</span>
+      <div><%= t('register.gamesFallbackNotice') %></div>
+    </div>
+  <% } %>
+
+  <div class="glass-card reg-form-shell">
+    <form
+      id="unifiedRegisterForm"
+      action="<%= actionUrl %>"
+      method="POST"
+      data-wizard-mode="<%= mode %>"
+    >
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="_idempotencyKey" value="<%= typeof idempotencyKey !== 'undefined' ? idempotencyKey : '' %>" />
+      <% if (typeof isReapply !== 'undefined' && isReapply) { %>
+        <input type="hidden" name="isReapply" value="1" />
+      <% } %>
+
+      <% if (showConsents) { %>
+        <!-- ADIM 0 (YALNIZCA GOOGLE): YAŞ VE AYRILMIŞ RIZALAR -->
+        <section class="reg-step-panel" id="wizStepConsents" data-wizard-step-panel="consents" aria-labelledby="wizConsentsHeading">
+          <div class="reg-step-head">
+            <h2 id="wizConsentsHeading" class="reg-step-title"><%= t('googleSignup.step0Title') %></h2>
+            <p class="reg-step-desc"><%= t('googleSignup.step0Desc') %></p>
+          </div>
+
+          <fieldset class="gs-fieldset">
+            <legend class="form-label"><%= t('googleSignup.ageLegend') %></legend>
+            <div class="gs-age-grid" role="radiogroup">
+              <label class="reg-gender-card gs-age-card <%= safeForm.ageGroup === 'under_13' ? 'is-selected' : '' %>">
+                <input type="radio" class="reg-gender-radio" id="age-under-13" name="ageGroup" value="under_13" <%= safeForm.ageGroup === 'under_13' ? 'checked' : '' %> />
+                <span class="reg-card-surface gs-age-surface">
+                  <strong class="gs-age-title"><%= t('googleSignup.ageUnder13') %></strong>
+                  <span class="gs-age-sub"><%= t('googleSignup.ageUnder13Sub') %></span>
+                </span>
+              </label>
+              <label class="reg-gender-card gs-age-card <%= safeForm.ageGroup === '13_17' ? 'is-selected' : '' %>">
+                <input type="radio" class="reg-gender-radio" id="age-13-17" name="ageGroup" value="13_17" <%= safeForm.ageGroup === '13_17' ? 'checked' : '' %> />
+                <span class="reg-card-surface gs-age-surface">
+                  <strong class="gs-age-title"><%= t('googleSignup.age13to17') %></strong>
+                  <span class="gs-age-sub"><%= t('googleSignup.age13to17Sub') %></span>
+                </span>
+              </label>
+              <label class="reg-gender-card gs-age-card <%= safeForm.ageGroup === '18_plus' ? 'is-selected' : '' %>">
+                <input type="radio" class="reg-gender-radio" id="age-18-plus" name="ageGroup" value="18_plus" <%= safeForm.ageGroup === '18_plus' ? 'checked' : '' %> />
+                <span class="reg-card-surface gs-age-surface">
+                  <strong class="gs-age-title"><%= t('googleSignup.age18Plus') %></strong>
+                  <span class="gs-age-sub"><%= t('googleSignup.age18PlusSub') %></span>
+                </span>
+              </label>
+            </div>
+            <div class="reg-field-error" id="wiz-error-age" role="alert" aria-live="polite"><%= safeErrors.ageGroup || '' %></div>
+          </fieldset>
+
+          <div id="wizUnder13Block" class="alert alert-danger gs-under13-box" role="alert" <%= safeForm.ageGroup === 'under_13' ? '' : 'hidden' %>>
+            <span aria-hidden="true">🛑</span>
+            <div>
+              <strong><%= t('googleSignup.under13Title') %></strong>
+              <p class="gs-under13-text"><%= t('googleSignup.errUnder13') %></p>
+            </div>
+          </div>
+
+          <div id="wizParentConsentBox" class="gs-consent-item gs-consent-item--parent" <%= safeForm.ageGroup === '13_17' ? '' : 'hidden' %>>
+            <label class="gs-check-row" for="parentConsentCheck">
+              <input type="checkbox" id="parentConsentCheck" name="parentConsent" value="1" <%= safeForm.parentConsent ? 'checked' : '' %> />
+              <span class="gs-check-copy">
+                <strong><%= t('googleSignup.parentConsentLabel') %></strong>
+                <span class="badge badge-warning badge-xs"><%= t('googleSignup.requiredTag') %></span>
+              </span>
+            </label>
+            <div class="reg-field-error" id="wiz-error-parent" role="alert" aria-live="polite"><%= safeErrors.parentConsent || '' %></div>
+          </div>
+
+          <div class="gs-consents-stack">
+            <h3 class="gs-consents-heading"><%= t('googleSignup.consentsHeading') %></h3>
+
+            <div class="gs-consent-item <%= safeErrors.consentKvkk ? 'has-error' : '' %>">
+              <label class="gs-check-row" for="consentKvkkCheck">
+                <input type="checkbox" id="consentKvkkCheck" name="consent_kvkk_notice" value="1" <%= safeForm.consentKvkk ? 'checked' : '' %> />
+                <span class="gs-check-copy">
+                  <span>
+                    <strong><%= t('googleSignup.consentKvkkLabel') %></strong>
+                    <span class="badge badge-primary badge-xs"><%= t('googleSignup.requiredTag') %></span>
+                  </span>
+                  <a href="<%= langPrefix %>/yasal/kvkk-aydinlatma" target="_blank" rel="noopener noreferrer" class="gs-doc-link"><%= t('googleSignup.readDocument') %> ↗</a>
+                </span>
+              </label>
+              <div class="reg-field-error" id="wiz-error-kvkk" role="alert"><%= safeErrors.consentKvkk || '' %></div>
+            </div>
+
+            <% if (consentCObj) { %>
+              <div class="gs-consent-item <%= safeErrors.consentC ? 'has-error' : '' %>">
+                <label class="gs-check-row" for="consentCCheck">
+                  <input type="checkbox" id="consentCCheck" name="consent_international_data_transfer" value="1" <%= safeForm.consentC ? 'checked' : '' %> />
+                  <span class="gs-check-copy">
+                    <span>
+                      <strong><%= consentCObj.code %>: <%= consentCObj.title %></strong>
+                      <span class="badge badge-primary badge-xs"><%= t('googleSignup.requiredForAccountTag') %></span>
+                    </span>
+                    <span class="gs-consent-summary"><%= consentCObj.summary %></span>
+                    <a href="<%= langPrefix %>/yasal/acik-riza" target="_blank" rel="noopener noreferrer" class="gs-doc-link"><%= t('googleSignup.readConsentDoc') %> ↗</a>
+                  </span>
+                </label>
+                <div class="reg-field-error" id="wiz-error-c" role="alert"><%= safeErrors.consentC || '' %></div>
+              </div>
+            <% } %>
+
+            <% if (consentEObj) { %>
+              <div class="gs-consent-item <%= safeErrors.consentE ? 'has-error' : '' %>">
+                <label class="gs-check-row" for="consentECheck">
+                  <input type="checkbox" id="consentECheck" name="consent_google_application_staff_review" value="1" <%= safeForm.consentE ? 'checked' : '' %> />
+                  <span class="gs-check-copy">
+                    <span>
+                      <strong><%= consentEObj.code %>: <%= consentEObj.title %></strong>
+                      <span class="badge badge-primary badge-xs"><%= t('googleSignup.requiredForAccountTag') %></span>
+                    </span>
+                    <span class="gs-consent-summary"><%= consentEObj.summary %></span>
+                    <a href="<%= langPrefix %>/yasal/acik-riza" target="_blank" rel="noopener noreferrer" class="gs-doc-link"><%= t('googleSignup.readConsentDoc') %> ↗</a>
+                  </span>
+                </label>
+                <div class="reg-field-error" id="wiz-error-e" role="alert"><%= safeErrors.consentE || '' %></div>
+              </div>
+            <% } %>
+
+            <% if (consentAObj) { %>
+              <div class="gs-consent-item">
+                <label class="gs-check-row" for="consentACheck">
+                  <input type="checkbox" id="consentACheck" name="consent_chat_moderation_review" value="1" <%= safeForm.consentA ? 'checked' : '' %> />
+                  <span class="gs-check-copy">
+                    <span>
+                      <strong><%= consentAObj.code %>: <%= consentAObj.title %></strong>
+                      <span class="badge badge-neutral badge-xs"><%= t('googleSignup.optionalTag') %></span>
+                    </span>
+                    <span class="gs-consent-summary"><%= consentAObj.summary %></span>
+                    <a href="<%= langPrefix %>/yasal/acik-riza" target="_blank" rel="noopener noreferrer" class="gs-doc-link"><%= t('googleSignup.readConsentDoc') %> ↗</a>
+                  </span>
+                </label>
+              </div>
+            <% } %>
+
+            <% if (consentBObj) { %>
+              <div class="gs-consent-item">
+                <label class="gs-check-row" for="consentBCheck">
+                  <input type="checkbox" id="consentBCheck" name="consent_chat_profile_game_usernames" value="1" <%= safeForm.consentB ? 'checked' : '' %> />
+                  <span class="gs-check-copy">
+                    <span>
+                      <strong><%= consentBObj.code %>: <%= consentBObj.title %></strong>
+                      <span class="badge badge-neutral badge-xs"><%= t('googleSignup.optionalTag') %></span>
+                    </span>
+                    <span class="gs-consent-summary"><%= consentBObj.summary %></span>
+                    <a href="<%= langPrefix %>/yasal/acik-riza" target="_blank" rel="noopener noreferrer" class="gs-doc-link"><%= t('googleSignup.readConsentDoc') %> ↗</a>
+                  </span>
+                </label>
+              </div>
+            <% } %>
+
+            <div class="gs-consent-item <%= safeErrors.consentRules ? 'has-error' : '' %>">
+              <label class="gs-check-row" for="consentRulesCheck">
+                <input type="checkbox" id="consentRulesCheck" name="consent_general_rules" value="1" <%= safeForm.consentRules ? 'checked' : '' %> />
+                <span class="gs-check-copy">
+                  <span>
+                    <strong><%= t('googleSignup.consentRulesLabel') %></strong>
+                    <span class="badge badge-primary badge-xs"><%= t('googleSignup.requiredTag') %></span>
+                  </span>
+                  <a href="<%= langPrefix %>/kurallar" target="_blank" rel="noopener noreferrer" class="gs-doc-link"><%= t('googleSignup.readRules') %> ↗</a>
+                </span>
+              </label>
+              <div class="reg-field-error" id="wiz-error-rules" role="alert"><%= safeErrors.consentRules || '' %></div>
+            </div>
+          </div>
+
+          <div class="reg-step-nav reg-step-nav--end" data-js-only hidden>
+            <button type="button" class="btn btn-primary btn-lg" data-wizard-next="consents">
+              <span><%= t('register.btnNext') %></span>
+            </button>
+          </div>
+        </section>
+      <% } %>
+
+      <!-- ADIM: OYUN SEÇİMİ (ORTAK) -->
+      <section class="reg-step-panel" id="step1-games" data-wizard-step-panel="games" aria-labelledby="wizGamesHeading">
+        <div class="reg-step-head">
+          <h2 id="wizGamesHeading" class="reg-step-title"><%= t('register.step1Title') %></h2>
+          <p class="reg-step-desc"><%= t('register.step1Desc') %></p>
+        </div>
+
+        <div class="reg-games-grid" role="group" aria-labelledby="wizGamesHeading">
+          <% activeGames.forEach((game) => {
+               const isChecked = selectedSet.has(game.id);
+               const gameTitle = pickGameText(game.name, game.id);
+          %>
+            <label class="reg-game-card <%= isChecked ? 'is-selected' : '' %>" data-wizard-game-card="<%= game.id %>">
+              <input
+                type="checkbox"
+                class="reg-game-checkbox"
+                id="game-check-<%= game.id %>"
+                name="games"
+                value="<%= game.id %>"
+                <%= isChecked ? 'checked' : '' %>
+              />
+              <span class="reg-card-surface">
+                <span class="reg-game-selected-badge" aria-hidden="true"><span>✅</span><span><%= t('register.selectedBadge') %></span></span>
+                <span class="reg-game-emoji" aria-hidden="true"><%= game.emoji || '🎮' %></span>
+                <span class="reg-game-title"><%= gameTitle %></span>
+              </span>
+            </label>
+          <% }); %>
+        </div>
+
+        <div class="reg-step-status-row">
+          <span id="wizSelectedGamesCount" class="reg-selected-counter">
+            <%= t('register.selectedCountPrefix') %> <strong><%= selectedSet.size %></strong> / 4
+          </span>
+        </div>
+
+        <div class="reg-field-error" id="wiz-error-games" role="alert" aria-live="polite"><%= safeErrors.games || '' %></div>
+
+        <div class="reg-step-nav <%= showConsents ? '' : 'reg-step-nav--end' %>" data-js-only hidden>
+          <% if (showConsents) { %>
+            <button type="button" class="btn btn-secondary" data-wizard-prev="games"><span><%= t('register.btnPrev') %></span></button>
+          <% } %>
+          <button type="button" class="btn btn-primary btn-lg" data-wizard-next="games"><span><%= t('register.btnNext') %></span></button>
+        </div>
+      </section>
+
+      <% if (showGender) { %>
+        <!-- ADIM: CİNSİYET (DISCORD HER ZAMAN; GOOGLE GOOGLE_SIGNUP_ASK_GENDER=true İSE) -->
+        <section class="reg-step-panel" id="step2-gender" data-wizard-step-panel="gender" aria-labelledby="wizGenderHeading">
+          <div class="reg-step-head">
+            <h2 id="wizGenderHeading" class="reg-step-title"><%= t('register.step2Title') %></h2>
+            <p class="reg-step-desc"><%= t('register.step2Desc') %></p>
+          </div>
+
+          <div class="reg-gender-grid" role="radiogroup" aria-labelledby="wizGenderHeading">
+            <label class="reg-gender-card <%= safeForm.gender === 'male' ? 'is-selected' : '' %>">
+              <input
+                type="radio"
+                class="reg-gender-radio"
+                id="gender-male"
+                name="gender"
+                value="male"
+                <%= safeForm.gender === 'male' ? 'checked' : '' %>
+              />
+              <span class="reg-card-surface reg-gender-surface">
+                <span class="reg-gender-emoji" aria-hidden="true">👦</span>
+                <span class="reg-gender-title"><%= t('register.genderMale') %></span>
+              </span>
+            </label>
+
+            <label class="reg-gender-card <%= safeForm.gender === 'female' ? 'is-selected' : '' %>">
+              <input
+                type="radio"
+                class="reg-gender-radio"
+                id="gender-female"
+                name="gender"
+                value="female"
+                <%= safeForm.gender === 'female' ? 'checked' : '' %>
+              />
+              <span class="reg-card-surface reg-gender-surface">
+                <span class="reg-gender-emoji" aria-hidden="true">👧</span>
+                <span class="reg-gender-title"><%= t('register.genderFemale') %></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="reg-field-error" id="wiz-error-gender" role="alert" aria-live="polite"><%= safeErrors.gender || '' %></div>
+
+          <div class="reg-step-nav" data-js-only hidden>
+            <button type="button" class="btn btn-secondary" data-wizard-prev="gender"><span><%= t('register.btnPrev') %></span></button>
+            <button type="button" class="btn btn-primary btn-lg" data-wizard-next="gender"><span><%= t('register.btnNext') %></span></button>
+          </div>
+        </section>
+      <% } %>
+
+      <!-- ADIM: ANKET — AD / TAKMA AD VE OYUN KULLANICI ADLARI (ORTAK) -->
+      <section class="reg-step-panel" id="step3-survey" data-wizard-step-panel="survey" aria-labelledby="wizSurveyHeading">
+        <div class="reg-step-head">
+          <h2 id="wizSurveyHeading" class="reg-step-title">
+            <%= mode === 'google' ? t('googleSignup.step2Title') : t('register.step3Title') %>
+          </h2>
+          <p class="reg-step-desc">
+            <%= mode === 'google' ? t('googleSignup.step2Desc') : t('register.step3Desc') %>
+          </p>
+        </div>
+
+        <div class="form-group reg-survey-group <%= nameError ? 'has-error' : '' %>">
+          <div class="reg-label-row">
+            <label class="form-label" for="regName">
+              <%= mode === 'google' ? t('googleSignup.nicknameLabel') : t('register.labelName') %>
+            </label>
+            <span class="reg-char-counter" id="wizNameCounter"><%= nameValue.length %>/32</span>
+          </div>
+          <input
+            type="text"
+            id="regName"
+            name="<%= nameFieldName %>"
+            class="form-control"
+            placeholder="<%= mode === 'google' ? t('googleSignup.nicknamePlaceholder') : t('register.placeholderName') %>"
+            value="<%= nameValue %>"
+            minlength="2"
+            maxlength="32"
+            autocomplete="nickname"
+          />
+          <div class="form-text"><%= mode === 'google' ? t('googleSignup.nicknameHelp') : t('register.helpName') %></div>
+          <div class="reg-field-error" id="wiz-error-name" role="alert" aria-live="polite"><%= nameError %></div>
+        </div>
+
+        <div class="reg-game-fields-wrap" id="wizGameFieldsContainer">
+          <h3 class="reg-game-fields-heading"><%= t('register.gamesUsernamesHeading') %></h3>
+          <% activeGames.forEach((game) => {
+               const minLen = (game.validate && game.validate.min) || 2;
+               const maxLen = (game.validate && game.validate.max) || 32;
+               const regexRule = (game.validate && game.validate.regex) || '';
+               const fieldVal = (safeForm.usernames && safeForm.usernames[game.id]) || '';
+               const fieldErr = safeErrors['game_' + game.id] || '';
+               const labelText = pickGameText(game.usernameLabel, pickGameText(game.name, game.id));
+               const placeholderText = pickGameText(game.usernamePlaceholder, '');
+               const isRoblox = game.verifier === 'roblox';
+          %>
+            <div
+              class="form-group reg-game-field <%= fieldErr ? 'has-error' : '' %>"
+              id="game-field-<%= game.id %>"
+              data-wizard-game-field="<%= game.id %>"
+              data-min="<%= minLen %>"
+              data-max="<%= maxLen %>"
+              data-regex="<%= regexRule %>"
+              data-verifier="<%= game.verifier || '' %>"
+            >
+              <div class="reg-label-row">
+                <label class="form-label" for="username-<%= game.id %>">
+                  <span aria-hidden="true"><%= game.emoji || '🎮' %></span>
+                  <span><%= labelText %></span>
+                </label>
+                <span class="reg-char-counter" id="wiz-counter-<%= game.id %>"><%= fieldVal.length %>/<%= maxLen %></span>
+              </div>
+
+              <div class="<%= isRoblox ? 'reg-input-with-action' : '' %>">
+                <input
+                  type="text"
+                  id="username-<%= game.id %>"
+                  name="usernames[<%= game.id %>]"
+                  class="form-control reg-game-username-input"
+                  value="<%= fieldVal %>"
+                  placeholder="<%= placeholderText %>"
+                  data-game-id="<%= game.id %>"
+                  maxlength="<%= maxLen %>"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <% if (isRoblox) { %>
+                  <button type="button" id="wizBtnRobloxLookup" class="btn btn-secondary reg-lookup-btn" data-js-only hidden>
+                    <span><%= t('register.robloxCheckBtn') %></span>
+                  </button>
+                <% } %>
+              </div>
+
+              <div class="reg-field-error" id="wiz-error-game-<%= game.id %>" role="alert" aria-live="polite"><%= fieldErr %></div>
+
+              <% if (isRoblox) { %>
+                <div id="wizRobloxLookupCard" class="reg-lookup-card" hidden aria-live="polite"></div>
+              <% } %>
+            </div>
+          <% }); %>
+        </div>
+
+        <div id="wizRobloxPreSubmitWarning" class="alert alert-warning" hidden role="alert"></div>
+
+        <div class="reg-step-nav" data-js-only hidden>
+          <button type="button" class="btn btn-secondary" data-wizard-prev="survey"><span><%= t('register.btnPrev') %></span></button>
+          <button type="button" class="btn btn-primary btn-lg" data-wizard-next="survey"><span><%= t('register.btnNext') %></span></button>
+        </div>
+      </section>
+
+      <!-- ADIM: ÖZET VE GÖNDER (ORTAK) -->
+      <section class="reg-step-panel" id="step4-summary" data-wizard-step-panel="summary" aria-labelledby="wizSummaryHeading">
+        <div class="reg-step-head">
+          <h2 id="wizSummaryHeading" class="reg-step-title">
+            <%= mode === 'google' ? t('googleSignup.step3Title') : t('register.summaryTitle') %>
+          </h2>
+          <p class="reg-step-desc">
+            <%= mode === 'google' ? t('googleSignup.step3Desc') : t('register.summaryDesc') %>
+          </p>
+        </div>
+
+        <div class="glass-card gs-summary-card">
+          <div class="gs-summary-display-box">
+            <span class="register-meta-label"><%= t('googleSignup.summaryDisplayLabel') %></span>
+            <div class="gs-summary-display-name" id="wizSummaryDisplayName">
+              <%= nameValue || '—' %><%= (selectedSet.has('roblox') && safeForm.usernames && safeForm.usernames.roblox) ? (' | ' + safeForm.usernames.roblox) : '' %>
+            </div>
+          </div>
+
+          <% if (showGender) { %>
+            <div class="gs-summary-section" id="wizSummaryGenderBlock">
+              <span class="register-meta-label"><%= t('register.step2') %></span>
+              <div class="register-meta-value" id="wizSummaryGenderValue">
+                <%= safeForm.gender === 'male' ? t('register.genderMale') : (safeForm.gender === 'female' ? t('register.genderFemale') : '—') %>
+              </div>
+            </div>
+          <% } %>
+
+          <div class="gs-summary-section">
+            <span class="register-meta-label"><%= t('googleSignup.summaryGamesLabel') %></span>
+            <ul class="reg-games-summary-list" id="wizSummaryGamesList"></ul>
+          </div>
+
+          <div class="gs-summary-privacy-note">
+            <span aria-hidden="true">🔒</span>
+            <span><%= mode === 'google' ? t('googleSignup.summaryStaffReviewNote') : t('register.rulesNote') %></span>
+          </div>
+        </div>
+
+        <div class="register-form-footer">
+          <button type="button" class="btn btn-secondary" data-wizard-prev="summary" data-js-only hidden>
+            <span><%= t('register.btnPrev') %></span>
+          </button>
+          <button
+            type="submit"
+            id="wizBtnSubmit"
+            class="btn btn-primary btn-lg reg-submit-btn"
+            data-ui-fx="confirm"
+            data-submitting-text="<%= mode === 'google' ? t('googleSignup.btnSubmitting') : t('register.btnSubmitting') %>"
+          >
+            <span class="reg-btn-spinner" hidden aria-hidden="true"></span>
+            <span class="reg-submit-label"><%= mode === 'google' ? t('googleSignup.btnSubmit') : t('register.btnSubmit') %></span>
+          </button>
+        </div>
+      </section>
+    </form>
+  </div>
+</div>

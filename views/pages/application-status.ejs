@@ -1,0 +1,344 @@
+<%- include('../layouts/header') %>
+
+<%
+  const activeLang = (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'tr';
+  const localeTag = activeLang === 'en' ? 'en-US' : 'tr-TR';
+  const m = (typeof member !== 'undefined' && member) ? member : {};
+  const st = String(m.status || 'pending');
+  const gamesArr = Array.isArray(enrichedGames) ? enrichedGames : [];
+  const submittedStr = m.submittedAt
+    ? new Date(m.submittedAt).toLocaleString(localeTag, { dateStyle: 'medium', timeStyle: 'short' })
+    : '—';
+  const decidedStr = m.decidedAt
+    ? new Date(m.decidedAt).toLocaleString(localeTag, { dateStyle: 'medium', timeStyle: 'short' })
+    : '';
+  const nextApplyStr = m.nextApplyAt
+    ? new Date(m.nextApplyAt).toLocaleString(localeTag, { dateStyle: 'medium', timeStyle: 'short' })
+    : '';
+  const outboxState = m.outboxState || 'sent';
+  const isOutboxQueued = st === 'pending' && outboxState === 'queued';
+  const isOutboxFailed = st === 'pending' && outboxState === 'failed';
+  const rejectCount = Number(m.rejectCount) || 0;
+  const maxRejectionsReached = Boolean(typeof isMaxRejectionsReached !== 'undefined' && isMaxRejectionsReached);
+  const canReapplyNow = Boolean(typeof canReapply !== 'undefined' && canReapply);
+  const hasReauth = Boolean(typeof deleteReauthValid !== 'undefined' && deleteReauthValid);
+
+  function pickGameText(obj, fallback) {
+    if (typeof obj === 'string') return obj;
+    if (!obj || typeof obj !== 'object') return fallback || '';
+    return activeLang === 'en' ? (obj.en || obj.tr || fallback || '') : (obj.tr || obj.en || fallback || '');
+  }
+
+  const statusClientCfg = {
+    status: st,
+    outboxState,
+    pollUrl: '/api/basvuru-durumu',
+    pollMs: 10000,
+    nextApplyAt: m.nextApplyAt || null,
+    i18n: {
+      withdrawConfirmTitle: t('appStatus.withdrawConfirmTitle'),
+      withdrawConfirmMessage: t('appStatus.withdrawConfirmMessage'),
+      withdrawConfirmBtn: t('appStatus.btnWithdraw'),
+      cancelBtn: t('common.cancel'),
+      approvedTitle: t('appStatus.approvedWelcomeTitle'),
+      approvedDesc: t('appStatus.approvedWelcomeDesc'),
+      countdownPrefix: t('appStatus.cooldownRemainingPrefix'),
+    },
+  };
+%>
+
+<div
+  class="register-page-container app-status-container"
+  id="applicationStatusRoot"
+  data-status-config="<%= JSON.stringify(statusClientCfg) %>"
+>
+  <div class="register-header-block">
+    <span class="badge badge-primary register-top-badge"><%= t('appStatus.badgeTop') %></span>
+    <h1 class="register-main-heading"><%= t('appStatus.pageHeading') %></h1>
+    <p class="register-main-subheading"><%= t('appStatus.pageSubheading') %></p>
+  </div>
+
+  <% if (typeof statusFlash !== 'undefined' && statusFlash && statusFlash.text) { %>
+    <div class="alert alert-<%= statusFlash.type || 'info' %>" role="status">
+      <span aria-hidden="true"><%= statusFlash.type === 'danger' ? '🛑' : (statusFlash.type === 'warning' ? '⚠️' : 'ℹ️') %></span>
+      <div><%= statusFlash.text %></div>
+    </div>
+  <% } %>
+
+  <!-- Onay geldiğinde yumuşak geçiş kartı (JS tarafından görünür yapılır) -->
+  <div id="appStatusApprovedCard" class="glass-card register-status-card register-status-card--approved" hidden role="status">
+    <div class="register-status-head">
+      <div class="register-status-icon register-status-icon--approved">🎉</div>
+      <div>
+        <div class="register-badge-row">
+          <span class="badge badge-success"><%= t('appStatus.approvedBadge') %></span>
+        </div>
+        <h2 class="register-status-title" id="appStatusApprovedTitle"><%= t('appStatus.approvedWelcomeTitle') %></h2>
+      </div>
+    </div>
+    <p class="register-status-desc"><%= t('appStatus.approvedWelcomeDesc') %></p>
+    <div class="register-status-actions">
+      <a href="/" class="btn btn-primary"><span><%= t('nav.home') %></span></a>
+      <a href="/profil" class="btn btn-secondary"><span><%= t('nav.profile') %></span></a>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       DURUM 1: PENDING (Başvuru inceleniyor)
+       ================================================================ -->
+  <% if (st === 'pending') { %>
+    <div class="glass-card register-status-card register-status-card--pending" id="appStatusPendingCard">
+      <div class="app-status-pending-hero">
+        <div class="app-status-orbital" aria-hidden="true">
+          <span class="app-status-orbital-ring app-status-orbital-ring--outer"></span>
+          <span class="app-status-orbital-ring app-status-orbital-ring--inner"></span>
+          <span class="app-status-orbital-core">🕒</span>
+        </div>
+        <div>
+          <div class="register-badge-row">
+            <span class="badge badge-warning"><%= t('appStatus.pendingBadge') %></span>
+            <% if (isOutboxQueued) { %>
+              <span class="badge badge-info"><%= t('appStatus.outboxQueuedBadge') %></span>
+            <% } else if (isOutboxFailed) { %>
+              <span class="badge badge-danger"><%= t('appStatus.outboxFailedBadge') %></span>
+            <% } %>
+          </div>
+          <h2 class="register-status-title"><%= t('appStatus.pendingTitle') %></h2>
+        </div>
+      </div>
+
+      <% if (isOutboxQueued) { %>
+        <div class="alert alert-info app-status-delivery-note" role="status">
+          <span aria-hidden="true">📨</span>
+          <div>
+            <strong><%= t('appStatus.outboxQueuedTitle') %></strong>
+            <p class="app-status-delivery-sub"><%= t('appStatus.outboxQueuedDesc') %></p>
+          </div>
+        </div>
+      <% } else if (isOutboxFailed) { %>
+        <div class="alert alert-danger app-status-delivery-note" role="alert">
+          <span aria-hidden="true">⚠️</span>
+          <div>
+            <strong><%= t('appStatus.outboxFailedTitle') %></strong>
+            <p class="app-status-delivery-sub"><%= t('appStatus.outboxFailedDesc') %></p>
+            <form method="POST" action="/basvuru-durumu/tekrar-gonder" class="app-status-inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button type="submit" class="btn btn-primary btn-sm" data-ui-fx="confirm">
+                <span><%= t('appStatus.btnResend') %></span>
+              </button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+
+      <p class="register-status-desc"><%= t('appStatus.pendingDesc') %></p>
+
+      <!-- Başvuru Özeti -->
+      <div class="glass-card register-summary-box">
+        <div class="app-status-meta-grid">
+          <div>
+            <span class="register-meta-label"><%= t('appStatus.summaryNickname') %></span>
+            <div class="register-meta-value"><%= m.nickname || '—' %></div>
+          </div>
+          <div>
+            <span class="register-meta-label"><%= t('appStatus.summaryAccountPreview') %></span>
+            <div class="register-meta-value"><%= m.displayName || m.nickname || '—' %></div>
+          </div>
+          <div>
+            <span class="register-meta-label"><%= t('appStatus.summarySubmittedAt') %></span>
+            <div class="register-meta-value"><%= submittedStr %></div>
+          </div>
+        </div>
+
+        <% if (gamesArr.length > 0) { %>
+          <div class="reg-summary-games-block">
+            <span class="register-meta-label"><%= t('appStatus.summaryGames') %></span>
+            <ul class="reg-games-summary-list">
+              <% gamesArr.forEach((item) => { %>
+                <li class="reg-games-summary-item">
+                  <span class="reg-summary-game-label">
+                    <span aria-hidden="true"><%= item.emoji || '🎮' %></span>
+                    <strong><%= pickGameText(item.name, item.id) %></strong>
+                  </span>
+                  <code class="reg-summary-game-user"><%= item.username %></code>
+                </li>
+              <% }); %>
+            </ul>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="register-status-actions">
+        <form method="POST" action="/basvuru-durumu/geri-cek" id="appWithdrawForm">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="button" id="btnWithdrawApplication" class="btn btn-secondary">
+            <span><%= t('appStatus.btnWithdraw') %></span>
+          </button>
+        </form>
+        <a href="#hesap-sil" class="btn btn-danger-outline btn-sm">
+          <span><%= t('appStatus.btnDeleteAccount') %></span>
+        </a>
+        <span class="register-pending-note" id="appStatusPollHint"><%= t('appStatus.autoPollNote') %></span>
+      </div>
+    </div>
+
+  <!-- ================================================================
+       DURUM 2: REJECTED (Başvuru reddedildi)
+       ================================================================ -->
+  <% } else if (st === 'rejected') { %>
+    <div class="glass-card register-status-card register-status-card--rejected" id="appStatusRejectedCard">
+      <div class="register-status-head">
+        <div class="register-status-icon register-status-icon--rejected">✖️</div>
+        <div>
+          <div class="register-badge-row">
+            <span class="badge badge-danger"><%= t('appStatus.rejectedBadge') %></span>
+          </div>
+          <h2 class="register-status-title"><%= t('appStatus.rejectedTitle') %></h2>
+        </div>
+      </div>
+
+      <p class="register-status-desc"><%= t('appStatus.rejectedDesc') %></p>
+
+      <!-- Yetkili Notu (Red Sebebi) -->
+      <div class="app-status-staff-note-box">
+        <span class="app-status-staff-note-label"><%= t('appStatus.staffNoteLabel') %></span>
+        <p class="app-status-staff-note-text"><%= m.rejectionReason || t('appStatus.noReasonFallback') %></p>
+        <% if (decidedStr) { %>
+          <div class="app-status-staff-note-time"><%= decidedStr %></div>
+        <% } %>
+      </div>
+
+      <% if (maxRejectionsReached) { %>
+        <div class="alert alert-warning" role="note">
+          <span aria-hidden="true">🛡️</span>
+          <div>
+            <strong><%= t('appStatus.maxRejectTitle') %></strong>
+            <p class="app-status-delivery-sub"><%= t('appStatus.maxRejectDesc') %></p>
+          </div>
+        </div>
+        <div class="register-status-actions">
+          <a href="/bildir" class="btn btn-primary"><span><%= t('googleAuth.btnReportLink') %></span></a>
+          <a href="/yasal/kvkk-basvuru" class="btn btn-secondary"><span><%= t('googleAuth.btnLegalAppeal') %></span></a>
+          <a href="#hesap-sil" class="btn btn-danger-outline btn-sm"><span><%= t('appStatus.btnDeleteAccount') %></span></a>
+        </div>
+      <% } else { %>
+        <% if (!canReapplyNow && nextApplyStr) { %>
+          <div class="alert alert-info" role="status">
+            <span aria-hidden="true">⏳</span>
+            <div>
+              <span><%= t('appStatus.cooldownWaitDesc').replace('{time}', nextApplyStr) %></span>
+              <span id="appStatusCooldownLive" class="app-status-cooldown-live"></span>
+            </div>
+          </div>
+        <% } %>
+        <div class="register-status-actions">
+          <% if (canReapplyNow) { %>
+            <a href="/basvuru-durumu/yeniden-basvur" class="btn btn-primary" data-ui-fx="confirm">
+              <span><%= t('appStatus.btnReapply') %></span>
+            </a>
+          <% } else { %>
+            <button type="button" class="btn btn-primary" disabled aria-disabled="true">
+              <span><%= t('appStatus.btnReapply') %></span>
+            </button>
+          <% } %>
+          <a href="#hesap-sil" class="btn btn-danger-outline btn-sm"><span><%= t('appStatus.btnDeleteAccount') %></span></a>
+        </div>
+      <% } %>
+    </div>
+
+  <!-- ================================================================
+       DURUM 3: EXPIRED (30 gün doldu)
+       ================================================================ -->
+  <% } else if (st === 'expired') { %>
+    <div class="glass-card register-status-card register-status-card--pending" id="appStatusExpiredCard">
+      <div class="register-status-head">
+        <div class="register-status-icon register-status-icon--pending">⌛</div>
+        <div>
+          <div class="register-badge-row">
+            <span class="badge badge-neutral"><%= t('appStatus.expiredBadge') %></span>
+          </div>
+          <h2 class="register-status-title"><%= t('appStatus.expiredTitle') %></h2>
+        </div>
+      </div>
+      <p class="register-status-desc"><%= t('appStatus.expiredDesc') %></p>
+      <div class="register-status-actions">
+        <a href="/basvuru-durumu/yeniden-basvur" class="btn btn-primary" data-ui-fx="confirm">
+          <span><%= t('appStatus.btnReapply') %></span>
+        </a>
+        <a href="#hesap-sil" class="btn btn-danger-outline btn-sm"><span><%= t('appStatus.btnDeleteAccount') %></span></a>
+      </div>
+    </div>
+
+  <!-- ================================================================
+       DURUM 4: WITHDRAWN (Başvuru geri çekildi)
+       ================================================================ -->
+  <% } else { %>
+    <div class="glass-card register-status-card" id="appStatusWithdrawnCard">
+      <div class="register-status-head">
+        <div class="register-status-icon">↩️</div>
+        <div>
+          <div class="register-badge-row">
+            <span class="badge badge-neutral"><%= t('appStatus.withdrawnBadge') %></span>
+          </div>
+          <h2 class="register-status-title"><%= t('appStatus.withdrawnTitle') %></h2>
+        </div>
+      </div>
+      <p class="register-status-desc"><%= t('appStatus.withdrawnDesc') %></p>
+      <div class="register-status-actions">
+        <a href="/basvuru-durumu/yeniden-basvur" class="btn btn-primary" data-ui-fx="confirm">
+          <span><%= t('appStatus.btnReapply') %></span>
+        </a>
+        <a href="#hesap-sil" class="btn btn-danger-outline btn-sm"><span><%= t('appStatus.btnDeleteAccount') %></span></a>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- ================================================================
+       HESABIMI SİL BÖLÜMÜ (Güvenli Yeniden Doğrulama + İsim Onayı)
+       ================================================================ -->
+  <section class="glass-card app-status-delete-card" id="hesap-sil" aria-labelledby="appDeleteHeading">
+    <h2 id="appDeleteHeading" class="app-status-delete-title">🗑️ <%= t('appStatus.btnDeleteAccount') %></h2>
+    <p class="app-status-delete-desc"><%= t('appStatus.deleteAccountDesc') %></p>
+
+    <% if (typeof deleteError !== 'undefined' && deleteError) { %>
+      <div class="alert alert-danger" role="alert">
+        <span aria-hidden="true">🛑</span>
+        <div><%= deleteError %></div>
+      </div>
+    <% } %>
+
+    <% if (!hasReauth) { %>
+      <div class="app-status-delete-step">
+        <p class="form-text"><%= t('googleProfile.deleteStep1Desc') %></p>
+        <% if (typeof googleAuthEnabled === 'undefined' || googleAuthEnabled) { %>
+          <a href="/auth/google?purpose=reauth_delete" class="btn btn-secondary btn-sm">
+            <span>🔐 <%= t('googleProfile.btnReauthGoogle') %></span>
+          </a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <form method="POST" action="/basvuru-durumu/hesap-sil" class="app-status-delete-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="form-group">
+          <label class="form-label" for="confirmDeleteName">
+            <%= t('googleProfile.deleteStep2Label').replace('{name}', m.displayName || m.nickname || '') %>
+          </label>
+          <input
+            type="text"
+            id="confirmDeleteName"
+            name="confirmDisplayName"
+            class="form-control"
+            placeholder="<%= m.displayName || m.nickname || '' %>"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-danger btn-sm">
+          <span><%= t('googleProfile.btnDeleteAccount') %></span>
+        </button>
+      </form>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../layouts/footer', { isApplicationStatusPage: true }) %>

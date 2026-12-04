@@ -33,6 +33,8 @@ function computeAssetVersion(baseVersion = '2.2.0', publicDirOverride = null) {
       'js/admin-legal.js',
       'js/admin-site-warn.js',
       'js/warning-notices.js',
+      'js/register-wizard.js',
+      'js/application-status.js',
       'js/google-signup.js',
       'js/profile-google.js',
       'js/servers-carousel.js',

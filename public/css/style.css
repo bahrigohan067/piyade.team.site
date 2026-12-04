@@ -14581,3 +14581,241 @@ body.is-chat-fullscreen .cookie-notice-bar {
 #trimUnsupportedBanner[hidden] {
   display: none !important;
 }
+
+/* ============================================================================
+ * BİRLEŞİK KAYIT SİHİRBAZI VE GOOGLE BAŞVURU DURUM EKRANLARI
+ * (Tüm renkler yalnızca theme.css değişkenlerinden okunur)
+ * ============================================================================ */
+.register-login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+
+.reg-games-fallback-note {
+  margin-bottom: 1rem;
+  font-size: 0.88rem;
+}
+
+.reg-error-code-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.25rem 0 1.1rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.reg-error-code-pill code {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.reg-staff-hint {
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.86rem;
+}
+
+.app-status-container {
+  max-width: 780px;
+}
+
+.app-status-pending-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.app-status-orbital {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-status-orbital-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.app-status-orbital-ring--outer {
+  border-top-color: var(--accent-primary);
+  border-right-color: var(--accent-secondary);
+  animation: appOrbitalSpin 5.5s linear infinite;
+}
+
+.app-status-orbital-ring--inner {
+  inset: 8px;
+  border-bottom-color: var(--accent-primary);
+  border-left-color: var(--border-hover);
+  animation: appOrbitalSpin 3.8s linear infinite reverse;
+}
+
+.app-status-orbital-core {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+@keyframes appOrbitalSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-status-orbital-ring--outer,
+  .app-status-orbital-ring--inner {
+    animation: none;
+  }
+}
+
+.app-status-delivery-note {
+  margin-bottom: 1rem;
+}
+
+.app-status-delivery-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.app-status-inline-form {
+  margin-top: 0.65rem;
+}
+
+.app-status-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.app-status-staff-note-box {
+  margin: 1rem 0 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-hover);
+  border-left: 3px solid var(--color-danger);
+}
+
+.app-status-staff-note-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.app-status-staff-note-text {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.app-status-staff-note-time {
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.app-status-cooldown-live {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.app-status-delete-card {
+  margin-top: 1.5rem;
+  padding: 1.35rem 1.5rem;
+  border-color: var(--border-color);
+}
+
+.app-status-delete-title {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.app-status-delete-desc {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.app-status-delete-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 420px;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.btn-danger-outline:hover {
+  background: var(--color-danger-light);
+}
+
+.register-status-card--rejected {
+  border-top: 3px solid var(--color-danger);
+}
+
+.register-status-icon--rejected {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+@media (max-width: 640px) {
+  .reg-wizard-steps-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 0.55rem;
+    padding: 0 0.25rem;
+  }
+
+  .reg-wizard-steps-bar .register-step-divider {
+    display: none;
+  }
+
+  .reg-wizard-steps-bar .register-step-item {
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--bg-table-head);
+    border: 1px solid var(--border-color);
+  }
+
+  .reg-wizard-steps-bar .register-step-item.is-active {
+    border-color: var(--accent-primary);
+    background: var(--bg-card);
+  }
+
+  .app-status-pending-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .app-status-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

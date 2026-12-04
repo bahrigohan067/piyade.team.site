@@ -262,7 +262,9 @@
                ? 'googleProfile.withdrawImpactB'
                : item.id === 'chat_moderation_review'
                  ? 'googleProfile.withdrawImpactA'
-                 : 'googleProfile.withdrawImpactC';
+                 : item.id === 'google_application_staff_review'
+                   ? 'googleProfile.withdrawImpactE'
+                   : 'googleProfile.withdrawImpactC';
       %>
         <div class="gp-consent-row">
           <div class="gp-consent-info">

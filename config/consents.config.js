@@ -96,6 +96,28 @@ const EXPLICIT_CONSENTS = Object.freeze([
         'Strictly optional; declining does not affect any other website or Discord server feature. Consent is collected in Discord on first use of Piyade AI; you can delete your thread anytime via the "End Chat" button or withdraw consent via the KVKK Request Form.',
     },
   },
+  {
+    id: 'google_application_staff_review',
+    version: '1.0',
+    upcoming: false,
+    scope: 'site',
+    tr: {
+      code: 'Madde E',
+      title: 'Google Başvuru Bilgilerimin Onay İçin Discord Sunucusundaki Yetkililerle Paylaşılması',
+      summary:
+        'Google ile site üyeliğine başvururken girdiğiniz takma ad, seçilen oyun kullanıcı adları, yaş grubu (13-17 için veli/vasi izni beyanı) ve Roblox hesap doğrulama bilgilerinin yalnızca üyelik onay-red değerlendirmesi amacıyla Discord sunucusundaki yetkili kayıt onay kanalına iletilmesi. Google e-posta adresiniz ve Google profil adınız yetkililere ASLA gösterilmez; karar sonrası kayıt bot tarafında 30 gün içinde otomatik silinir.',
+      impact:
+        'Google ile yeni site üyeliği başvurusu gönderebilmek için gereklidir; bu rızayı vermeden başvuru oluşturulamaz. Üyeliğiniz onaylandıktan sonra rızayı geri çekmek veya verilerinizi kaldırmak için Profil → Hesabımı Sil ya da KVKK Başvuru Formu kullanılabilir.',
+    },
+    en: {
+      code: 'Item E',
+      title: 'Sharing My Google Application Information with Discord Staff for Approval',
+      summary:
+        'Transmitting the nickname, selected game usernames, age group (and parental consent declaration for ages 13–17), and Roblox verification details you submit during Google site signup to the authorized Discord staff approval channel solely to review and approve or reject your membership. Your Google email address and Google profile name are NEVER shown to staff; decided records are automatically deleted by the bot after 30 days.',
+      impact:
+        'Required to submit a new Google site membership application; applications cannot be submitted without this consent. After approval, you may delete your account or submit a KVKK request at any time.',
+    },
+  },
 ]);
 
 function getExplicitConsents(lang = 'tr') {

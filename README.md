@@ -404,3 +404,45 @@ Anasayfada **"Sunucuda En Çok Oynanan Oyunlar"** bölümünün hemen üstünde,
 ## 🧹 Volume / Disk Temizlik Notu
 
 > **Not:** Volume'daki eski veriler elle silinebilir (`data/warriors.json`, `data/warriors.json.bak`, `data/roblox-avatars-cache.json` ve varsa eski özel görseller). Bu dosyalara ait kodlar projeden tamamen kaldırılmıştır; uygulama açılışında veya çalışma zamanında bu dosyalar okunmaz ve yazılmaz.
+
+---
+
+## 📝 Birleşik Kayıt Sihirbazı, Yetenek Tabanlı Karar Sırası ve Google Onay Akışı
+
+### 1. `/kayit` Sayfası Karar Sırası ve Bot Yetenek Kontrolü
+1. **Oturum Yoksa:** Doğrudan giriş seçenekleri (Discord ve etkinse Google) gösterilir; **Bot API çağrısı yapılmaz**.
+2. **Google Oturumu Varsa:**
+   - `active` -> Bot çağrısı yapmadan **"Zaten üyesin ✅"** kartı (`/profil`, `/sohbet`).
+   - `pending` / `rejected` / `expired` / `withdrawn` -> `/basvuru-durumu` ekranına yönlendirilir.
+3. **Discord Oturumu Varsa:**
+   - Önce oturumdaki rol/kayıt bilgisi (`isRegisteredMember`) kontrol edilir. Kayıtlıysa bot kapalı, 500 veya zaman aşımı veriyor olsa bile **hiçbir hata gösterilmeden "Zaten kayıtlısın ✅"** kartı açılır.
+   - Kayıtsızsa `GET /api/capabilities` (60 sn pozitif, en çok 15 sn negatif önbellek) sorgulanır:
+     - `401 / 403` -> Genel kullanıcı hatası + kısa hata kodu (`BOT_AUTH_401` / `BOT_AUTH_403`) + yalnızca yetkili/Developer için kimliksiz yapılandırma uyarısı.
+     - Bot ulaşılamıyorsa -> **"Kayıt sistemine şu an ulaşılamıyor"** (`BOT_UNREACHABLE` / `BOT_TIMEOUT`).
+     - Bot ulaşılabilir ve özellik listesinde `'games'` eksikse -> **"Bot Güncelleniyor / Kayıt Şu An Kullanılamıyor"**.
+   - Bot sağlıklıysa `GET /api/register/status/:id` ile bekleyen/onaylı/reddedilmiş durumuna bakılır (bekleyen Discord başvuruları `/kayit/durum` üzerinden 15 sn'de bir canlı yoklanır).
+   - **Oyun listesi (`GET /api/games`) yalnızca yeni kayıt formu gerektiğinde çekilir:** Stale-while-revalidate (taze **5 dk**, bayat **24 saat** boyunca hemen dönüp arka planda yeniler, negatif önbellek en çok **15 sn**) ve `config/games.config.js` yedeği ile form yine de açılır (küçük bilgilendirme notuyla).
+4. **Menü ve Alt Bilgi:** Kayıtlı/aktif üyelerde sol menü ve alt bilgideki **"Kayıt Ol"** öğesi gizlenir (yerine **"Profilim"**; bekleyen Google başvurusunda **"Başvuru Durumu"** gösterilir).
+
+### 2. Discord Davet Bağlantısı (`DISCORD_INVITE_URL`)
+- `config/brand.config.js` içindeki `getDiscordInviteUrl()` tek kaynaktır; varsayılan değer `https://discord.gg/CK2davUCPp` olarak tanımlıdır.
+- Yalnızca `https://discord.gg/...` veya `https://discord.com/invite/...` biçimleri kabul edilir. Geçersiz bir `DISCORD_INVITE_URL` ortam değişkeni girilirse yok sayılır, varsayılan adres kullanılır ve açılışta tek satır uyarı basılır.
+- Alt bilgi, anasayfa, kayıt, `not-registered` ve JSON-LD `Organization.sameAs` içindeki tüm Discord bağlantıları bu tek yardımcıdan gelir (`target="_blank" rel="noopener noreferrer"`).
+
+### 3. Ortak Kayıt Sihirbazı ve `GOOGLE_SIGNUP_ASK_GENDER`
+- Hem Discord (`/kayit`) hem Google (`/uye-ol` ve `/basvuru-durumu/yeniden-basvur`) tek ortak bileşeni kullanır: `views/partials/register-wizard.ejs` + `public/js/register-wizard.js`.
+- Adımlar: `(0)` Yalnızca Google için yaş grubu ve ayrılmış rızalar (KVKK, Madde C, **Madde E**, Madde A/B, Genel Kurallar) → `(1)` Oyunlar → `(2)` Cinsiyet (Discord'da her zaman; Google'da yalnızca `GOOGLE_SIGNUP_ASK_GENDER=true` ise; varsayılan `false`) → `(3)` Anket (ad/takma ad, oyun kullanıcı adları, Roblox "Kontrol et") → `(4)` Özet ve gönderim.
+
+### 4. Google Başvuru Yaşam Döngüsü, Outbox ve Durum Senkronu
+- **Durumlar (`memberStore`):** `pending` | `active` | `rejected` | `withdrawn` | `expired` | `suspended` | `banned`.
+- **Otomatik Üyelik Yok:** Google sihirbazı tamamlanınca üye `status: 'pending'` ve `applicationId: "ga_" + 24 hex` ile kaydedilir; Roblox seçiliyse claim başvuru anında alınır ve bota `POST /api/site-applications` (`X-Actor-Type: site-service`) gönderilir. Google e-postası ve Google adı yetkililere **ASLA** gönderilmez.
+- **Atomik Outbox (`${RAILWAY_VOLUME_MOUNT_PATH}/members/outbox.jsonl`):** Bot kapalıysa veya `503 STAFF_CHANNEL_UNAVAILABLE` dönerse başvuru kuyruğa alınır, kullanıcıya *"Başvurun alındı, yetkililere iletiliyor"* gösterilir; **30 sn** tabanlı üstel geri çekilmeyle **24 saat** boyunca otomatik denenir. İletilince kuyruktan çıkar; 24 saat sonra hâlâ ulaşılamazsa kullanıcıya açık hata ve elle yeniden gönderim düğmesi (`POST /basvuru-durumu/tekrar-gonder`) sunulur.
+- **Durum Senkronizasyonu (`services/siteApplicationSync.js`):** Arka plan zamanlayıcısı her **15 sn**'de bekleyen başvuruları en fazla 50'lik paketlerle `GET /api/site-applications?ids=...` üzerinden sorgular. Bot `404 UNKNOWN_APPLICATION` / `missing` dönerse başvuru **tek kez** otomatik yeniden gönderilir.
+- **İstemci Yoklaması ve Kararlar:** `/basvuru-durumu` sayfası açıkken tarayıcı her **10 sn**'de `GET /api/basvuru-durumu` ucunu yoklar (SSE gerekmez):
+  - `approved` -> Üyelik `active` olur (`approvedVia: 'discord_staff'`), 24 saatlik yeni üye sohbet sınırları onay anından itibaren başlar, `pw_remember` açılır ve "Hoş geldin" ile yönlendirilir.
+  - `rejected` -> Yetkilinin yazdığı sebep **"Yetkili notu"** etiketiyle gösterilir; `nextApplyAt` (redden **24 saat** sonra) dolunca ön dolu sihirbazla yeniden başvuru açılır. **3. reddedişte (`rejectCount >= 3`)** doğrudan yeniden başvuru kapanır (`/bildir` veya `/yasal/kvkk-basvuru` yönlendirmesi).
+  - `expired` (30 gün) / `withdrawn` (geri çekme) -> Roblox claim'i serbest bırakılır, yeniden başvuruya izin verilir.
+- **Erişim Kapısı:** `pending` / `rejected` / `expired` / `withdrawn` Google üyeleri yalnızca `/basvuru-durumu`, `/kurallar`, `/yasal/*`, `/bildir`, çıkış ve herkese açık sayfalara erişebilir; `/sohbet`, `/profil`, `/sunucular` ve sohbet SSE akışı (`403 APPLICATION_NOT_ACTIVE`) kapalıdır. Mevcut `suspended`/`banned` akışları aynen korunur.
+- **Grandfather Geçişi:** Bu sürümden önce oluşturulmuş tüm `active` Google üyeleri `approvedVia: 'legacy'` kabul edilir ve yeniden onay istenmez. Geri alınabilir geçiş betiği:
+  - `node scripts/migrate-google-members.js` (ileri geçiş, idempotent)
+  - `node scripts/migrate-google-members.js --rollback` (yedek anlık görüntüden geri alma)

@@ -1,7 +1,7 @@
 ---
 title: Explicit Consent Notice
-version: 1.1
-lastUpdated: 2026-12-02
+version: 1.2
+lastUpdated: 2026-12-05
 ---
 
 # Explicit Consent Notice (Unbundled Opt-In Items)
@@ -40,6 +40,12 @@ Summaries appear below; structured ID and version cards are displayed at the bot
 - **Scope:** Transmitting messages you write inside your private **Piyade AI** Discord thread (up to 2,000 characters plus up to the last 24 messages for context) — and image prompts if image generation is enabled by staff — to **Google’s AI service (Google Gemini API)**, whose servers may be located abroad, to generate replies.
 - **Safeguards & Visibility:** The bot **never stores** Piyade AI chat contents or generated images in its database or on disk. Conversations take place in a private Discord thread (hidden from regular members, though visible to Discord server administrators and authorized staff roles under Discord's permission architecture). You can delete your thread immediately via the "End Chat" button, and inactive threads are automatically deleted after 7 days.
 - **Status & Age Requirement:** Strictly optional; declining does not affect any other website or Discord server feature. Restricted to users aged **13+** (13–17 requires parental/guardian consent); first-use consent is collected directly in Discord.
+
+### Item E — Sharing My Google Application Information with Discord Staff for Approval
+
+- **Scope:** Transmitting the nickname, selected game usernames, age group (and parental/guardian consent declaration for ages 13–17), and Roblox verification details you submit during Google site signup to the authorized Discord staff approval channel solely to review and approve or reject your membership.
+- **Safeguards & Privacy:** **Your Google email address and Google account name are NEVER shown to staff.** If rejected, the staff member's rejection reason is displayed to you on the status page; pending applications expire after 30 days, and decided application records are **automatically deleted by the bot 30 days after decision**.
+- **Status:** Required to submit a new Google site membership application; applications cannot be submitted without this consent. Once approved, you may delete your account or request erasure anytime via Delete Account or the [KVKK Request Form](/en/yasal/kvkk-basvuru).
 
 ## 3. Withdrawing Consent
 

@@ -201,6 +201,32 @@ function createFakeBotServer() {
         return sendJson(200, { status: 'ok' });
       }
 
+      if (u.pathname === '/api/capabilities') {
+        return sendJson(200, {
+          version: '1.0.0',
+          features: ['games', 'roblox-lookup', 'roblox-avatars', 'roblox-site-claims', 'directory', 'site-applications'],
+          disabledReasons: {},
+          time: Date.now(),
+        });
+      }
+
+      if (u.pathname === '/api/site-applications' && req.method === 'POST') {
+        return sendJson(201, {
+          applicationId: body.applicationId,
+          status: 'pending',
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
+        });
+      }
+
+      if (u.pathname === '/api/site-applications' && req.method === 'GET') {
+        return sendJson(200, { applications: [], missing: [] });
+      }
+
+      if (u.pathname.startsWith('/api/site-applications/') && u.pathname.endsWith('/withdraw') && req.method === 'POST') {
+        return sendJson(200, { id: u.pathname.split('/')[3], status: 'withdrawn', decidedAt: Date.now() });
+      }
+
       if (u.pathname === '/api/games') {
         return sendJson(200, {
           games: [
@@ -403,6 +429,7 @@ async function completeSignupForm(baseUrl, jar, fields = {}, { ip = null } = {})
   if (fields.parentConsent) form.set('parentConsent', '1');
   if (fields.consent_kvkk_notice !== false) form.set('consent_kvkk_notice', '1');
   if (fields.consent_international_data_transfer !== false) form.set('consent_international_data_transfer', '1');
+  if (fields.consent_google_application_staff_review !== false) form.set('consent_google_application_staff_review', '1');
   if (fields.consent_general_rules !== false) form.set('consent_general_rules', '1');
   if (fields.consent_chat_moderation_review !== false) form.set('consent_chat_moderation_review', '1');
   if (fields.consent_chat_profile_game_usernames !== false) form.set('consent_chat_profile_game_usernames', '1');
@@ -728,9 +755,9 @@ test('Google ile Devam Et — Uçtan Uca Güvenlik, Sihirbaz, Profil, Sohbet ve 
     assert.equal(lastGuestCall.actorType, 'site-guest');
     assert.match(lastGuestCall.actorId, /^g_[0-9a-f]{32}$/);
 
-    // (f) Bot kapalıyken üyelik oluşturma ENGELLENİR (503)
+    // (f) Bot kapalıyken Roblox doğrulamalı üyelik oluşturma ENGELLENİR (503)
     fakeBot.setOffline(true);
-    res = await completeSignupForm(baseUrl, jar, { games: ['cs2', 'minecraft'], usernames: { cs2: 'CsNick', minecraft: 'Steve_06' } }, { ip: '10.10.1.6' });
+    res = await completeSignupForm(baseUrl, jar, { games: ['roblox'], usernames: { roblox: 'ValidUser' } }, { ip: '10.10.1.6' });
     assert.equal(res.postRes.status, 503);
     assert.equal(memberStore.findByGoogleSub('google-sub-wizard-1'), null);
     fakeBot.setOffline(false);
@@ -745,7 +772,7 @@ test('Google ile Devam Et — Uçtan Uca Güvenlik, Sihirbaz, Profil, Sohbet ve 
     assert.equal(memberStore.findByGoogleSub('google-sub-wizard-1'), null);
     fakeBot.setForceConflictRobloxId(null);
 
-    // (h) Geçerli 13-17 + veli izni + Roblox + Minecraft oluşturma başarılı
+    // (h) Geçerli 13-17 + veli izni + Roblox + Minecraft -> pending başvuru + /basvuru-durumu (otomatik active YOK)
     const okRes = await completeSignupForm(baseUrl, jar, {
       ageGroup: '13_17',
       parentConsent: true,
@@ -754,14 +781,20 @@ test('Google ile Devam Et — Uçtan Uca Güvenlik, Sihirbaz, Profil, Sohbet ve 
       usernames: { roblox: 'ValidUser', minecraft: 'Kartal_07' },
     }, { ip: '10.10.1.8' });
     assert.equal(okRes.postRes.status, 303);
-    assert.equal(okRes.postRes.location, '/');
-    assert.ok(jar.get('pw_remember'), 'pw_remember cookie should be set');
+    assert.equal(okRes.postRes.location, '/basvuru-durumu');
+    assert.ok(!jar.get('pw_remember'), 'pw_remember must not be issued before approval');
 
     const created = memberStore.findByGoogleSub('google-sub-wizard-1');
     assert.ok(created);
+    assert.equal(created.status, 'pending');
+    assert.match(created.applicationId, /^ga_[0-9a-f]{24}$/);
     assert.equal(created.displayName, 'Kartal | ValidUser');
     assert.equal('picture' in created, false);
     assert.equal(fakeBot.siteClaims.get('555001'), created.id);
+
+    // Yetkili onayını uygula -> üye active olur (sonraki testler aktif Google üyesini doğrular)
+    memberStore.applyApplicationDecision(created.id, { status: 'approved', decidedAt: Date.now() });
+    assert.equal(memberStore.findById(created.id).status, 'active');
 
     // (i) Çift gönderim (aynı idempotency anahtarı) testi yeni kullanıcıda
     const jarDup = new CookieJar();
@@ -909,9 +942,13 @@ test('Google ile Devam Et — Uçtan Uca Güvenlik, Sihirbaz, Profil, Sohbet ve 
     });
     assert.equal(plainMsgRes.status, 201);
 
-    // 25 saat sonrasına al -> link içeren mesaj artık serbest
+    // 25 saat sonrasına al (onay anından 25 saat sonra) -> link içeren mesaj artık serbest
     const m = memberStore.findByGoogleSub('google-sub-wizard-1');
-    memberStore._loadState().members[m.id].createdAt = Date.now() - 25 * 60 * 60 * 1000;
+    const past25h = Date.now() - 25 * 60 * 60 * 1000;
+    const rawRec = memberStore._loadState().members[m.id];
+    rawRec.createdAt = past25h;
+    rawRec.approvedAt = past25h;
+    rawRec.decidedAt = past25h;
     memberStore._saveState();
     const after24Res = await httpReq(baseUrl, '/sohbet/api/sohbet/200000000000000001/mesaj', {
       method: 'POST',

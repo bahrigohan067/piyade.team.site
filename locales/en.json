@@ -46,7 +46,10 @@
     "sidebarAriaLabel": "Primary Navigation Menu",
     "groupMember": "Member",
     "groupAdmin": "Management",
-    "langSwitchLabel": "Language Selection"
+    "langSwitchLabel": "Language Selection",
+    "profile": "My Profile",
+    "chat": "💬 Chat",
+    "applicationStatus": "Application Status"
   },
   "footer": {
     "description": "Piyade World (Piyade Dünyası) is the meeting point for Roblox, CS2, Zula, and TLauncher (Minecraft) players, offering Discord-integrated membership and live community chat.",
@@ -231,7 +234,22 @@
     "errRobloxLookupFailed": "⚠️ Roblox verification service is temporarily unavailable. Please try again shortly.",
     "errRobloxAlreadyRegistered": "🚫 This Roblox account is already registered to another member; application was not submitted.",
     "errAlreadyRegistered": "You already have a verified membership or a pending application on the server.",
-    "errGenericRegistration": "An error occurred while processing your registration. Please review your details and try again."
+    "errGenericRegistration": "An error occurred while processing your registration. Please review your details and try again.",
+    "stepSummary": "Review & Submit",
+    "summaryTitle": "Application Summary & Submission",
+    "summaryDesc": "Double-check your details and submit your registration to staff.",
+    "gamesFallbackNotice": "Live game list could not be loaded right now; showing the backup list.",
+    "errorCodeLabel": "Error code:",
+    "unreachableBadge": "Connection Issue",
+    "unreachableTitle": "Registration system is currently unreachable",
+    "unreachableDesc": "The connection between the website and bot is temporarily unavailable. Please try checking again shortly.",
+    "configErrorBadge": "Configuration Issue",
+    "configErrorTitle": "Registration is temporarily unavailable",
+    "configErrorDesc": "An unexpected service authorization issue occurred. Please try again later.",
+    "configErrorStaffHint": "Staff notice: Bot API authorization (401/403) failed. Please verify API_SECRET and actor policy configuration on site and bot.",
+    "googleApprovedBadge": "Active Site Member",
+    "googleApprovedTitle": "You are already a member ✅",
+    "googleApprovedDesc": "Your Google-based Piyade World membership is active. You can head straight to your profile or chat."
   },
   "profile": {
     "pageTitle": "My Profile — Piyade",
@@ -1107,7 +1125,9 @@
     "errGoogleAlreadyRegistered": "A site membership already exists for this Google account.",
     "errBotOffline": "The main community service (Bot API) is currently unreachable. Account creation is paused temporarily to protect uniqueness; please try again shortly.",
     "errCreateFailed": "Could not create your membership due to a conflict or error. Please check your details and try again.",
-    "errRateLimited": "You have reached the hourly new membership limit (3). Please try again in an hour."
+    "errRateLimited": "You have reached the hourly new membership limit (3). Please try again in an hour.",
+    "errStaffShareRequired": "You must approve this consent item so your application can be shared with Discord staff.",
+    "summaryStaffReviewNote": "Your Google email and account name are NEVER shown to staff. Staff review your application in Discord; your account stays limited until a decision is made."
   },
   "googleProfile": {
     "nicknameMetaLabel": "Nickname",
@@ -1167,7 +1187,9 @@
     "errInvalidConsentAction": "Invalid consent action.",
     "errDeleteReauthRequired": "You must re-authenticate with Google (within the last 10 minutes) before deleting your account.",
     "errDeleteNameMismatch": "The account name you entered does not exactly match your current account name.",
-    "noticeAccountDeleted": "Your account and all personal data have been permanently deleted."
+    "noticeAccountDeleted": "Your account and all personal data have been permanently deleted.",
+    "withdrawImpactE": "Withdraws consent for sharing Google application details with Discord staff (required for new applications).",
+    "flashConsentEWithdrawn": "Item E consent has been withdrawn."
   },
   "siteWarn": {
     "badgeTop": "Google Site Members",
@@ -1500,5 +1522,61 @@
     "errNotFound": "Memory record not found.",
     "errInvalidOrder": "Invalid sort order payload.",
     "errGeneric": "An error occurred while processing the request. Please try again."
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "appStatus": {
+    "pageTitle": "Application Status — Piyade World",
+    "badgeTop": "Google Site Application",
+    "pageHeading": "Your Application Status",
+    "pageSubheading": "Once Discord staff review your application, the decision updates automatically on this page.",
+    "approvedBadge": "Approved",
+    "approvedWelcomeTitle": "Welcome, {name}! 🎉",
+    "approvedWelcomeDesc": "Your application has been approved by staff and your site membership is now active. Redirecting…",
+    "pendingBadge": "Under Review",
+    "pendingTitle": "🕒 Your application is under review",
+    "pendingDesc": "Staff are reviewing your application on the Discord server; the result will appear here automatically. Chat, Profile, and Our Servers remain restricted until a decision is made.",
+    "outboxQueuedBadge": "Delivering to Staff",
+    "outboxQueuedTitle": "Application received, delivering to staff",
+    "outboxQueuedDesc": "The Discord bot is temporarily busy, so your application has been safely queued and is being delivered automatically in the background.",
+    "outboxFailedBadge": "Delivery Issue",
+    "outboxFailedTitle": "Could not deliver your application to staff",
+    "outboxFailedDesc": "Delivery could not complete within the retry window. You can manually resend your application below.",
+    "btnResend": "Resend Application",
+    "summaryNickname": "Nickname",
+    "summaryAccountPreview": "Account Name Preview",
+    "summarySubmittedAt": "Submitted At",
+    "summaryGames": "Selected Games & Usernames",
+    "btnWithdraw": "Withdraw Application",
+    "withdrawConfirmTitle": "Withdraw Application",
+    "withdrawConfirmMessage": "Are you sure you want to withdraw your pending application? Any Roblox claim will be released and you may reapply later.",
+    "btnDeleteAccount": "Delete My Account",
+    "deleteAccountDesc": "To permanently delete your application and all Google site member data, re-verify with Google first and confirm your display name below.",
+    "autoPollNote": "This page automatically checks for updates every 10 seconds.",
+    "rejectedBadge": "Rejected",
+    "rejectedTitle": "Your application was rejected",
+    "rejectedDesc": "Staff reviewed your application and could not approve it. Please read the staff note below and reapply once the cooldown period ends.",
+    "staffNoteLabel": "Staff note",
+    "noReasonFallback": "No additional note was provided.",
+    "maxRejectTitle": "Direct re-application limit reached",
+    "maxRejectDesc": "Because your application was rejected 3 times, direct re-application is disabled. Please contact staff via Report Abuse or the KVKK Request Form.",
+    "cooldownWaitDesc": "You can reapply starting at: {time}",
+    "cooldownRemainingPrefix": "remaining:",
+    "btnReapply": "Reapply",
+    "reapplyHeading": "Submit a New Application",
+    "reapplySubheading": "Your previous entries have been pre-filled; update any details and resubmit for review.",
+    "expiredBadge": "Expired",
+    "expiredTitle": "Your application has expired",
+    "expiredDesc": "Your application stayed pending for over 30 days so it expired automatically and any Roblox claim was released. You can reapply anytime.",
+    "withdrawnBadge": "Withdrawn",
+    "withdrawnTitle": "You withdrew your application",
+    "withdrawnDesc": "Your previous application was withdrawn and any Roblox claim was released. You can reapply whenever you are ready.",
+    "errNotActiveAccess": "Your membership is not active yet. This section is restricted until a decision is made.",
+    "errPendingExists": "You already have a pending application under review for this Google account.",
+    "errCooldownActive": "You must wait 24 hours after rejection before reapplying.",
+    "flashWithdrawn": "Your application has been withdrawn and any Roblox claim has been released.",
+    "flashResentSuccess": "Your application has been resent to staff successfully.",
+    "flashResentFailed": "Could not resend your application right now; please review your details and try again."
   }
 }

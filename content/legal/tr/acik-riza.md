@@ -1,7 +1,7 @@
 ---
 title: Açık Rıza Metni
-version: 1.1
-lastUpdated: 2026-12-02
+version: 1.2
+lastUpdated: 2026-12-05
 ---
 
 # Kişisel Verilerin İşlenmesine İlişkin Açık Rıza Metni
@@ -40,6 +40,12 @@ Aşağıda her bir maddenin özeti yer almaktadır; güncel kimlik ve sürüm ka
 - **Kapsam:** Discord sunucumuzdaki kişiye özel **Piyade AI** gizli alt başlığında yazdığınız mesajların (en fazla 2.000 karakter ve konuşma bağlamı olarak en fazla son 24 mesaj) ile yetkili tarafından görsel üretimi açılırsa görsel üretim istemlerinin, yanıt üretilebilmesi amacıyla yurt dışında bulunabilen **Google’ın yapay zeka hizmetine (Google Gemini API)** aktarılması.
 - **Güvence ve Görünürlük:** Bot, Piyade AI mesaj içeriklerini ve üretilen görselleri kendi veritabanında veya diskinde **saklamaz**. Sohbet Discord’da kişiye özel gizli alt başlıkta tutulur (diğer normal üyeler göremez, ancak Discord izin yapısı gereği sunucu yöneticileri ve yetkili roller görebilir). "Sohbeti Bitir" düğmesiyle sohbetinizi anında silebilirsiniz; ayrıca 7 gün hareketsizlikte otomatik silinir.
 - **Durum ve Yaş Şartı:** Tamamen isteğe bağlıdır; onay vermemeniz sitenin veya Discord sunucusunun diğer hiçbir özelliğini etkilemez. Yalnızca **13 yaş ve üzeri** kullanıcılar içindir (13–17 yaş için veli/vasi izni gerekir); ilk kullanım onayı Discord içinde alınır.
+
+### Madde E — Google Başvuru Bilgilerimin Onay İçin Discord Sunucusundaki Yetkililerle Paylaşılması
+
+- **Kapsam:** Google ile site üyeliğine başvururken girdiğiniz takma ad, seçtiğiniz oyun kullanıcı adları, yaş grubu (13–17 yaş için veli/vasi izni beyanı) ve Roblox hesap doğrulama bilgilerinin yalnızca üyelik onay-red değerlendirmesi amacıyla Discord sunucusundaki yetkili kayıt onay kanalına iletilmesi.
+- **Güvence ve Gizlilik:** **Google e-posta adresiniz ve Google profil adınız yetkililere ASLA gösterilmez.** Ret halinde yetkilinin yazdığı sebep size başvuru durum ekranında gösterilir; bekleyen başvurular 30 gün sonunda sona erer ve karara bağlanan başvuru kayıtları bot tarafında **karardan 30 gün sonra otomatik olarak silinir**.
+- **Durum:** Google ile yeni site üyeliği başvurusu gönderebilmek için gereklidir; bu rızayı vermeden başvuru oluşturulamaz. Onay sonrası hesabınızı veya verilerinizi dilediğiniz an Hesabımı Sil ya da [KVKK Başvuru Formu](/yasal/kvkk-basvuru) üzerinden silebilirsiniz.
 
 ## 3. Rızanın Geri Alınması
 

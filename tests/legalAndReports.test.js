@@ -341,34 +341,36 @@ test('Uçtan uca: Yasal sayfalar, alt bilgi, çerez çubuğu, KVKK formu, /bildi
   assert.ok(acikRizaHtml.includes('data-consent-id="chat_profile_game_usernames"'));
   assert.ok(acikRizaHtml.includes('data-consent-id="international_data_transfer"'));
   assert.ok(acikRizaHtml.includes('data-consent-id="piyade_ai_google_gemini"'));
+  assert.ok(acikRizaHtml.includes('data-consent-id="google_application_staff_review"'));
   assert.ok(acikRizaHtml.includes('data-consent-version="1.2"'));
   assert.ok(!acikRizaHtml.includes('GELECEK ÖZELLİK'));
 
   const acikRizaEnHtml = await (await fetch(`${webSrv.url}/en/yasal/acik-riza`)).text();
   assert.ok(acikRizaEnHtml.includes('data-consent-id="piyade_ai_google_gemini"'));
+  assert.ok(acikRizaEnHtml.includes('data-consent-id="google_application_staff_review"'));
   assert.ok(!acikRizaEnHtml.includes('UPCOMING'));
 
   const privTrHtml = await (await fetch(`${webSrv.url}/yasal/gizlilik-politikasi`)).text();
-  assert.ok(privTrHtml.includes('v1.4'));
+  assert.ok(privTrHtml.includes('v1.5'));
   assert.ok(privTrHtml.includes('Piyade AI'));
   assert.ok(privTrHtml.includes('Google Gemini'));
   assert.ok(privTrHtml.includes('03:00'));
   assert.ok(!privTrHtml.includes('GELECEK ÖZELLİK'));
 
   const privEnHtml = await (await fetch(`${webSrv.url}/en/yasal/gizlilik-politikasi`)).text();
-  assert.ok(privEnHtml.includes('v1.4'));
+  assert.ok(privEnHtml.includes('v1.5'));
   assert.ok(privEnHtml.includes('Piyade AI'));
   assert.ok(privEnHtml.includes('Google Gemini'));
   assert.ok(privEnHtml.includes('03:00'));
   assert.ok(!privEnHtml.includes('UPCOMING'));
 
-  assert.ok(kvkkDraftHtml.includes('v1.4'));
+  assert.ok(kvkkDraftHtml.includes('v1.5'));
   assert.ok(kvkkDraftHtml.includes('Piyade AI'));
   assert.ok(kvkkDraftHtml.includes('Google Gemini'));
   assert.ok(!kvkkDraftHtml.includes('GELECEK ÖZELLİK'));
 
   const kvkkEnHtml = await (await fetch(`${webSrv.url}/en/yasal/kvkk-aydinlatma`)).text();
-  assert.ok(kvkkEnHtml.includes('v1.4'));
+  assert.ok(kvkkEnHtml.includes('v1.5'));
   assert.ok(kvkkEnHtml.includes('Piyade AI'));
   assert.ok(kvkkEnHtml.includes('Google Gemini'));
   assert.ok(!kvkkEnHtml.includes('UPCOMING'));

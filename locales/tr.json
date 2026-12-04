@@ -46,7 +46,10 @@
     "sidebarAriaLabel": "Ana Gezinme Menüsü",
     "groupMember": "Üye",
     "groupAdmin": "Yönetim",
-    "langSwitchLabel": "Dil Seçimi"
+    "langSwitchLabel": "Dil Seçimi",
+    "profile": "Profilim",
+    "chat": "💬 Sohbet",
+    "applicationStatus": "Başvuru Durumu"
   },
   "footer": {
     "description": "Piyade World (Piyade Dünyası); Roblox, CS2, Zula ve TLauncher (Minecraft) oyuncularının buluşma noktası, Discord entegrasyonlu üyelik ve canlı sohbet topluluğudur.",
@@ -231,7 +234,22 @@
     "errRobloxLookupFailed": "⚠️ Roblox doğrulama servisine şu an ulaşılamıyor. Lütfen biraz sonra tekrar dene.",
     "errRobloxAlreadyRegistered": "🚫 Bu Roblox hesabı başka bir üyeye kayıtlı; başvuru gönderilmedi.",
     "errAlreadyRegistered": "Zaten sunucuda kayıtlı bir üyeliğin veya bekleyen başvurun bulunuyor.",
-    "errGenericRegistration": "Kayıt başvurusu işlenirken bir sorun oluştu. Lütfen bilgilerini kontrol edip tekrar dene."
+    "errGenericRegistration": "Kayıt başvurusu işlenirken bir sorun oluştu. Lütfen bilgilerini kontrol edip tekrar dene.",
+    "stepSummary": "Özet & Gönder",
+    "summaryTitle": "Başvuru Özeti ve Gönderim",
+    "summaryDesc": "Bilgilerini son kez kontrol et ve kayıt başvurunu yetkililere ilet.",
+    "gamesFallbackNotice": "Güncel oyun listesi şu an alınamadı; yedek liste gösteriliyor.",
+    "errorCodeLabel": "Hata kodu:",
+    "unreachableBadge": "Bağlantı Sorunu",
+    "unreachableTitle": "Kayıt sistemine şu an ulaşılamıyor",
+    "unreachableDesc": "Sunucu ile bot arasındaki bağlantı geçici olarak kesildi. Lütfen kısa bir süre sonra tekrar kontrol edin.",
+    "configErrorBadge": "Sistem Yapılandırması",
+    "configErrorTitle": "Kayıt sistemi şu an geçici olarak kullanılamıyor",
+    "configErrorDesc": "Kayıt servisinde beklenmeyen bir erişim hatası oluştu. Lütfen daha sonra tekrar deneyin.",
+    "configErrorStaffHint": "Yetkili uyarısı: Bot API kimlik/aktör yetkilendirmesi (401/403) başarısız. Site ve bot üzerindeki API_SECRET ile aktör yapılandırmasını kontrol edin.",
+    "googleApprovedBadge": "Site Üyesi Aktif",
+    "googleApprovedTitle": "Zaten üyesin ✅",
+    "googleApprovedDesc": "Google ile oluşturduğun Piyade World üyeliğin aktif durumda. Profiline ve sohbete hemen geçebilirsin."
   },
   "profile": {
     "pageTitle": "Profilim — Piyade",
@@ -1107,7 +1125,9 @@
     "errGoogleAlreadyRegistered": "Bu Google hesabıyla zaten bir site üyeliği bulunuyor.",
     "errBotOffline": "Şu an ana topluluk servisine (Bot API) ulaşılamıyor. Hesap benzersizliğini korumak için üyelik oluşturma geçici olarak durduruldu; lütfen birkaç dakika sonra tekrar dene.",
     "errCreateFailed": "Üyelik oluşturulurken bir çakışma veya hata oluştu. Lütfen bilgilerini kontrol edip tekrar dene.",
-    "errRateLimited": "Saatlik yeni üyelik sınırına (3) ulaştınız. Lütfen bir saat sonra tekrar deneyiniz."
+    "errRateLimited": "Saatlik yeni üyelik sınırına (3) ulaştınız. Lütfen bir saat sonra tekrar deneyiniz.",
+    "errStaffShareRequired": "Başvurunu Discord yetkililerine iletebilmek için bu açık rıza maddesini onaylamalısın.",
+    "summaryStaffReviewNote": "Google e-postan ve adın yetkililere ASLA gösterilmez. Başvurun Discord sunucusundaki yetkililer tarafından incelenir; karar gelene kadar hesap kısıtlı kalır."
   },
   "googleProfile": {
     "nicknameMetaLabel": "Takma Ad",
@@ -1167,7 +1187,9 @@
     "errInvalidConsentAction": "Geçersiz rıza işlemi.",
     "errDeleteReauthRequired": "Hesabını silmek için önce Google hesabınla yeniden doğrulama yapmalısın (son 10 dakika içinde).",
     "errDeleteNameMismatch": "Yazdığın hesap adı mevcut hesap adınla birebir eşleşmiyor.",
-    "noticeAccountDeleted": "Hesabın ve tüm kişisel verilerin başarıyla silindi."
+    "noticeAccountDeleted": "Hesabın ve tüm kişisel verilerin başarıyla silindi.",
+    "withdrawImpactE": "Google başvuru bilgilerinin Discord yetkilileriyle paylaşılmasına ilişkin rızayı geri çeker (yeni başvurular için gereklidir).",
+    "flashConsentEWithdrawn": "Madde E rızası geri çekildi."
   },
   "siteWarn": {
     "badgeTop": "Google Site Üyeleri",
@@ -1500,5 +1522,61 @@
     "errNotFound": "Anı kaydı bulunamadı.",
     "errInvalidOrder": "Geçersiz sıralama verisi.",
     "errGeneric": "İşlem sırasında bir hata oluştu. Lütfen tekrar deneyin."
+  },
+  "common": {
+    "cancel": "Vazgeç"
+  },
+  "appStatus": {
+    "pageTitle": "Başvuru Durumu — Piyade World",
+    "badgeTop": "Google Site Başvurusu",
+    "pageHeading": "Başvuru Durumun",
+    "pageSubheading": "Discord sunucusundaki yetkililer başvurunu incelediğinde sonuç otomatik olarak bu sayfada güncellenir.",
+    "approvedBadge": "Onaylandı",
+    "approvedWelcomeTitle": "Hoş geldin, {name}! 🎉",
+    "approvedWelcomeDesc": "Başvurun yetkililer tarafından onaylandı ve site üyeliğin aktif edildi. Yönlendiriliyorsun…",
+    "pendingBadge": "İnceleniyor",
+    "pendingTitle": "🕒 Başvurun inceleniyor",
+    "pendingDesc": "Yetkililer Discord sunucusunda başvurunu inceliyor; karar verildiğinde sonuç bu sayfada otomatik görünür. Karar gelene kadar Sohbet, Profil ve Sunucularımız kapalı kalır.",
+    "outboxQueuedBadge": "Yetkililere İletiliyor",
+    "outboxQueuedTitle": "Başvurun alındı, yetkililere iletiliyor",
+    "outboxQueuedDesc": "Discord botu geçici olarak meşgul olduğu için başvurun güvenli kuyruğa alındı; sistem arka planda otomatik olarak iletmeyi sürdürüyor.",
+    "outboxFailedBadge": "İletim Sorunu",
+    "outboxFailedTitle": "Başvurun şu an yetkililere ulaştırılamadı",
+    "outboxFailedDesc": "Bağlantı uzun süre sağlanamadığı için başvurun beklemede kaldı. Aşağıdaki düğmeyle yeniden gönderebilirsin.",
+    "btnResend": "Başvuruyu Yeniden Gönder",
+    "summaryNickname": "Takma Ad",
+    "summaryAccountPreview": "Hesap Adı Önizlemesi",
+    "summarySubmittedAt": "Gönderim Zamanı",
+    "summaryGames": "Seçilen Oyunlar ve Kullanıcı Adları",
+    "btnWithdraw": "Başvuruyu Geri Çek",
+    "withdrawConfirmTitle": "Başvuruyu Geri Çek",
+    "withdrawConfirmMessage": "Bekleyen başvurunu geri çekmek istediğine emin misin? Roblox eşleşmesi serbest bırakılır ve istersen daha sonra yeniden başvurabilirsin.",
+    "btnDeleteAccount": "Hesabımı Sil",
+    "deleteAccountDesc": "Başvurunu ve tüm Google site üyesi verilerini kalıcı olarak silmek istersen önce Google ile yeniden doğrula, ardından adını yazarak onayla.",
+    "autoPollNote": "Bu sayfa her 10 saniyede bir otomatik kontrol edilir.",
+    "rejectedBadge": "Reddedildi",
+    "rejectedTitle": "Başvurun reddedildi",
+    "rejectedDesc": "Yetkililer başvurunu inceledi ve onaylayamadı. Aşağıdaki yetkili notunu inceleyip bekleme süresi dolunca bilgilerini düzelterek yeniden başvurabilirsin.",
+    "staffNoteLabel": "Yetkili notu",
+    "noReasonFallback": "Ek bir not belirtilmedi.",
+    "maxRejectTitle": "Doğrudan yeniden başvuru sınırına ulaşıldı",
+    "maxRejectDesc": "Başvurun 3 kez reddedildiği için otomatik yeniden başvuru kapatıldı. İtiraz veya destek için İhlal Bildir ya da KVKK Başvuru Formu üzerinden yetkililere ulaşabilirsin.",
+    "cooldownWaitDesc": "Yeniden başvuru yapabilmek için bekleme süresi bitişi: {time}",
+    "cooldownRemainingPrefix": "kalan:",
+    "btnReapply": "Yeniden Başvur",
+    "reapplyHeading": "Yeniden Başvuru Yap",
+    "reapplySubheading": "Önceki bilgilerin hazır dolduruldu; gerekli düzenlemeleri yapıp başvurunu yeniden gönderebilirsin.",
+    "expiredBadge": "Süresi Doldu",
+    "expiredTitle": "Başvurunun süresi doldu",
+    "expiredDesc": "Başvurun 30 gün boyunca sonuçlanmadığı için otomatik olarak kapandı ve Roblox sahiplenmesi bırakıldı. İstersen hemen yeniden başvurabilirsin.",
+    "withdrawnBadge": "Geri Çekildi",
+    "withdrawnTitle": "Başvurunu geri çektin",
+    "withdrawnDesc": "Önceki başvurun iptal edildi ve Roblox sahiplenmesi serbest bırakıldı. Hazır olduğunda yeniden başvurabilirsin.",
+    "errNotActiveAccess": "Üyeliğin henüz onaylanmadı. Karar gelene kadar bu bölüme erişilemez.",
+    "errPendingExists": "Bu Google hesabı için zaten incelemede olan bir başvurun bulunuyor.",
+    "errCooldownActive": "Yeniden başvurmak için 24 saatlik bekleme süresinin dolması gerekiyor.",
+    "flashWithdrawn": "Başvurun geri çekildi ve Roblox eşleşmesi serbest bırakıldı.",
+    "flashResentSuccess": "Başvurun yetkililere başarıyla yeniden iletildi.",
+    "flashResentFailed": "Başvurun yeniden gönderilemedi; lütfen bilgilerini kontrol edip tekrar dene."
   }
 }

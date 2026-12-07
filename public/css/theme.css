@@ -541,4 +541,89 @@
   --memories-trim-playhead: #f5f3ff;
   --memories-focus-dot: #c084fc;
   --memories-focus-ring: rgba(168, 85, 247, 0.55);
+
+  /* ============================================================================
+   * 18. BORSA & EKONOMİ PANELİ (PI_COİN — YÜKSELİŞ/DÜŞÜŞ + GRAFİK + OYUNLAR)
+   * ============================================================================ */
+  --market-up: #10b981;
+  --market-up-bright: #34d399;
+  --market-up-text: #6ee7b7;
+  --market-up-bg: rgba(16, 185, 129, 0.14);
+  --market-up-border: rgba(16, 185, 129, 0.38);
+  --market-up-glow: rgba(16, 185, 129, 0.42);
+  --market-up-area-top: rgba(16, 185, 129, 0.30);
+  --market-up-area-bottom: rgba(16, 185, 129, 0.01);
+
+  --market-down: #ef4444;
+  --market-down-bright: #f87171;
+  --market-down-text: #fca5a5;
+  --market-down-bg: rgba(239, 68, 68, 0.14);
+  --market-down-border: rgba(239, 68, 68, 0.38);
+  --market-down-glow: rgba(239, 68, 68, 0.42);
+  --market-down-area-top: rgba(239, 68, 68, 0.28);
+  --market-down-area-bottom: rgba(239, 68, 68, 0.01);
+
+  --market-flat: #94a3b8;
+  --market-flat-text: #cbd5e1;
+  --market-flat-bg: rgba(148, 163, 184, 0.12);
+  --market-flat-border: rgba(148, 163, 184, 0.28);
+
+  --market-glow: rgba(168, 85, 247, 0.46);
+  --market-accent-area-top: rgba(168, 85, 247, 0.30);
+  --market-accent-area-bottom: rgba(168, 85, 247, 0.01);
+  --market-gold: #f59e0b;
+  --market-gold-text: #fde68a;
+  --market-gold-bg: rgba(245, 158, 11, 0.16);
+  --market-gold-border: rgba(245, 158, 11, 0.42);
+  --market-gold-glow: rgba(245, 158, 11, 0.38);
+
+  --market-surface: rgba(12, 15, 25, 0.84);
+  --market-surface-strong: rgba(10, 13, 22, 0.96);
+  --market-surface-elevated: rgba(18, 22, 36, 0.90);
+  --market-ticker-bg: rgba(9, 11, 20, 0.90);
+  --market-chart-bg: rgba(8, 10, 18, 0.88);
+  --market-chart-grid: rgba(255, 255, 255, 0.07);
+  --market-chart-axis: #9ca3af;
+  --market-chart-crosshair: rgba(192, 132, 252, 0.65);
+  --market-chart-sma: #38bdf8;
+  --market-chart-ema: #f59e0b;
+  --market-chart-compare: #c084fc;
+  --market-chart-halt: rgba(239, 68, 68, 0.18);
+  --market-chart-vol-up: rgba(16, 185, 129, 0.28);
+  --market-chart-vol-down: rgba(239, 68, 68, 0.28);
+
+  --market-heat-strong-up: rgba(16, 185, 129, 0.44);
+  --market-heat-up: rgba(16, 185, 129, 0.22);
+  --market-heat-flat: rgba(148, 163, 184, 0.14);
+  --market-heat-down: rgba(239, 68, 68, 0.22);
+  --market-heat-strong-down: rgba(239, 68, 68, 0.44);
+
+  --market-gauge-fear: #ef4444;
+  --market-gauge-neutral: #f59e0b;
+  --market-gauge-greed: #10b981;
+  --market-gauge-track: rgba(255, 255, 255, 0.10);
+  --market-gauge-needle: #f8fafc;
+
+  --market-meter-track: rgba(255, 255, 255, 0.10);
+  --market-meter-ok: linear-gradient(90deg, #10b981, #34d399);
+  --market-meter-warn: linear-gradient(90deg, #f59e0b, #fbbf24);
+  --market-meter-danger: linear-gradient(90deg, #ef4444, #f87171);
+
+  --market-donut-1: #a855f7;
+  --market-donut-2: #3b82f6;
+  --market-donut-3: #10b981;
+  --market-donut-4: #f59e0b;
+  --market-donut-5: #06b6d4;
+  --market-donut-6: #ec4899;
+  --market-donut-7: #84cc16;
+  --market-donut-8: #f97316;
+
+  --market-card-felt: linear-gradient(150deg, rgba(16, 52, 42, 0.72) 0%, rgba(11, 20, 30, 0.94) 100%);
+  --market-card-paper: #f8fafc;
+  --market-card-ink: #0f172a;
+  --market-card-suit-red: #dc2626;
+  --market-mine-tile: rgba(24, 28, 46, 0.92);
+  --market-mine-tile-hover: rgba(139, 92, 246, 0.24);
+  --market-skeleton-a: rgba(139, 92, 246, 0.06);
+  --market-skeleton-b: rgba(192, 132, 252, 0.18);
 }

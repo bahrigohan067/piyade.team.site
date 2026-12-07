@@ -34,6 +34,7 @@ const OPTIONAL_ENV_KEYS = [
   'GOOGLE_CLIENT_ID',
   'GOOGLE_CLIENT_SECRET',
   'NEW_MEMBER_RESTRICTION_HOURS',
+  'ECONOMY_ENABLED',
 ];
 
 function isValidHttpUrl(value) {
@@ -144,6 +145,13 @@ const appConfig = {
   // Özellik Bayrakları (Varsayılan KAPALI)
   isChatEnabled(envObj = process.env) {
     const raw = String(envObj && envObj.CHAT_ENABLED !== undefined ? envObj.CHAT_ENABLED : '')
+      .trim()
+      .toLowerCase();
+    return raw === 'true' || raw === '1' || raw === 'yes';
+  },
+
+  isEconomyEnabled(envObj = process.env) {
+    const raw = String(envObj && envObj.ECONOMY_ENABLED !== undefined ? envObj.ECONOMY_ENABLED : '')
       .trim()
       .toLowerCase();
     return raw === 'true' || raw === '1' || raw === 'yes';

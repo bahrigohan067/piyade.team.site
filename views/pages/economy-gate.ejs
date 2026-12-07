@@ -1,0 +1,67 @@
+<%- include('../layouts/header') %>
+
+<section class="eco-gate-wrap">
+  <div class="glass-card eco-gate-card">
+    <div class="eco-gate-icon" aria-hidden="true">💹</div>
+    <span class="badge badge-primary eco-gate-badge"><%= t('economy.gate.badge') %></span>
+    <h1 class="eco-gate-title">
+      <% if (gateReason === 'suspended') { %>
+        <%= t('economy.gate.suspendedTitle') %>
+      <% } else if (gateReason === 'unregistered') { %>
+        <%= t('economy.gate.registerTitle') %>
+      <% } else { %>
+        <%= t('economy.gate.visitorTitle') %>
+      <% } %>
+    </h1>
+    <p class="eco-gate-desc">
+      <% if (gateReason === 'suspended') { %>
+        <%= t('economy.gate.suspendedDesc') %>
+      <% } else if (gateReason === 'unregistered') { %>
+        <%= t('economy.gate.registerDesc') %>
+      <% } else { %>
+        <%= t('economy.gate.visitorDesc') %>
+      <% } %>
+    </p>
+
+    <div class="eco-gate-actions">
+      <% if (gateReason === 'visitor') { %>
+        <a href="/auth/discord" class="btn btn-discord btn-lg">
+          <span><%= t('economy.gate.btnDiscordLogin') %></span>
+        </a>
+        <% if (googleEnabled) { %>
+          <a href="/giris" class="btn btn-primary btn-lg">
+            <span><%= t('economy.gate.btnGoogleLogin') %></span>
+          </a>
+        <% } %>
+        <a href="/kayit" class="btn btn-secondary btn-lg">
+          <span><%= t('economy.gate.btnRegister') %></span>
+        </a>
+      <% } else if (gateReason === 'unregistered') { %>
+        <a href="/kayit" class="btn btn-primary btn-lg">
+          <span><%= t('economy.gate.btnRegister') %></span>
+        </a>
+        <% if (discordInviteUrl) { %>
+          <a href="<%= discordInviteUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-discord btn-lg">
+            <span><%= t('notRegistered.btnJoinDiscord') %></span>
+          </a>
+        <% } %>
+      <% } else { %>
+        <a href="/kurallar" class="btn btn-secondary btn-lg">
+          <span><%= t('nav.rules') %></span>
+        </a>
+        <a href="/bildir" class="btn btn-primary btn-lg">
+          <span><%= t('economy.gate.btnContact') %></span>
+        </a>
+      <% } %>
+    </div>
+
+    <div class="eco-gate-disclaimer">
+      <p><%= t('economy.disclaimer.bar') %></p>
+      <a href="<%= (typeof langPrefix !== 'undefined' && langPrefix ? '/' + langPrefix : '') %>/yasal/ekonomi-kurallari" class="eco-disclaimer-link">
+        <%= t('economy.disclaimer.rulesLink') %> →
+      </a>
+    </div>
+  </div>
+</section>
+
+<%- include('../layouts/footer') %>

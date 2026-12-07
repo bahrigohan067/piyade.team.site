@@ -14819,3 +14819,2335 @@ body.is-chat-fullscreen .cookie-notice-bar {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ============================================================================
+ * 💹 PI_COİN BORSA & EKONOMİ PANELİ (/borsa)
+ * (Tüm renkler yalnızca public/css/theme.css değişkenlerinden okunur)
+ * ============================================================================ */
+.eco-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-width: 100%;
+  padding-bottom: 1.5rem;
+}
+
+.eco-shell.is-bot-offline .eco-tab-panel,
+.eco-shell.is-bot-offline .eco-kpi-strip {
+  opacity: 0.72;
+  transition: opacity var(--transition-normal);
+}
+
+.eco-offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-light);
+  border: 1px solid var(--color-danger-border);
+  color: var(--text-primary);
+}
+
+.eco-offline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--market-down);
+  flex-shrink: 0;
+}
+
+.eco-offline-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+}
+
+.eco-offline-text span {
+  color: var(--text-secondary);
+}
+
+/* Erişim Kapısı */
+.eco-gate-wrap {
+  max-width: 640px;
+  margin: 2.5rem auto;
+}
+
+.eco-gate-card {
+  padding: 2.5rem 2rem;
+  text-align: center;
+  border-top: 3px solid var(--color-accent);
+}
+
+.eco-gate-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-light);
+  border: 1px solid var(--border-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.eco-gate-badge {
+  margin-bottom: 0.75rem;
+}
+
+.eco-gate-title {
+  margin: 0 0 0.65rem;
+  font-size: 1.7rem;
+  color: var(--text-primary);
+}
+
+.eco-gate-desc {
+  margin: 0 0 1.5rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.eco-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.eco-gate-disclaimer {
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Üst Haber Bandı (Ticker) */
+.eco-ticker-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--market-ticker-bg);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.eco-ticker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--color-purple-badge-bg);
+  border: 1px solid var(--color-purple-badge-border);
+  color: var(--color-purple-badge-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.eco-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--market-up);
+  box-shadow: 0 0 8px var(--market-up-glow);
+}
+
+.eco-live-dot.is-offline {
+  background: var(--market-down);
+  box-shadow: 0 0 8px var(--market-down-glow);
+}
+
+.eco-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+  padding: 0.15rem 0;
+  font-family: inherit;
+}
+
+.eco-ticker-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  animation: ecoTickerScroll 42s linear infinite;
+}
+
+.eco-ticker-bar:hover .eco-ticker-track,
+.eco-ticker-bar:focus-within .eco-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ecoTickerScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.eco-ticker-sep {
+  color: var(--text-dim);
+}
+
+.eco-ticker-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-color);
+  background: var(--bg-table-head);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: inherit;
+}
+
+.eco-ticker-drawer-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.eco-news-code {
+  display: inline-block;
+  padding: 0.08rem 0.38rem;
+  margin-right: 0.28rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-accent-light);
+  color: var(--color-purple-badge-text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Başlık ve Dönem Anahtarı */
+.eco-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.eco-page-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  color: var(--text-primary);
+}
+
+.eco-currency-pill {
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--market-gold-bg);
+  border: 1px solid var(--market-gold-border);
+  color: var(--market-gold-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.eco-page-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.eco-period-switch {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+}
+
+.eco-period-btn,
+.eco-chip-btn {
+  padding: 0.36rem 0.7rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.eco-chip-btn {
+  border-color: var(--border-color);
+  background: var(--bg-table-head);
+}
+
+.eco-period-btn:hover,
+.eco-chip-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.eco-period-btn.is-active,
+.eco-chip-btn.is-active {
+  background: var(--color-accent-light);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* KPI Şeridi (Gelişmiş Nexus Pulse Dashboard KPIs) */
+.eco-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.eco-kpi-card {
+  position: relative;
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  outline: none;
+}
+
+.eco-kpi-card:hover,
+.eco-kpi-card:focus-visible {
+  border-color: var(--border-hover);
+  box-shadow: 0 0 22px -6px var(--market-glow);
+  transform: translateY(-2px);
+}
+
+.eco-kpi-card.is-flash-up {
+  animation: ecoFlashUp 0.6s ease-out;
+}
+
+.eco-kpi-card.is-flash-down {
+  animation: ecoFlashDown 0.6s ease-out;
+}
+
+@keyframes ecoFlashUp {
+  0% { box-shadow: 0 0 0 1px var(--market-up), 0 0 26px var(--market-up-glow); }
+  100% { box-shadow: var(--shadow-sm); }
+}
+
+@keyframes ecoFlashDown {
+  0% { box-shadow: 0 0 0 1px var(--market-down), 0 0 26px var(--market-down-glow); }
+  100% { box-shadow: var(--shadow-sm); }
+}
+
+.eco-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.eco-kpi-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.eco-kpi-value {
+  font-size: 1.32rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.eco-delta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.16rem 0.48rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.eco-delta-chip.is-up {
+  background: var(--market-up-bg);
+  border: 1px solid var(--market-up-border);
+  color: var(--market-up-text);
+}
+
+.eco-delta-chip.is-down {
+  background: var(--market-down-bg);
+  border: 1px solid var(--market-down-border);
+  color: var(--market-down-text);
+}
+
+.eco-delta-chip.is-flat {
+  background: var(--market-flat-bg);
+  border: 1px solid var(--market-flat-border);
+  color: var(--market-flat-text);
+}
+
+.eco-kpi-visual {
+  position: relative;
+  height: 46px;
+  display: flex;
+  align-items: center;
+}
+
+.eco-spark-svg {
+  width: 100%;
+  height: 44px;
+  overflow: visible;
+}
+
+.eco-spark-line {
+  fill: none;
+  stroke: var(--market-flat);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eco-kpi-card[data-tone="up"] .eco-spark-line { stroke: var(--market-up); }
+.eco-kpi-card[data-tone="up"] .eco-spark-stop-top { stop-color: var(--market-up-area-top); }
+.eco-kpi-card[data-tone="up"] .eco-spark-stop-bottom { stop-color: var(--market-up-area-bottom); }
+.eco-kpi-card[data-tone="up"] .eco-spark-end-dot { fill: var(--market-up-bright); }
+.eco-kpi-card[data-tone="up"] .eco-spark-pulse-ring { stroke: var(--market-up); }
+
+.eco-kpi-card[data-tone="down"] .eco-spark-line { stroke: var(--market-down); }
+.eco-kpi-card[data-tone="down"] .eco-spark-stop-top { stop-color: var(--market-down-area-top); }
+.eco-kpi-card[data-tone="down"] .eco-spark-stop-bottom { stop-color: var(--market-down-area-bottom); }
+.eco-kpi-card[data-tone="down"] .eco-spark-end-dot { fill: var(--market-down-bright); }
+.eco-kpi-card[data-tone="down"] .eco-spark-pulse-ring { stroke: var(--market-down); }
+
+.eco-kpi-card[data-tone="flat"] .eco-spark-stop-top { stop-color: var(--market-accent-area-top); }
+.eco-kpi-card[data-tone="flat"] .eco-spark-stop-bottom { stop-color: var(--market-accent-area-bottom); }
+.eco-kpi-card[data-tone="flat"] .eco-spark-end-dot { fill: var(--color-accent); }
+.eco-kpi-card[data-tone="flat"] .eco-spark-pulse-ring { stroke: var(--color-accent); }
+
+.eco-spark-pulse-ring {
+  fill: none;
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.eco-spark-pulse-ring.is-pulsing {
+  animation: ecoPulseRing 1.2s ease-out;
+}
+
+@keyframes ecoPulseRing {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.8); }
+}
+
+.eco-spark-hover-line {
+  stroke: var(--market-chart-crosshair);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.eco-spark-hover-dot {
+  fill: var(--text-primary);
+}
+
+.eco-spark-tip {
+  position: absolute;
+  top: -18px;
+  right: 0;
+  padding: 0.12rem 0.42rem;
+  border-radius: var(--radius-xs);
+  background: var(--market-surface-strong);
+  border: 1px solid var(--border-light);
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.eco-spark-empty {
+  width: 100%;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 0.5rem 0;
+  border-radius: var(--radius-xs);
+  background: var(--bg-table-head);
+}
+
+/* Korku-Açgözlülük Yarım Daire Göstergesi */
+.eco-gauge-svg {
+  width: 100%;
+  height: 54px;
+}
+
+.eco-gauge-track {
+  fill: none;
+  stroke: var(--market-gauge-track);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.eco-gauge-seg {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.eco-gauge-seg--fear { stroke: var(--market-gauge-fear); }
+.eco-gauge-seg--neutral { stroke: var(--market-gauge-neutral); }
+.eco-gauge-seg--greed { stroke: var(--market-gauge-greed); }
+
+.eco-gauge-needle {
+  stroke: var(--market-gauge-needle);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.eco-gauge-hub {
+  fill: var(--market-gauge-needle);
+}
+
+/* İskelet Yükleme */
+.eco-skeleton-line,
+.eco-skeleton-spark {
+  border-radius: var(--radius-xs);
+  background: linear-gradient(90deg, var(--market-skeleton-a) 25%, var(--market-skeleton-b) 50%, var(--market-skeleton-a) 75%);
+  background-size: 200% 100%;
+  animation: ecoShimmer 1.4s ease-in-out infinite;
+}
+
+.eco-skeleton-sm { height: 12px; width: 55%; }
+.eco-skeleton-lg { height: 24px; width: 78%; }
+.eco-skeleton-spark { height: 38px; width: 100%; }
+
+@keyframes ecoShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Biliyor muydun? Kartı */
+.eco-fact-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+}
+
+.eco-fact-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.eco-fact-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.eco-fact-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-purple-badge-text);
+}
+
+.eco-fact-text {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.eco-fact-actions {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.eco-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-color);
+  background: var(--bg-table-head);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+}
+
+.eco-icon-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* Sekme Çubuğu */
+.eco-tabs-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: var(--radius-md);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.eco-tab-indicator {
+  position: absolute;
+  top: 0.35rem;
+  left: 0;
+  height: calc(100% - 0.7rem);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-light);
+  border: 1px solid var(--border-hover);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.eco-tab-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.eco-tab-btn.is-active,
+.eco-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.eco-initial-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.eco-loader-label {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.eco-loader-tip {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.eco-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* Piyasa Sekmesi: Kahraman 3 Kart + 24 Varlık + Isı Haritası */
+.eco-section-head,
+.eco-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.eco-section-title,
+.eco-card-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.eco-card-sub,
+.eco-muted-label {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.eco-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.eco-hero-asset-card {
+  padding: 1.15rem;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-family: inherit;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.eco-hero-asset-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  box-shadow: 0 0 26px -8px var(--market-glow);
+}
+
+.eco-hero-asset-top,
+.eco-hero-asset-mid,
+.eco-hero-asset-foot,
+.eco-asset-row-head,
+.eco-asset-row-mid,
+.eco-asset-row-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.eco-asset-code-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-accent-light);
+  border: 1px solid var(--border-hover);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.eco-tier-tag {
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.eco-hero-asset-name {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.eco-hero-asset-price,
+.eco-asset-row-price {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.eco-hero-asset-foot,
+.eco-asset-row-foot {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.eco-mini-spark {
+  width: 96px;
+  height: 28px;
+}
+
+.eco-mini-spark.is-up polyline { stroke: var(--market-up); }
+.eco-mini-spark.is-down polyline { stroke: var(--market-down); }
+.eco-mini-spark.is-flat polyline { stroke: var(--market-flat); }
+
+.eco-market-toolbar {
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.eco-search-wrap {
+  flex: 1 1 220px;
+}
+
+.eco-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  flex: 2 1 460px;
+}
+
+.eco-filter-row > * {
+  flex: 1 1 140px;
+  min-width: 0;
+  width: auto;
+}
+
+.eco-select {
+  min-width: 145px;
+}
+
+.eco-select--sm {
+  min-width: 130px;
+  padding: 0.32rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.eco-select--xs {
+  min-width: 105px;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.eco-assets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.eco-asset-row-card {
+  padding: 0.9rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-family: inherit;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.eco-asset-row-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+}
+
+.eco-asset-row-name {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.eco-mini-badge {
+  font-size: 0.82rem;
+  margin-left: 0.25rem;
+}
+
+/* Isı Haritası (Heatmap) */
+.eco-heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.eco-heat-cell {
+  padding: 0.9rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.eco-heat-cell:hover {
+  transform: scale(1.02);
+  border-color: var(--border-light);
+}
+
+.eco-heat-w3 { grid-column: span 2; min-height: 112px; }
+.eco-heat-w2 { min-height: 92px; }
+.eco-heat-w1 { min-height: 78px; }
+
+.eco-heat-cell.is-strong-up { background: var(--market-heat-strong-up); border-color: var(--market-up-border); }
+.eco-heat-cell.is-up { background: var(--market-heat-up); border-color: var(--market-up-border); }
+.eco-heat-cell.is-flat { background: var(--market-heat-flat); }
+.eco-heat-cell.is-down { background: var(--market-heat-down); border-color: var(--market-down-border); }
+.eco-heat-cell.is-strong-down { background: var(--market-heat-strong-down); border-color: var(--market-down-border); }
+
+/* Haber Listeleri */
+.eco-news-inline-card {
+  padding: 1.05rem;
+}
+
+.eco-news-inline-list,
+.eco-news-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.eco-news-row {
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--market-flat);
+}
+
+.eco-news-row.is-up { border-left-color: var(--market-up); }
+.eco-news-row.is-down { border-left-color: var(--market-down); }
+.eco-news-row.is-high { border-color: var(--market-gold-border); }
+
+.eco-news-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.eco-news-time {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.eco-news-text {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* Canvas Grafik Motoru Kapsayıcısı */
+.eco-chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.eco-mini-pills,
+.eco-chart-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.eco-chart-host {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--market-chart-bg);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.eco-chart-host--detail { height: 280px; }
+.eco-chart-host--equity { height: 240px; }
+
+.eco-chart-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  outline: none;
+}
+
+.eco-chart-canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus-ring-color);
+}
+
+.eco-chart-tooltip {
+  position: absolute;
+  z-index: 5;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-xs);
+  background: var(--market-surface-strong);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-md);
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  pointer-events: none;
+  line-height: 1.45;
+}
+
+.eco-chart-tip-time { color: var(--text-muted); font-size: 0.7rem; }
+.eco-chart-tip-comp { color: var(--market-chart-compare); }
+
+/* Çekmeceler & Modallar */
+.eco-drawer-backdrop,
+.eco-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2350;
+  background: var(--ui-dialog-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.eco-modal-backdrop {
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.eco-drawer {
+  width: min(920px, 100%);
+  height: 100%;
+  background: var(--market-surface-strong);
+  border-left: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+}
+
+.eco-drawer--news {
+  width: min(460px, 100%);
+}
+
+.eco-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.05rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.eco-drawer-code-row,
+.eco-drawer-price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.eco-drawer-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+
+.eco-drawer-price {
+  font-size: 1.35rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.eco-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.15rem 1.25rem;
+}
+
+.eco-asset-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.eco-asset-info-col,
+.eco-asset-trade-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.eco-detail-card {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+}
+
+.eco-detail-card h4 {
+  margin: 0 0 0.55rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.eco-asset-lore {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.eco-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.eco-stats-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.eco-stats-grid span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.eco-stats-grid strong {
+  font-size: 0.86rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+/* İşlem Kutusu & Emirler */
+.eco-halt-banner {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--market-down-bg);
+  border: 1px solid var(--market-down-border);
+  color: var(--market-down-text);
+  font-size: 0.85rem;
+}
+
+.eco-trade-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.eco-trade-tab {
+  padding: 0.55rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eco-trade-tab.is-active.is-buy {
+  background: var(--market-up-bg);
+  border-color: var(--market-up-border);
+  color: var(--market-up-text);
+}
+
+.eco-trade-tab.is-active.is-sell {
+  background: var(--market-down-bg);
+  border-color: var(--market-down-border);
+  color: var(--market-down-text);
+}
+
+.eco-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.eco-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.eco-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.eco-two-col-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.eco-quick-pcts {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.eco-preview-box {
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.eco-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.eco-inline-feedback {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-danger-light);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger-text);
+  font-size: 0.82rem;
+}
+
+.eco-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.eco-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  margin-top: 0.45rem;
+}
+
+.eco-order-row small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.eco-val-up { color: var(--market-up-text); }
+.eco-val-down { color: var(--market-down-text); }
+.eco-val-flat { color: var(--market-flat-text); }
+
+/* Portföy Sekmesi */
+.eco-portfolio-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.eco-mini-stat {
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.eco-mini-stat span { font-size: 0.76rem; color: var(--text-muted); }
+.eco-mini-stat strong { font-size: 1.2rem; font-family: var(--font-mono); color: var(--text-primary); }
+
+.eco-portfolio-visuals,
+.eco-portfolio-orders-grid,
+.eco-wallet-top-grid,
+.eco-wallet-lower-grid,
+.eco-wallet-info-grid,
+.eco-leaderboard-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.eco-equity-card,
+.eco-donut-card,
+.eco-positions-card,
+.eco-orders-card,
+.eco-fills-card,
+.eco-wallet-hero-card,
+.eco-transfer-card,
+.eco-pnl-card,
+.eco-history-card,
+.eco-settings-card,
+.eco-whatis-card,
+.eco-lore-collection-card,
+.eco-leaderboard-card {
+  padding: 1.15rem;
+}
+
+.eco-donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 0.75rem 0;
+}
+
+.eco-donut-svg {
+  width: 156px;
+  height: 156px;
+}
+
+.eco-donut-seg {
+  transition: stroke-dasharray 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eco-donut-center-num {
+  fill: var(--text-primary);
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+}
+
+.eco-donut-center-lbl {
+  fill: var(--text-muted);
+  font-size: 0.68rem;
+}
+
+.eco-donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 120px;
+}
+
+.eco-donut-leg-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.eco-donut-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.eco-table-scroll {
+  overflow-x: auto;
+  margin-top: 0.65rem;
+}
+
+.eco-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.eco-table th,
+.eco-table td {
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.eco-table th {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  background: var(--bg-table-head);
+}
+
+.eco-table-row-click {
+  cursor: pointer;
+}
+
+.eco-table-row-click:hover {
+  background: var(--bg-table-row-hover);
+}
+
+.eco-table tr.is-self {
+  background: var(--color-accent-light);
+}
+
+.eco-empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* Oyunlar Sekmesi & Sorumlu Oyun */
+.eco-rg-bar {
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.eco-rg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.eco-rg-badge {
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-right: 0.5rem;
+}
+
+.eco-rg-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.eco-rg-actions {
+  display: inline-flex;
+  gap: 0.45rem;
+}
+
+.eco-rg-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.eco-rg-meter-track {
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--market-meter-track);
+  overflow: hidden;
+}
+
+.eco-rg-meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-full);
+  transition: width 0.35s ease;
+}
+
+.eco-rg-meter-fill.is-ok { background: var(--market-meter-ok); }
+.eco-rg-meter-fill.is-warn { background: var(--market-meter-warn); }
+.eco-rg-meter-fill.is-danger { background: var(--market-meter-danger); }
+
+.eco-rg-status-banners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.eco-rg-pill {
+  padding: 0.32rem 0.65rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.8rem;
+}
+
+.eco-rg-pill.is-danger { background: var(--color-danger-light); color: var(--color-danger-text); }
+.eco-rg-pill.is-warn { background: var(--color-warning-light); color: var(--color-warning-text); }
+.eco-rg-pill.is-info { background: var(--color-info-light); color: var(--color-info-text); }
+
+.eco-games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.eco-game-card {
+  padding: 1rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-family: inherit;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.eco-game-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+}
+
+.eco-game-card.is-selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 24px -6px var(--market-glow);
+}
+
+.eco-game-card.is-locked {
+  opacity: 0.62;
+}
+
+.eco-game-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eco-game-emoji { font-size: 1.65rem; }
+
+.eco-game-rtp {
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.eco-game-name { margin: 0; font-size: 0.98rem; color: var(--text-primary); }
+.eco-game-desc { margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; flex: 1; }
+.eco-game-meta-row { font-size: 0.74rem; color: var(--text-secondary); }
+.eco-game-play-cta { font-size: 0.8rem; font-weight: 700; color: var(--color-purple-badge-text); margin-top: 0.2rem; }
+.eco-game-lock-pill { font-size: 0.76rem; color: var(--color-warning-text); margin-top: 0.2rem; }
+
+.eco-game-stage {
+  padding: 1.25rem;
+}
+
+.eco-game-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.eco-game-stage-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eco-game-stage-emoji { font-size: 1.8rem; }
+.eco-game-stage-head h3 { margin: 0; color: var(--text-primary); }
+.eco-game-stage-meta { margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--text-muted); }
+
+.eco-game-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.eco-game-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Yazı-Tura 3D */
+.eco-coin-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+}
+
+.eco-coin-3d {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--market-gold-bg);
+  border: 3px solid var(--market-gold);
+  box-shadow: 0 0 28px var(--market-gold-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+}
+
+.eco-coin-3d.is-flipping {
+  animation: ecoCoinSpin 0.52s linear infinite;
+}
+
+@keyframes ecoCoinSpin {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(720deg); }
+}
+
+.eco-coin-caption {
+  margin-top: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Slot */
+.eco-slot-reels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.eco-slot-reel {
+  height: 82px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 2px solid var(--border-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.3rem;
+}
+
+.eco-slot-reel.is-spinning {
+  animation: ecoReelBounce 0.2s ease-in-out infinite alternate;
+}
+
+@keyframes ecoReelBounce {
+  from { transform: translateY(-4px); opacity: 0.7; }
+  to { transform: translateY(4px); opacity: 1; }
+}
+
+.eco-slot-paytable {
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+}
+
+.eco-paytable-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+/* Blackjack */
+.eco-bj-table {
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--market-card-felt);
+  border: 1px solid var(--market-up-border);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.eco-bj-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.eco-bj-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.eco-bj-card {
+  width: 54px;
+  height: 76px;
+  border-radius: var(--radius-xs);
+  background: var(--market-card-paper);
+  color: var(--market-card-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.eco-bj-card.is-red { color: var(--market-card-suit-red); }
+.eco-bj-card.is-back { background: var(--color-accent); color: var(--text-primary); }
+.eco-bj-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* Taç Roketi */
+.eco-rocket-notice {
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-warning-light);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
+  font-size: 0.82rem;
+  margin-bottom: 0.85rem;
+}
+
+.eco-rocket-arena {
+  position: relative;
+  border-radius: var(--radius-md);
+  background: var(--market-chart-bg);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+.eco-rocket-canvas {
+  display: block;
+  width: 100%;
+  height: 200px;
+}
+
+.eco-rocket-mult-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: var(--market-up-bright);
+  text-shadow: 0 0 24px var(--market-up-glow);
+}
+
+.eco-rocket-mult-overlay.is-crashed {
+  color: var(--market-down-bright);
+  text-shadow: 0 0 24px var(--market-down-glow);
+}
+
+.eco-rocket-active-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Mayın 4x4 */
+.eco-mines-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.eco-mine-tile {
+  aspect-ratio: 1 / 1;
+  min-height: 58px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--market-mine-tile);
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.eco-mine-tile:hover:not(:disabled) {
+  background: var(--market-mine-tile-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+}
+
+.eco-mine-tile.is-safe { background: var(--market-up-bg); border-color: var(--market-up-border); }
+.eco-mine-tile.is-mine,
+.eco-mine-tile.is-boom { background: var(--market-down-bg); border-color: var(--market-down-border); }
+
+.eco-mines-ladder {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.eco-mines-ladder > div {
+  padding: 0.6rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+.eco-mines-ladder span { display: block; font-size: 0.72rem; color: var(--text-muted); }
+.eco-mines-ladder strong { font-family: var(--font-mono); color: var(--text-primary); }
+
+/* Taç Çarkı */
+.eco-wheel-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem;
+}
+
+.eco-wheel-pointer {
+  font-size: 1.2rem;
+  color: var(--market-gold);
+}
+
+.eco-wheel-disc {
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 4px solid var(--color-accent);
+  background: var(--market-surface-elevated);
+  box-shadow: 0 0 28px var(--market-glow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem;
+  transition: transform 0.72s cubic-bezier(0.18, 0.88, 0.24, 1);
+}
+
+.eco-wheel-slice-tag {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  padding: 0.14rem 0.35rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-table-head);
+}
+
+.eco-free-wheel-box {
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--market-gold-bg);
+  border: 1px solid var(--market-gold-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+/* Piyango & Düello */
+.eco-lottery-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--market-gold-bg);
+  border: 1px solid var(--market-gold-border);
+  margin-bottom: 1rem;
+}
+
+.eco-lottery-pool-num {
+  font-size: 1.85rem;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: var(--market-gold-text);
+}
+
+.eco-lottery-prizes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.eco-lottery-buy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.eco-game-result-banner {
+  margin-top: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.eco-game-result-banner.is-up { background: var(--market-up-bg); border: 1px solid var(--market-up-border); color: var(--market-up-text); }
+.eco-game-result-banner.is-down { background: var(--market-down-bg); border: 1px solid var(--market-down-border); color: var(--market-down-text); }
+.eco-game-result-banner.is-flat { background: var(--market-flat-bg); border: 1px solid var(--market-flat-border); color: var(--market-flat-text); }
+
+/* Cüzdan & Sıralama */
+.eco-wallet-big-num {
+  font-size: 2.1rem;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  margin: 0.25rem 0;
+}
+
+.eco-streak-box {
+  margin-top: 1rem;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--market-gold-bg);
+  border: 1px solid var(--market-gold-border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.eco-streak-flame { font-size: 1.7rem; }
+.eco-streak-info { flex: 1; display: flex; flex-direction: column; font-size: 0.85rem; }
+
+.eco-help-pack-row {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.eco-help-pack-desc { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+
+.eco-pnl-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.eco-pnl-cell {
+  padding: 0.75rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.eco-pnl-cell span { font-size: 0.76rem; color: var(--text-muted); }
+.eco-pnl-cell strong { font-size: 1.05rem; font-family: var(--font-mono); }
+
+.eco-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.eco-history-row,
+.eco-duel-offer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+}
+
+.eco-history-row small,
+.eco-duel-offer-row small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.eco-member-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 170px;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border-radius: var(--radius-xs);
+  background: var(--market-surface-strong);
+  border: 1px solid var(--border-light);
+}
+
+.eco-member-pick-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+
+.eco-member-pick-item:hover { background: var(--color-accent-light); }
+
+.eco-selected-recipient {
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-xs);
+  background: var(--market-up-bg);
+  border: 1px solid var(--market-up-border);
+  color: var(--market-up-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.eco-inline-input-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.eco-settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.eco-break-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.eco-toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.eco-toggle-row strong { display: block; font-size: 0.86rem; color: var(--text-primary); }
+.eco-toggle-row small { display: block; font-size: 0.76rem; color: var(--text-muted); }
+
+.eco-lore-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.eco-lore-slot {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px dashed var(--border-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  font-size: 1.25rem;
+  opacity: 0.78;
+}
+
+.eco-lore-slot.is-epic { border-color: var(--color-accent); }
+.eco-lore-slot.is-rare { border-color: var(--market-gold-border); }
+
+.eco-lb-highlight-card {
+  padding: 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.eco-lb-highlight-card.is-crown {
+  border-color: var(--market-gold-border);
+  background: var(--market-gold-bg);
+}
+
+.eco-lb-hl-icon { font-size: 2rem; }
+.eco-lb-highlight-card strong { display: block; font-size: 1.1rem; color: var(--text-primary); }
+.eco-lb-highlight-card small { color: var(--text-secondary); font-size: 0.8rem; }
+
+.eco-staff-exclude-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-table-head);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.eco-my-rank-pill {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-light);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.eco-mini-tag {
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-warning-light);
+  color: var(--color-warning-text);
+  font-size: 0.7rem;
+  margin-left: 0.35rem;
+}
+
+/* Modallar, Kanıt, İlk Kullanım, Toast & Sabit Uyarı Şeridi */
+.eco-modal-card {
+  width: min(560px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.eco-terms-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--market-gold-bg);
+  color: var(--market-gold-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 0.65rem;
+}
+
+.eco-terms-list {
+  margin: 0.75rem 0 1.25rem;
+  padding-left: 1.2rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: 0.88rem;
+}
+
+.eco-terms-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.eco-proof-dl {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+  margin: 0.85rem 0 0;
+}
+
+.eco-proof-dl dt { font-size: 0.74rem; color: var(--text-muted); }
+.eco-proof-dl dd {
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  word-break: break-all;
+  font-size: 0.78rem;
+}
+
+.eco-toast-stack {
+  position: fixed;
+  right: 1rem;
+  bottom: 4.25rem;
+  z-index: 2500;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-width: 320px;
+}
+
+.eco-toast {
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--market-surface-strong);
+  border: 1px solid var(--border-hover);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  box-shadow: var(--shadow-lg);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.eco-toast.is-success { border-color: var(--market-up-border); }
+.eco-toast.is-danger { border-color: var(--market-down-border); }
+.eco-toast.is-leaving { opacity: 0; transform: translateY(6px); }
+
+.eco-disclaimer-bar {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.eco-disclaimer-text {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.eco-disclaimer-link {
+  color: var(--color-purple-badge-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* [hidden] kesin gizleme güvencesi */
+.eco-offline-banner[hidden],
+.eco-tab-panel[hidden],
+.eco-drawer-backdrop[hidden],
+.eco-modal-backdrop[hidden],
+.eco-heatmap-grid[hidden],
+.eco-assets-grid[hidden],
+.eco-fact-card[hidden],
+.eco-initial-loader[hidden],
+.eco-game-stage[hidden],
+.eco-cross-platform-banner[hidden],
+.eco-replay-reminder[hidden],
+.eco-halt-banner[hidden],
+.eco-member-picker-list[hidden],
+.eco-selected-recipient[hidden] {
+  display: none !important;
+}
+
+/* Geniş Ekran (1920px+): 4 Sütunlu Piyasa Izgarası */
+@media (min-width: 1680px) {
+  .eco-assets-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Tablet & Orta Ekran */
+@media (max-width: 1180px) {
+  .eco-kpi-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .eco-games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eco-assets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobil (<= 768px — 390px dahil, sıfır yatay taşma!) */
+@media (max-width: 768px) {
+  .eco-kpi-strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 0.7rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .eco-kpi-card {
+    flex: 0 0 230px;
+    scroll-snap-align: start;
+  }
+
+  .eco-hero-grid,
+  .eco-assets-grid,
+  .eco-games-grid,
+  .eco-portfolio-summary-grid,
+  .eco-portfolio-visuals,
+  .eco-portfolio-orders-grid,
+  .eco-wallet-top-grid,
+  .eco-wallet-lower-grid,
+  .eco-wallet-info-grid,
+  .eco-leaderboard-highlights,
+  .eco-asset-detail-grid,
+  .eco-game-split,
+  .eco-pnl-grid,
+  .eco-two-col-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eco-heatmap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eco-heat-w3 {
+    grid-column: span 2;
+  }
+
+  .eco-drawer-backdrop {
+    align-items: flex-end;
+  }
+
+  .eco-drawer {
+    width: 100%;
+    height: 92vh;
+    border-left: none;
+    border-top: 1px solid var(--border-light);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .eco-tab-btn {
+    min-height: 44px;
+    padding: 0.55rem 0.85rem;
+  }
+
+  .eco-ticker-drawer-btn span {
+    display: none;
+  }
+
+  .eco-lore-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Hareket azaltma tercihi (prefers-reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  .eco-ticker-track,
+  .eco-spark-pulse-ring.is-pulsing,
+  .eco-kpi-card.is-flash-up,
+  .eco-kpi-card.is-flash-down,
+  .eco-coin-3d.is-flipping,
+  .eco-slot-reel.is-spinning,
+  .eco-skeleton-line,
+  .eco-skeleton-spark {
+    animation: none !important;
+  }
+
+  .eco-tab-indicator,
+  .eco-wheel-disc,
+  .eco-donut-seg,
+  .eco-rg-meter-fill {
+    transition: none !important;
+  }
+}

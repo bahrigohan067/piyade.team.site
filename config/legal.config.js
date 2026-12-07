@@ -127,6 +127,14 @@ const LEGAL_DOCS = Object.freeze([
     descEn: 'Piyade World abuse, safety, and violation reporting procedure, review timelines, outcomes, and appeal process.',
     sitemapPriority: '0.5',
   },
+  {
+    slug: 'ekonomi-kurallari',
+    titleTr: 'Pi_COİN Ekonomi ve Borsa Kuralları',
+    titleEn: 'Pi_COİN Economy & Market Rules',
+    descTr: 'Pi_COİN sanal oyun birimi, kurgusal borsa, şans oyunları hedef RTP oranları, sorumlu oyun ve yaptırım kuralları.',
+    descEn: 'Pi_COİN virtual game currency, fictional market, chance games target RTPs, responsible gaming, and enforcement rules.',
+    sitemapPriority: '0.5',
+  },
 ]);
 
 const FOOTER_LEGAL_LINKS = Object.freeze([

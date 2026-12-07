@@ -1,7 +1,7 @@
 ---
 title: Explicit Consent Notice
-version: 1.2
-lastUpdated: 2026-12-05
+version: 1.3
+lastUpdated: 2026-12-07
 ---
 
 # Explicit Consent Notice (Unbundled Opt-In Items)
@@ -46,6 +46,12 @@ Summaries appear below; structured ID and version cards are displayed at the bot
 - **Scope:** Transmitting the nickname, selected game usernames, age group (and parental/guardian consent declaration for ages 13–17), and Roblox verification details you submit during Google site signup to the authorized Discord staff approval channel solely to review and approve or reject your membership.
 - **Safeguards & Privacy:** **Your Google email address and Google account name are NEVER shown to staff.** If rejected, the staff member's rejection reason is displayed to you on the status page; pending applications expire after 30 days, and decided application records are **automatically deleted by the bot 30 days after decision**.
 - **Status:** Required to submit a new Google site membership application; applications cannot be submitted without this consent. Once approved, you may delete your account or request erasure anytime via Delete Account or the [KVKK Request Form](/en/yasal/kvkk-basvuru).
+
+### Item F — Displaying My Nickname & Virtual Net Worth on the Pi_COİN Leaderboard
+
+- **Scope:** Displaying your nickname and virtual net worth summary to other registered members on the community leaderboard in the non-monetary **Pi_COİN** virtual economy and fictional market panel (`/borsa` — Leaderboard tab and Discord `/zenginler` command).
+- **Safeguards & Control:** Strictly optional. You can toggle **"Appear anonymously on leaderboard"** anytime in `/borsa` → **Wallet → Settings** or in Discord. When anonymous mode is enabled, other members see **"Anonymous"** instead of your nickname, while you can still see your own rank privately.
+- **Status:** Not mandatory; choosing anonymous mode does not affect your ability to use the wallet, fictional market, or chance games. See the [Virtual Economy & Market Rules](/en/yasal/ekonomi-kurallari) for full details.
 
 ## 3. Withdrawing Consent
 

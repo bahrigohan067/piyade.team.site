@@ -118,6 +118,28 @@ const EXPLICIT_CONSENTS = Object.freeze([
         'Required to submit a new Google site membership application; applications cannot be submitted without this consent. After approval, you may delete your account or submit a KVKK request at any time.',
     },
   },
+  {
+    id: 'economy_leaderboard_visibility',
+    version: '1.0',
+    upcoming: false,
+    scope: 'site',
+    tr: {
+      code: 'Madde F',
+      title: 'Pi_COİN Net Servet Sıralamasında Görünen Adımın Listelenmesi',
+      summary:
+        'Pi_COİN kurgusal borsa ve ekonomi panelinde haftalık veya aylık Net Servet sıralamasında görünen adınızın diğer kayıtlı topluluk üyelerine gösterilmesi. Kumar kazancı sıralaması hiçbir zaman yapılmaz.',
+      impact:
+        'Tamamen isteğe bağlıdır; Borsa → Cüzdan → Ayarlar bölümünden "Sıralamada gizle" anahtarını açtığınızda adınız derhal "Anonim #N" olarak gizlenir ve ekonomi kullanımınız hiçbir şekilde kısıtlanmaz.',
+    },
+    en: {
+      code: 'Item F',
+      title: 'Displaying My Display Name on the Pi_COİN Net Worth Leaderboard',
+      summary:
+        'Displaying your community display name on the weekly or monthly Pi_COİN Net Worth leaderboard to other registered members. No gambling winnings leaderboard is ever published.',
+      impact:
+        'Strictly optional; enabling "Hide me on leaderboard" under Market → Wallet → Settings immediately replaces your name with "Anonymous #N" without affecting your economy access.',
+    },
+  },
 ]);
 
 function getExplicitConsents(lang = 'tr') {

@@ -1,7 +1,7 @@
 ---
 title: Gizlilik Politikası
-version: 1.5
-lastUpdated: 2026-12-05
+version: 1.6
+lastUpdated: 2026-12-07
 ---
 
 # Gizlilik Politikası (Web Sitesi ve Discord Botu)
@@ -61,6 +61,13 @@ Discord sunucumuzdaki tüm kanallar, mesajlar, kayıt başvuru alt başlıkları
 - **EXIF Temizliği:** Yüklenen JPEG fotoğraflardaki konum/kamera üstverileri (APP1 / APP13) diske kaydedilmeden önce otomatik olarak silinir.
 - **Yerel Otomatik Metin Filtresi:** Yalnızca metinlerde yüksek riskli örüntü tarar; hiçbir mesajı engellemez, görsel veya videoları otomatik taramaz.
 - **Rapor Anlık Görüntüsü:** Yalnızca rapor veya otomatik bayrak durumunda ilgili mesaj penceresi kopyalanır ve vaka kapandıktan sonra en geç 7 gün (açık vakalar en çok 90 gün) içinde silinir. Yaptırım ve içeriksiz denetim kayıtları 1 yıl saklanır.
+
+## 6.1. Pi_COİN Sanal Ekonomi, Kurgusal Borsa ve Şans Oyunları (`ECONOMY_ENABLED`)
+
+- **İşlenen Veriler:** Yalnızca kayıtlı Discord üyeleri (`d:<id>`) ve aktif Google site üyeleri (`g:<memberId>`) için cüzdan bakiyesi, çift taraflı hareket defteri, kurgusal borsa portföyü ve açık emirleri, şans oyunları/düello/piyango tur kayıtları ile kanıtlanabilir adillik kayıtları, sorumlu oyun ayarları (günlük kayıp limiti, 24 saatlik artırma beklemesi ve geri alınamaz mola bitiş tarihi), ilk kullanım bilgilendirme onayı ve sıralama görünürlüğü tercihi (`privacyHidden`).
+- **Amaç ve Sanal Birim Niteliği:** Veriler yalnızca kapalı devre sanal topluluk ekonomisini, kurgusal borsa simülasyonunu, sorumlu oyun sınırlarını ve kötüye kullanım önlemlerini yürütmek için işlenir. Pi_COİN’in gerçek değeri yoktur ve gerçek kripto para değildir; ayrıntılar [Pi_COİN Ekonomi ve Borsa Kuralları](/yasal/ekonomi-kurallari) sayfasındadır.
+- **Saklama ve Anonimleştirme:** Aylık hareket defterleri **12 ay** sonra kimliksiz özet satırlarına sıkıştırılır; hesap başına günlük kâr/zarar özetleri en fazla **400 gün**, saatlik net servet eğrisi en fazla **90 gün** saklanır. Hesabınızı sildiğinizde kalan sanal bakiye yakılır, kişisel ekonomi kaydınız silinir ve defterdeki geçmiş satırlar anonimleştirilir.
+- **Erişim ve İtiraz:** Ekonomi yönetim işlemleri yalnızca yetkili **Developer** rolüne açıktır ve her işlem denetim kaydına yazılır. Sorularınız ve silme/itiraz talepleriniz için [KVKK Başvuru Formu](/yasal/kvkk-basvuru) veya `{{LEGAL_EMAIL}}` kanalını kullanabilirsiniz.
 
 ## 7. Sunucu Diskinde (Volume), Bellekte Tutulanlar ve Yurt Dışı Aktarım
 

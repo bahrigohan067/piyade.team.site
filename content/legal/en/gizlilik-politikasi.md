@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
-version: 1.5
-lastUpdated: 2026-12-05
+version: 1.6
+lastUpdated: 2026-12-07
 ---
 
 # Privacy Policy (Website & Discord Bot)
@@ -61,6 +61,13 @@ All channels, messages, registration threads, daily private rooms, **Piyade AI p
 - **EXIF Stripping:** Location and camera metadata (APP1 / APP13) in uploaded JPEG images is stripped automatically before writing to disk.
 - **Local Text-Only Auto-Filter:** Scans text only for severe safety patterns, never blocks messages, and never scans images or videos.
 - **Case Snapshots:** Copied strictly on user report or auto-flag and purged within 7 days of closure (max 90 days open). Sanction and contentless audit logs are retained for 1 year.
+
+## 6.1. Pi_COİN Virtual Economy, Fictional Market & Chance Games (`ECONOMY_ENABLED`)
+
+- **Data Processed:** Exclusively for registered Discord members (`d:<id>`) and active Google site members (`g:<memberId>`): virtual wallet balance, double-entry transaction ledger, fictional market portfolio and open orders, chance-game/duel/lottery round records and provably fair proofs, responsible gaming settings (daily loss limit, 24-hour increase delay, and irreversible break expiry), first-use terms acceptance, and leaderboard visibility preference (`privacyHidden`).
+- **Purpose & Virtual Nature:** Data is processed solely to operate the closed-loop virtual community economy, fictional market simulation, responsible gaming safeguards, and anti-abuse controls. Pi_COİN has zero real-world value and is not a real cryptocurrency; see [Pi_COİN Economy & Market Rules](/en/yasal/ekonomi-kurallari).
+- **Retention & Anonymization:** Monthly ledgers are compacted into identity-free summary entries after **12 months**; per-account daily PnL summaries are kept for at most **400 days**, and hourly equity curves for at most **90 days**. Upon account deletion, remaining virtual balances are burned, personal economy records are deleted, and historical ledger lines are anonymized.
+- **Access & Appeals:** Administrative economy controls are restricted exclusively to authorized **Developer** roles with audit logging. Submit inquiries or erasure requests via the [KVKK Request Form](/en/yasal/kvkk-basvuru) or `{{LEGAL_EMAIL}}`.
 
 ## 7. Storage on Disk Volume, Volatile Memory & International Transfers
 

@@ -219,11 +219,12 @@ test('scripts/legal-check.js boş alanları, LEGAL_REVIEWED durumunu ve tüm bel
   assert.equal(report.reviewed, false);
   assert.equal(report.missingRequired.length, 4);
   assert.equal(report.missingFiles.length, 0);
-  assert.equal(report.docs.length, 16);
+  assert.equal(report.docs.length, 18);
   const text = formatLegalCheckReport(report);
   assert.ok(text.includes('LEGAL_CONTROLLER_NAME'));
   assert.ok(text.includes('TASLAK'));
   assert.ok(text.includes('kvkk-aydinlatma'));
+  assert.ok(text.includes('ekonomi-kurallari'));
 });
 
 test('Uçtan uca: Yasal sayfalar, alt bilgi, çerez çubuğu, KVKK formu, /bildir yönlendirme ve yetki kontrolleri', async (t) => {
@@ -342,36 +343,42 @@ test('Uçtan uca: Yasal sayfalar, alt bilgi, çerez çubuğu, KVKK formu, /bildi
   assert.ok(acikRizaHtml.includes('data-consent-id="international_data_transfer"'));
   assert.ok(acikRizaHtml.includes('data-consent-id="piyade_ai_google_gemini"'));
   assert.ok(acikRizaHtml.includes('data-consent-id="google_application_staff_review"'));
+  assert.ok(acikRizaHtml.includes('data-consent-id="economy_leaderboard_visibility"'));
   assert.ok(acikRizaHtml.includes('data-consent-version="1.2"'));
   assert.ok(!acikRizaHtml.includes('GELECEK ÖZELLİK'));
 
   const acikRizaEnHtml = await (await fetch(`${webSrv.url}/en/yasal/acik-riza`)).text();
   assert.ok(acikRizaEnHtml.includes('data-consent-id="piyade_ai_google_gemini"'));
   assert.ok(acikRizaEnHtml.includes('data-consent-id="google_application_staff_review"'));
+  assert.ok(acikRizaEnHtml.includes('data-consent-id="economy_leaderboard_visibility"'));
   assert.ok(!acikRizaEnHtml.includes('UPCOMING'));
 
   const privTrHtml = await (await fetch(`${webSrv.url}/yasal/gizlilik-politikasi`)).text();
-  assert.ok(privTrHtml.includes('v1.5'));
+  assert.ok(privTrHtml.includes('v1.6'));
   assert.ok(privTrHtml.includes('Piyade AI'));
+  assert.ok(privTrHtml.includes('Pi_COİN'));
   assert.ok(privTrHtml.includes('Google Gemini'));
   assert.ok(privTrHtml.includes('03:00'));
   assert.ok(!privTrHtml.includes('GELECEK ÖZELLİK'));
 
   const privEnHtml = await (await fetch(`${webSrv.url}/en/yasal/gizlilik-politikasi`)).text();
-  assert.ok(privEnHtml.includes('v1.5'));
+  assert.ok(privEnHtml.includes('v1.6'));
   assert.ok(privEnHtml.includes('Piyade AI'));
+  assert.ok(privEnHtml.includes('Pi_COİN'));
   assert.ok(privEnHtml.includes('Google Gemini'));
   assert.ok(privEnHtml.includes('03:00'));
   assert.ok(!privEnHtml.includes('UPCOMING'));
 
-  assert.ok(kvkkDraftHtml.includes('v1.5'));
+  assert.ok(kvkkDraftHtml.includes('v1.6'));
   assert.ok(kvkkDraftHtml.includes('Piyade AI'));
+  assert.ok(kvkkDraftHtml.includes('Pi_COİN'));
   assert.ok(kvkkDraftHtml.includes('Google Gemini'));
   assert.ok(!kvkkDraftHtml.includes('GELECEK ÖZELLİK'));
 
   const kvkkEnHtml = await (await fetch(`${webSrv.url}/en/yasal/kvkk-aydinlatma`)).text();
-  assert.ok(kvkkEnHtml.includes('v1.5'));
+  assert.ok(kvkkEnHtml.includes('v1.6'));
   assert.ok(kvkkEnHtml.includes('Piyade AI'));
+  assert.ok(kvkkEnHtml.includes('Pi_COİN'));
   assert.ok(kvkkEnHtml.includes('Google Gemini'));
   assert.ok(!kvkkEnHtml.includes('UPCOMING'));
 

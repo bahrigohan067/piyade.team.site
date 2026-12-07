@@ -1,7 +1,7 @@
 ---
 title: KVKK Privacy Notice
-version: 1.5
-lastUpdated: 2026-12-05
+version: 1.6
+lastUpdated: 2026-12-07
 ---
 
 # Personal Data Protection Law (KVKK) Privacy Notice
@@ -39,6 +39,7 @@ For Discord members, the website fetches membership and game data on demand from
 - **Transaction Security & Error Logs:** Volatile in-memory (RAM-only) IP counters for rate limiting (never written to disk) and sanitized technical error logs with secrets/tokens masked.
 - **KVKK Requests & Abuse Reports:** Contact details, descriptions, evidence images, and tracking codes submitted through the [KVKK Request Form](/en/yasal/kvkk-basvuru) or [Abuse Reporting System](/en/bildir).
 - **Memories Section (Homepage Media Belt):** In-game or permitted photos and short silent videos publicly displayed on the homepage and uploaded exclusively by authorized staff (Developer/Management; stored under `gallery/files/` with JPEG EXIF metadata stripped). Images featuring identifiable real faces or minors require explicit consent, and removal can be requested at any time via the [KVKK Request Form](/en/yasal/kvkk-basvuru).
+- **Pi_COİN Virtual Economy, Fictional Stock Market & Chance Games Data (Bot + Website `/borsa`, when `ECONOMY_ENABLED` is active):** Non-monetary virtual point (**Pi_COİN**) wallet balance, fictional 24-asset trading/order/portfolio activity, 8 virtual-point chance game sessions and Provably Fair verification records, responsible gaming daily loss limits / self-exclusion breaks, leaderboard privacy setting (Item F), and website first-use rules acceptance record (`economy-ui/terms-acceptance.json`). **Real money, payment cards, bank accounts, or cash transactions are NEVER processed.** Details are in the [Virtual Economy & Market Rules](/en/yasal/ekonomi-kurallari).
 
 ## 3. Purposes of Processing
 
@@ -47,6 +48,7 @@ For Discord members, the website fetches membership and game data on demand from
 - Providing game activity roles, monthly game/voice statistics, automatic voice channel transfers, and daily private voice rooms,
 - Providing the optional Piyade AI chat assistant subject to first-use consent and safety limits,
 - Operating website General Chat and private one-to-one chat, file attachments, and safety protections (including the 24-hour new-member file/link restriction),
+- Operating the non-monetary Pi_COİN virtual community economy, fictional stock market simulation, responsible gaming limits, and optional leaderboard visibility,
 - Protecting sessions, CSRF integrity, theft-detecting remember tokens, and mitigating spam/automated abuse,
 - Fulfilling KVKK Article 11 data subject requests within statutory deadlines and complying with binding legal obligations from competent public authorities.
 
@@ -59,10 +61,11 @@ For Discord members, the website fetches membership and game data on demand from
 | Discord/Google OAuth login, session & `pw_remember` management, strictly necessary cookies | Art. 5/2-(c) Performance of contract/service & Art. 5/2-(f) Legitimate interest | *Legal review required* |
 | Game-based registration, Roblox verification, language preference, and community profile management | Art. 5/2-(c) Performance of service | *Legal review required* |
 | Discord game activity, voice durations, auto voice transfer, and daily private rooms | Art. 5/2-(c) Performance of service / Art. 5/2-(f) Legitimate interest (tracking opt-out available) | *Legal review required* |
+| Pi_COİN virtual wallet, fictional market trades, chance game sessions, and responsible gaming limits (when `ECONOMY_ENABLED` is active) | Art. 5/2-(c) Performance of community entertainment service / Art. 5/2-(f) Legitimate interest in game integrity & abuse prevention | *Legal review required* |
 | Local & AI profanity/slang filter, warning/disciplinary records, and staff audit logs | Art. 5/2-(f) Legitimate interest in community safety / KVKK Art. 9 assessment for cross-border AI layer | *Legal review required* |
 | Rate limiting (RAM IP), CSRF, and security error logs | Art. 5/2-(ç) Legal obligation & Art. 5/2-(f) Legitimate interest | *Legal review required* |
 | Handling KVKK applications and abuse/DMCA reports | Art. 5/2-(ç) Legal obligation & Art. 5/2-(e) Establishment/protection of rights | *Legal review required* |
-| Chat moderation case review (Item A), chat game username visibility (Item B), cross-border transfers (Item C), sending Piyade AI messages to Google Gemini (Item D), and sharing Google application details with Discord staff (Item E) | Art. 5/1 Explicit consent (and/or Art. 9 cross-border transfer safeguard) | *Legal review required* |
+| Chat moderation case review (Item A), chat game username visibility (Item B), cross-border transfers (Item C), sending Piyade AI messages to Google Gemini (Item D), sharing Google application details with Discord staff (Item E), and nickname visibility on the Pi_COİN leaderboard (Item F) | Art. 5/1 Explicit consent (and/or Art. 9 cross-border transfer safeguard) | *Legal review required* |
 
 ## 5. Data Transfers, International Transfers & Discord's Controllership
 
@@ -109,6 +112,7 @@ Cross-border transfer safeguards under KVKK Article 9 are presented separately i
 | KVKK application records & audit log | **{{KVKK_RETENTION_DAYS}} days** (~{{KVKK_RETENTION_YEARS}} yrs) | Secure deletion upon expiry |
 | Abuse/DMCA report records & evidence images | **{{REPORT_RETENTION_DAYS}} days** | Secure deletion upon expiry |
 | Memories section media files (`gallery/files/`) & contentless audit log (`gallery/audit.jsonl`) | Media kept until removed by management; audit log **1 year** | Permanently deleted from disk immediately upon staff removal or approved KVKK removal request |
+| Pi_COİN virtual economy ledger, daily PnL, equity curve & web rules acceptance (Bot + `economy-ui/terms-acceptance.json`) | Ledger **12 months**, daily PnL summaries **400 days**, equity curve **90 days**, web rules acceptance for duration of membership | Expired entries are automatically purged; upon Google account deletion, the bot economy account is anonymized (`deleted`) and the website rules acceptance record is immediately deleted |
 
 ## 8. Minors and Children's Privacy
 

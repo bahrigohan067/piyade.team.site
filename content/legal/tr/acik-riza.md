@@ -1,7 +1,7 @@
 ---
 title: Açık Rıza Metni
-version: 1.2
-lastUpdated: 2026-12-05
+version: 1.3
+lastUpdated: 2026-12-07
 ---
 
 # Kişisel Verilerin İşlenmesine İlişkin Açık Rıza Metni
@@ -46,6 +46,12 @@ Aşağıda her bir maddenin özeti yer almaktadır; güncel kimlik ve sürüm ka
 - **Kapsam:** Google ile site üyeliğine başvururken girdiğiniz takma ad, seçtiğiniz oyun kullanıcı adları, yaş grubu (13–17 yaş için veli/vasi izni beyanı) ve Roblox hesap doğrulama bilgilerinin yalnızca üyelik onay-red değerlendirmesi amacıyla Discord sunucusundaki yetkili kayıt onay kanalına iletilmesi.
 - **Güvence ve Gizlilik:** **Google e-posta adresiniz ve Google profil adınız yetkililere ASLA gösterilmez.** Ret halinde yetkilinin yazdığı sebep size başvuru durum ekranında gösterilir; bekleyen başvurular 30 gün sonunda sona erer ve karara bağlanan başvuru kayıtları bot tarafında **karardan 30 gün sonra otomatik olarak silinir**.
 - **Durum:** Google ile yeni site üyeliği başvurusu gönderebilmek için gereklidir; bu rızayı vermeden başvuru oluşturulamaz. Onay sonrası hesabınızı veya verilerinizi dilediğiniz an Hesabımı Sil ya da [KVKK Başvuru Formu](/yasal/kvkk-basvuru) üzerinden silebilirsiniz.
+
+### Madde F — Pi_COİN Borsa Sıralamasında Takma Adımın ve Sanal Net Değerimin Görünmesi
+
+- **Kapsam:** Gerçek para değeri bulunmayan **Pi_COİN** sanal ekonomi ve kurgusal borsa panelindeki (`/borsa` — Sıralama sekmesi ve Discord `/zenginler` komutu) topluluk sıralama listesinde takma adınızın ve sanal net değer özetinizin diğer kayıtlı üyelere gösterilmesi.
+- **Güvence ve Kontrol:** Tamamen isteğe bağlıdır. `/borsa` → **Cüzdan → Ayarlar** bölümünden veya Discord’dan **"Sıralamada gizli görün"** seçeneğini dilediğiniz an açıp kapatabilirsiniz. Gizli modu açtığınızda listede takma adınız yerine **"Anonim"** görünür; kendi sıralamanızı yine özel olarak görmeye devam edersiniz.
+- **Durum:** Zorunlu değildir; gizli modu seçmeniz cüzdan, kurgusal borsa veya şans oyunlarını kullanmanızı etkilemez. Ayrıntılar [Sanal Ekonomi ve Borsa Kuralları](/yasal/ekonomi-kurallari) sayfasındadır.
 
 ## 3. Rızanın Geri Alınması
 

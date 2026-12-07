@@ -125,6 +125,21 @@ const MENU_ITEMS = [
     description: 'Kayıtlı üyelerle birebir özel mesajlaşma',
     descriptionEn: 'Private one-to-one messaging with registered members',
   },
+  {
+    id: 'economy',
+    title: '💹 Borsa',
+    titleEn: '💹 Market',
+    path: '/borsa',
+    icon: 'trending-up',
+    section: 'member',
+    minLevel: 'registered',
+    identities: ['discord', 'google'],
+    showWhenLoggedIn: true,
+    showWhenLoggedOut: false,
+    requiresEconomyEnabled: true,
+    description: 'Pi_COİN kurgusal borsa, portföy, şans oyunları, cüzdan ve sıralama',
+    descriptionEn: 'Pi_COİN fictional market, portfolio, games, wallet, and leaderboard',
+  },
 
   // ==========================================
   // 3. YÖNETİM MENÜLERİ (YALNIZCA DISCORD + İLGİLİ ROL)
@@ -277,9 +292,11 @@ function getVisibleMenuItems(user, lang = 'tr') {
 
   const chatEnabled = appConfig.isChatEnabled();
   const chatGoogleEnabled = chatConfig.isChatGoogleMembersEnabled();
+  const economyEnabled = appConfig.isEconomyEnabled();
 
   return MENU_ITEMS.filter((item) => {
     if (item.requiresChatEnabled && !chatEnabled) return false;
+    if (item.requiresEconomyEnabled && !economyEnabled) return false;
     if (item.id === 'chat' && isGoogle && !chatGoogleEnabled) return false;
     if (isLogged && !item.showWhenLoggedIn) return false;
     if (!isLogged && !item.showWhenLoggedOut) return false;

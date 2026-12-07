@@ -139,6 +139,24 @@ class MemberStore {
 
     this._state = null;
     this._rememberState = null;
+    this._lifecycleListeners = [];
+  }
+
+  addLifecycleListener(fn) {
+    if (typeof fn === 'function' && !this._lifecycleListeners.includes(fn)) {
+      this._lifecycleListeners.push(fn);
+    }
+  }
+
+  _emitLifecycle(event) {
+    for (const fn of this._lifecycleListeners) {
+      try {
+        const res = fn(event);
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      } catch (_) {}
+    }
   }
 
   _loadState() {
@@ -868,6 +886,7 @@ class MemberStore {
       rec.lastLoginAt = patch.lastLoginAt;
     }
 
+    const prevStatus = rec.status;
     if (patch.status && VALID_MEMBER_STATUSES.includes(patch.status)) {
       rec.status = patch.status;
     }
@@ -905,6 +924,15 @@ class MemberStore {
     }
 
     this._saveState();
+    if (prevStatus !== rec.status) {
+      this._emitLifecycle({
+        type: 'status_change',
+        memberId: cleanId,
+        prevStatus,
+        nextStatus: rec.status,
+        reason: rec.statusReason || 'SITE_STATUS_CHANGE',
+      });
+    }
     return { ok: true, member: this._cloneMember(rec) };
   }
 
@@ -967,6 +995,14 @@ class MemberStore {
     this.revokeAllRememberTokensForMember(cleanId);
     // KİMLİKSİZ denetim satırı: ad, e-posta, sub, takma ad, memberId ASLA yazılmaz
     this.appendAudit({ action: 'account_deleted' });
+
+    this._emitLifecycle({
+      type: 'deleted',
+      memberId: cleanId,
+      prevStatus: rec.status,
+      nextStatus: 'deleted',
+      reason: 'SITE_ACCOUNT_DELETED',
+    });
 
     return { ok: true, deletedMemberId: cleanId, robloxId };
   }

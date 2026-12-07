@@ -46,6 +46,11 @@ function computeAssetVersion(baseVersion = '2.2.0', publicDirOverride = null) {
       'js/webm-duration-fix.js',
       'js/gallery-processor.js',
       'js/admin-gallery.js',
+      'js/market-chart.js',
+      'js/economy-kpi.js',
+      'js/economy-realtime.js',
+      'js/economy-games.js',
+      'js/economy-app.js',
     ];
     for (const rel of trackedFiles) {
       const fullPath = path.join(publicDir, rel);

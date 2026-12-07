@@ -60,6 +60,7 @@ router.get('/robots.txt', (req, res) => {
     'Disallow: /geri-bildirim',
     'Disallow: /kayit/roblox-kontrol',
     'Disallow: /sohbet',
+    'Disallow: /borsa',
     'Disallow: /sunucular',
     'Disallow: /anilar/',
     'Disallow: /api',

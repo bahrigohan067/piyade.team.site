@@ -35,6 +35,7 @@ const serversRoutes = require('./routes/servers');
 const serversAdminRoutes = require('./routes/serversAdmin');
 const galleryRoutes = require('./routes/gallery');
 const galleryAdminRoutes = require('./routes/galleryAdmin');
+const economyRoutes = require('./routes/economy');
 const { getChatStore } = require('./services/chatStore');
 const { getChatModStore } = require('./services/chatModStore');
 const { getLegalStore } = require('./services/legalStore');
@@ -45,6 +46,9 @@ const { getSiteWarningStore } = require('./services/siteWarningStore');
 const { getServerDirectory } = require('./services/serverDirectory');
 const { getGalleryStore } = require('./services/galleryStore');
 const { chatSseHub } = require('./services/chatSseHub');
+const { getEconomyProxy } = require('./services/economyProxy');
+const { getEconomySseBridge } = require('./services/economySseBridge');
+const { getEconomyTermsStore } = require('./services/economyTermsStore');
 
 function createServerApp() {
   const app = express();
@@ -210,6 +214,31 @@ function createServerApp() {
   app.use('/geri-bildirim', feedbackRoutes);
   app.use('/sohbet/moderasyon', chatModRoutes);
   app.use('/sohbet', chatRoutes);
+  app.use('/borsa', economyRoutes);
+
+  // Google üye yaşam döngüsü -> bot ekonomi hesabı (askı/yasak -> frozen, aktif -> active, sil -> deleted)
+  const memberStoreRef = getMemberStore();
+  if (!memberStoreRef._economyLifecycleBound) {
+    memberStoreRef._economyLifecycleBound = true;
+    memberStoreRef.addLifecycleListener((ev) => {
+      if (!ev || !ev.memberId) return;
+      if (ev.type === 'deleted') {
+        try {
+          getEconomyTermsStore().deleteAccount(`g:${ev.memberId}`);
+        } catch (_) {}
+        getEconomyProxy().syncGoogleAccountStatus(ev.memberId, 'deleted', ev.reason || 'SITE_ACCOUNT_DELETED');
+      } else if (ev.type === 'status_change') {
+        if (ev.nextStatus === 'suspended' || ev.nextStatus === 'banned') {
+          getEconomyProxy().syncGoogleAccountStatus(ev.memberId, 'frozen', ev.reason || `SITE_${ev.nextStatus.toUpperCase()}`);
+        } else if (
+          ev.nextStatus === 'active' &&
+          (ev.prevStatus === 'suspended' || ev.prevStatus === 'banned')
+        ) {
+          getEconomyProxy().syncGoogleAccountStatus(ev.memberId, 'active', 'SITE_UNFROZEN');
+        }
+      }
+    });
+  }
 
   // 404 ve Global Hata Yakalayıcılar
   app.use(notFoundHandler);
@@ -278,12 +307,21 @@ if (require.main === module) {
     try {
       getServerDirectory().startRefreshScheduler();
     } catch (_) {}
+
+    // Pi_COİN Borsa canlı SSE köprüsü (yalnızca ECONOMY_ENABLED açıkken tek bot bağlantısı)
+    if (appConfig.isEconomyEnabled()) {
+      try {
+        getEconomySseBridge().start();
+      } catch (_) {}
+    }
   });
 
   // SIGTERM / SIGINT kapanışında sohbet ve moderasyon depolarını güvenle boşalt ve SSE bağlantılarını kapat
   const handleGracefulShutdown = () => {
     try {
       chatSseHub.closeAll();
+      getEconomySseBridge().stop();
+      getEconomyTermsStore().flush();
       if (appConfig.isChatEnabled()) {
         const cs = getChatStore();
         cs.flush();

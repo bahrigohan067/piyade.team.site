@@ -231,6 +231,14 @@
     <script src="/js/chat-mod.js?v=<%= assetVer %>" defer></script>
   <% } %>
 
+  <% if (typeof isEconomyPage !== 'undefined' && isEconomyPage) { %>
+    <script src="/js/market-chart.js?v=<%= assetVer %>" defer></script>
+    <script src="/js/economy-kpi.js?v=<%= assetVer %>" defer></script>
+    <script src="/js/economy-realtime.js?v=<%= assetVer %>" defer></script>
+    <script src="/js/economy-games.js?v=<%= assetVer %>" defer></script>
+    <script src="/js/economy-app.js?v=<%= assetVer %>" defer></script>
+  <% } %>
+
   <% if (typeof isReportPage !== 'undefined' && isReportPage) { %>
     <script src="/js/report-form.js?v=<%= assetVer %>" defer></script>
   <% } %>

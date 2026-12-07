@@ -164,6 +164,7 @@ async function syncRolesMiddleware(req, res, next) {
   res.locals.isCommunityOfficial = false;
   res.locals.googleAuthEnabled = authConfig.isGoogleEnabled();
   res.locals.chatEnabled = appConfig.isChatEnabled();
+  res.locals.economyEnabled = appConfig.isEconomyEnabled();
   res.locals.chatGoogleMembersEnabled = chatConfig.isChatGoogleMembersEnabled();
   res.locals.legalFooterLinks = legalConfig.FOOTER_LEGAL_LINKS;
   res.locals.visibleMenus = getVisibleMenuItems(null, req.lang || 'tr');
@@ -367,9 +368,10 @@ async function syncRolesMiddleware(req, res, next) {
       if (!isPublicOrApplicantPath) {
         const isSseReq = Boolean(
           p === '/sohbet/akis' ||
+            p === '/borsa/akis' ||
             (req.headers && req.headers.accept && req.headers.accept.includes('text/event-stream'))
         );
-        if (wantsJson(req) || p.startsWith('/sohbet/api/') || isSseReq) {
+        if (wantsJson(req) || p.startsWith('/sohbet/api/') || p.startsWith('/borsa/api/') || isSseReq) {
           return res.status(403).json({
             ok: false,
             code: 'APPLICATION_NOT_ACTIVE',
@@ -407,7 +409,7 @@ async function syncRolesMiddleware(req, res, next) {
         req.path === '/auth/logout' ||
         req.path === '/health';
       if (!allowedWhenBlocked) {
-        if (wantsJson(req)) {
+        if (wantsJson(req) || req.path.startsWith('/borsa/api/') || req.path === '/borsa/akis') {
           return res.status(403).json({
             ok: false,
             code: freshMember.status === 'banned' ? 'ACCOUNT_BANNED' : 'ACCOUNT_SUSPENDED',

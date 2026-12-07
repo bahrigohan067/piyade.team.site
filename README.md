@@ -446,3 +446,17 @@ Anasayfada **"Sunucuda En Çok Oynanan Oyunlar"** bölümünün hemen üstünde,
 - **Grandfather Geçişi:** Bu sürümden önce oluşturulmuş tüm `active` Google üyeleri `approvedVia: 'legacy'` kabul edilir ve yeniden onay istenmez. Geri alınabilir geçiş betiği:
   - `node scripts/migrate-google-members.js` (ileri geçiş, idempotent)
   - `node scripts/migrate-google-members.js --rollback` (yedek anlık görüntüden geri alma)
+
+
+## 💹 Pi_COİN Borsa Paneli (`/borsa`)
+
+Botun sanal ekonomi motorunu (cüzdan, 24 kurgusal varlık, 8 şans oyunu) sitede canlı gösteren **tek** panel. Sol menüde yalnızca **"💹 Borsa"** görünür; içinde 5 sekme vardır: Piyasa, Portföy, Oyunlar, Cüzdan, Sıralama (`#piyasa`, `#portfoy`, `#oyunlar`, `#cuzdan`, `#siralama`).
+
+- **Açma/kapama:** `ECONOMY_ENABLED=true` (varsayılan **kapalı**). Kapalıyken `/borsa*` 404 döner, menüde görünmez. Bot tarafında ekonomi motoru (`tsb.piyade.bot`) hazır olmalıdır.
+- **Erişim:** Yalnızca kayıtlı Discord üyeleri ve **aktif** Google üyeleri. Ziyaretçi, kayıtsız, askıdaki/yasaklı/bekleyen üyeler giremez. `noindex`, `robots.txt` Disallow, sitemap dışında.
+- **Güvenlik:** Hesap kimliği (`X-Acting-Account`) her zaman sunucu oturumundan üretilir; tarayıcıdan gelen değer yok sayılır. Yalnızca beyaz listedeki uçlar vekillenir, her yazan istekte `Idempotency-Key`, CSRF zorunlu, hesap başına hız sınırı (yazma 40/dk, okuma 240/dk). Botun iç hata metinleri kullanıcıya sızmaz.
+- **Canlı akış:** Site, bota tek SSE bağlantısı açar; olaylar gizlilik yalıtımıyla dağıtılır (cüzdan/işlem/oyun yalnızca sahibine, düello yalnızca taraflara).
+- **Grafikler:** Kütüphanesiz saf Canvas motoru (`public/js/market-chart.js`) ve geliştirilmiş KPI şeridi (`public/js/economy-kpi.js`). Renkler `theme.css` içindeki `--market-*` değişkenlerindendir.
+- **Oyunlar:** Tarayıcı hiçbir oyun sonucu üretmez (istemci RNG yok); sonuçlar sunucudan gelir, "Kanıt" penceresiyle doğrulanabilir.
+- **Yasal:** `/yasal/ekonomi-kurallari` (alt bilgiye eklenmez; `/borsa` uyarı şeridinden bağlanır). KVKK v1.6, Gizlilik v1.6, Açık Rıza v1.3 (Madde F: sıralama görünürlüğü).
+- **Testler:** `node --test tests/economyPanel.test.js`.

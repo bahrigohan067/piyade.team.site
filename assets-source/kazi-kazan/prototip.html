@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PIYADE — Kazı Kazan | Pi-Coin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --obsidian: #05020a;
+      --gunmetal: #120e1a;
+      --purple-neon: #a855f7;
+      --purple-deep: #6b21a8;
+      --purple-glow: #d8b4fe;
+      --silver-light: #f1f5f9;
+      --silver-mid: #94a3b8;
+      --silver-dark: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--obsidian);
+      color: #f8fafc;
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    /* Background Canvas for Animated Purple Smoke & Embers */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Foreground Particle Canvas for Foil Dust & Win Sparks */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* Metallic Chrome & Neon Purple Title */
+    .piyade-title {
+      font-family: 'Cinzel Decorative', 'Cinzel', serif;
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #e2e8f0 28%,
+        #64748b 52%,
+        #cbd5e1 72%,
+        #334155 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.85))
+              drop-shadow(0 2px 2px rgba(0, 0, 0, 0.95));
+      letter-spacing: 0.12em;
+    }
+
+    .font-royal {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Luxury Ticket Card Styling */
+    .ticket-frame {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.18), transparent 65%),
+        linear-gradient(145deg, #161124 0%, #0a0712 50%, #120d1e 100%);
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      box-shadow:
+        0 0 35px rgba(126, 34, 206, 0.35),
+        inset 0 0 24px rgba(168, 85, 247, 0.12),
+        0 20px 50px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+
+    .ticket-frame::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(226, 232, 240, 0.16);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    /* Glassmorphic Obsidian Panels */
+    .obsidian-panel {
+      background: rgba(12, 8, 22, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Metallic Gothic Buttons */
+    .btn-royal-primary {
+      background: linear-gradient(135deg, #7e22ce 0%, #a855f7 50%, #581c87 100%);
+      border: 1px solid rgba(216, 180, 254, 0.65);
+      box-shadow:
+        0 0 18px rgba(168, 85, 247, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-royal-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 26px rgba(168, 85, 247, 0.75),
+        inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+    .btn-royal-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-royal-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-royal-silver {
+      background: linear-gradient(180deg, #272138 0%, #141020 100%);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: all 0.2s ease;
+    }
+    .btn-royal-silver:hover:not(:disabled) {
+      border-color: rgba(216, 180, 254, 0.7);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.35);
+      transform: translateY(-1px);
+    }
+    .btn-royal-silver:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Scratch Cell Underneath */
+    .prize-cell {
+      background: radial-gradient(circle at center, #1b142c 0%, #0d0917 100%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      transition: all 0.35s ease;
+    }
+
+    .prize-cell.winning-cell {
+      background: radial-gradient(circle at center, rgba(168, 85, 247, 0.38) 0%, #190b2e 100%);
+      border-color: #d8b4fe;
+      box-shadow:
+        0 0 20px rgba(168, 85, 247, 0.8),
+        inset 0 0 14px rgba(216, 180, 254, 0.45);
+      animation: winPulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes winPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 16px rgba(168, 85, 247, 0.75); }
+      50% { transform: scale(1.03); box-shadow: 0 0 28px rgba(216, 180, 254, 0.95); }
+    }
+
+    /* Scratch Canvas Cursor */
+    .scratch-canvas {
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Corner Diamond Rivets */
+    .corner-gem {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.9));
+    }
+
+    /* Subtle Glow Pulse for Crown */
+    @keyframes crownGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.7)); }
+      50% { filter: drop-shadow(0 0 16px rgba(216, 180, 254, 0.95)); }
+    }
+    .crown-glow {
+      animation: crownGlow 3s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar for Mobile Modal */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #090512; }
+    ::-webkit-scrollbar-thumb { background: #6b21a8; border-radius: 4px; }
+  </style>
+</head>
+<body class="flex flex-col justify-between relative">
+
+  <!-- Animated Gothic Purple Smoke & Embers Background -->
+  <canvas id="bg-canvas"></canvas>
+  <!-- Foil Dust & Celebration Sparks Overlay -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- ==================== TOP HUD BAR ==================== -->
+  <header class="relative z-20 w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 obsidian-panel border-b border-purple-500/30">
+    <!-- Left: Pi-Coin Balance + Refill -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/60 border border-purple-500/40 shadow-inner">
+        <!-- Custom Pi-Coin SVG Icon -->
+        <svg class="w-6 h-6 sm:w-7 sm:h-7 shrink-0" viewBox="0 0 40 40" fill="none">
+          <defs>
+            <linearGradient id="piCoinGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e9d5ff"/>
+              <stop offset="45%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </linearGradient>
+            <linearGradient id="piRim" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="50%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+          </defs>
+          <circle cx="20" cy="20" r="18" fill="url(#piCoinGrad)" stroke="url(#piRim)" stroke-width="2.5"/>
+          <circle cx="20" cy="20" r="14" stroke="#e9d5ff" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="20" y="26" text-anchor="middle" fill="#ffffff" font-family="Cinzel, serif" font-weight="900" font-size="19">π</text>
+        </svg>
+        <div class="leading-tight">
+          <div class="text-[10px] uppercase tracking-widest text-purple-300/80 font-semibold">Bakiye</div>
+          <div class="text-base sm:text-lg font-bold text-white tracking-wide flex items-baseline gap-1">
+            <span id="balance-display">1.000</span>
+            <span class="text-xs text-purple-300 font-semibold">Pi-Coin</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Refill Button -->
+      <button id="refill-btn" onclick="refillCoins()" title="Bakiye Ekle"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-purple-200 bg-purple-900/50 hover:bg-purple-800/70 border border-purple-400/40 transition flex items-center gap-1">
+        <span>+500</span>
+        <span class="hidden sm:inline">Pi-Coin</span>
+      </button>
+    </div>
+
+    <!-- Center: Ticket Info Badge (Hidden on very small screens) -->
+    <div class="hidden md:flex items-center gap-4 px-4 py-1.5 rounded-xl bg-black/50 border border-slate-500/30">
+      <div class="text-xs text-slate-300">
+        Bilet Ücreti: <span class="text-purple-300 font-bold">50 Pi-Coin</span>
+      </div>
+      <div class="w-px h-4 bg-purple-500/40"></div>
+      <div class="text-xs text-slate-300">
+        Büyük Ödül: <span class="text-white font-bold drop-shadow-[0_0_6px_rgba(168,85,247,0.9)]">25.000 Pi-Coin</span>
+      </div>
+    </div>
+
+    <!-- Right: Prize Table Toggle (Mobile), Sound Toggle, Fullscreen Toggle -->
+    <div class="flex items-center gap-2">
+      <!-- Mobile Prize Table Button -->
+      <button onclick="togglePrizeModal(true)" class="lg:hidden px-2.5 py-2 rounded-xl btn-royal-silver text-xs font-bold text-purple-200 flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Ödüller</span>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="sound-btn" onclick="toggleSound()" title="Sesi Aç / Kapat"
+        class="p-2 rounded-xl btn-royal-silver text-purple-200 flex items-center justify-center">
+        <svg id="sound-icon-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <svg id="sound-icon-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        </svg>
+      </button>
+
+      <!-- Fullscreen Toggle -->
+      <button id="fs-btn" onclick="toggleFullscreen()" title="Tam Ekran"
+        class="p-2 rounded-xl btn-royal-silver text-purple-200 flex items-center justify-center">
+        <svg id="fs-icon-enter" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+        <svg id="fs-icon-exit" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4m0 5H4m5 0L3 3m12 6h5m-5 0V4m0 5l6-6M9 15H4m5 0v5m0-5l-6 6m12-6h5m-5 0v5m0-5l6 6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="relative z-10 flex-1 w-full flex items-center justify-center px-3 sm:px-6 py-2 overflow-hidden">
+    <div class="w-full max-w-5xl flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-7">
+
+      <!-- ===== THE PIYADE SCRATCH-OFF TICKET ===== -->
+      <section class="ticket-frame rounded-2xl w-full max-w-[460px] sm:max-w-[500px] p-4 sm:p-5 flex flex-col items-center">
+        <!-- Corner Purple Diamond Rivets -->
+        <svg class="corner-gem top-2.5 left-2.5" viewBox="0 0 20 20"><polygon points="10,1 19,10 10,19 1,10" fill="#a855f7" stroke="#f1f5f9" stroke-width="1.5"/></svg>
+        <svg class="corner-gem top-2.5 right-2.5" viewBox="0 0 20 20"><polygon points="10,1 19,10 10,19 1,10" fill="#a855f7" stroke="#f1f5f9" stroke-width="1.5"/></svg>
+        <svg class="corner-gem bottom-2.5 left-2.5" viewBox="0 0 20 20"><polygon points="10,1 19,10 10,19 1,10" fill="#a855f7" stroke="#f1f5f9" stroke-width="1.5"/></svg>
+        <svg class="corner-gem bottom-2.5 right-2.5" viewBox="0 0 20 20"><polygon points="10,1 19,10 10,19 1,10" fill="#a855f7" stroke="#f1f5f9" stroke-width="1.5"/></svg>
+
+        <!-- Ticket Header: Ornate Crown + PIYADE Title -->
+        <div class="flex flex-col items-center mb-2.5 w-full">
+          <!-- Royal Gothic Crown SVG -->
+          <svg class="w-16 h-11 sm:w-20 sm:h-12 crown-glow -mb-1" viewBox="0 0 120 75" fill="none">
+            <defs>
+              <linearGradient id="crownSilver" x1="0" y1="0" x2="120" y2="75" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="35%" stop-color="#cbd5e1"/>
+                <stop offset="65%" stop-color="#475569"/>
+                <stop offset="100%" stop-color="#e2e8f0"/>
+              </linearGradient>
+              <linearGradient id="gemPurple" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3e8ff"/>
+                <stop offset="50%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#581c87"/>
+              </linearGradient>
+            </defs>
+            <!-- Crown Body -->
+            <path d="M18 58 L8 22 L34 38 L44 16 L60 32 L76 16 L86 38 L112 22 L102 58 Z"
+                  fill="url(#crownSilver)" stroke="#1e1b2e" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Center Spire -->
+            <path d="M60 4 L68 20 L60 34 L52 20 Z" fill="url(#crownSilver)" stroke="#1e1b2e" stroke-width="1.5"/>
+            <!-- Base Band -->
+            <rect x="18" y="55" width="84" height="10" rx="3" fill="url(#crownSilver)" stroke="#1e1b2e" stroke-width="1.8"/>
+            <line x1="20" y1="60" x2="100" y2="60" stroke="#a855f7" stroke-width="1.5" stroke-opacity="0.7"/>
+            <!-- Glowing Purple Diamond Gems -->
+            <polygon points="60,11 65,20 60,29 55,20" fill="url(#gemPurple)" stroke="#ffffff" stroke-width="0.8"/>
+            <polygon points="60,39 66,47 60,55 54,47" fill="url(#gemPurple)" stroke="#ffffff" stroke-width="0.8"/>
+            <polygon points="36,44 40,49 36,54 32,49" fill="url(#gemPurple)"/>
+            <polygon points="84,44 88,49 84,54 80,49" fill="url(#gemPurple)"/>
+          </svg>
+
+          <!-- Distressed Chrome PIYADE Logo -->
+          <h1 class="piyade-title text-3xl sm:text-4xl font-black leading-none tracking-widest">PIYADE</h1>
+
+          <!-- Subtitle with Gothic Flourish -->
+          <div class="flex items-center gap-2 mt-1 w-full justify-center">
+            <span class="h-[1px] w-10 sm:w-14 bg-gradient-to-r from-transparent to-purple-400"></span>
+            <span class="font-royal text-[10px] sm:text-xs tracking-[0.28em] text-purple-200 font-bold uppercase">
+              KAZI KAZAN BİLETİ
+            </span>
+            <span class="h-[1px] w-10 sm:w-14 bg-gradient-to-l from-transparent to-purple-400"></span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 text-center">
+            3 aynı sembolü bul, <span class="text-purple-300 font-semibold">Kraliyet Çarpanı</span> ile Pi-Coin kazan!
+          </p>
+        </div>
+
+        <!-- ===== SCRATCH AREAS CONTAINER ===== -->
+        <div class="w-full flex flex-col gap-3">
+
+          <!-- 3x3 MAIN SCRATCH GRID -->
+          <div class="relative w-full aspect-[4/3] sm:aspect-[16/11] rounded-xl overflow-hidden border border-purple-500/40 shadow-[inset_0_0_20px_rgba(0,0,0,0.9)] bg-[#0a0612]">
+            <!-- Underlying 3x3 Prize Cells -->
+            <div id="prize-grid" class="grid grid-cols-3 grid-rows-3 gap-1.5 p-1.5 w-full h-full">
+              <!-- Populated dynamically by JS -->
+            </div>
+            <!-- Scratch Foil Canvas for 3x3 Grid -->
+            <canvas id="grid-canvas" class="scratch-canvas absolute inset-0 w-full h-full z-10"></canvas>
+          </div>
+
+          <!-- BONUS MULTIPLIER ("KRALİYET ÇARPANI") -->
+          <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-black/55 border border-purple-500/35">
+            <div class="flex flex-col">
+              <span class="font-royal text-xs sm:text-sm font-bold text-purple-200 tracking-wider">KRALİYET ÇARPANI</span>
+              <span class="text-[11px] text-slate-400">Kazancını 5x'e kadar katla!</span>
+            </div>
+
+            <!-- Multiplier Scratch Box -->
+            <div class="relative w-28 sm:w-32 h-12 sm:h-14 rounded-lg overflow-hidden border border-purple-400/50 bg-[#120b21] shrink-0">
+              <div id="multiplier-reveal" class="w-full h-full flex items-center justify-center font-royal text-2xl sm:text-3xl font-black text-purple-200 drop-shadow-[0_0_10px_rgba(168,85,247,0.9)]">
+                2x
+              </div>
+              <canvas id="mult-canvas" class="scratch-canvas absolute inset-0 w-full h-full z-10"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Inline Result Banner (Appears when ticket is fully revealed) -->
+        <div id="result-banner" class="hidden w-full mt-3 px-3 py-2 rounded-xl text-center border transition-all duration-300">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ===== DESKTOP SIDEBAR: ÖDÜL TABLOSU (PRIZE TABLE) ===== -->
+      <aside class="hidden lg:flex flex-col w-72 obsidian-panel rounded-2xl p-4 border border-purple-500/35">
+        <div class="flex items-center justify-between border-b border-purple-500/25 pb-2.5 mb-3">
+          <h2 class="font-royal text-sm font-bold tracking-widest text-purple-200 uppercase">Ödül Tablosu</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-900/60 border border-purple-400/40 text-purple-200 font-semibold">3 Eşleşme</span>
+        </div>
+
+        <div id="prize-table-desktop" class="flex flex-col gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-purple-500/25 text-[11px] text-slate-400 leading-relaxed">
+          <div class="flex items-center gap-1.5 text-purple-300 font-semibold mb-0.5">
+            <span>✦</span> <span>Nasıl Oynanır?</span>
+          </div>
+          Farenizle veya parmağınızla gümüş folyoyu kazıyın. 3 aynı sembolü bulduğunuzda ödülünüz <strong class="text-purple-200">Kraliyet Çarpanı</strong> ile çarpılır!
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ==================== BOTTOM ACTION CONTROLS ==================== -->
+  <footer class="relative z-20 w-full px-3 sm:px-6 py-2.5 obsidian-panel border-t border-purple-500/30 flex items-center justify-center gap-3 sm:gap-4">
+    <button id="reveal-all-btn" onclick="revealAll()"
+      class="btn-royal-silver px-5 sm:px-7 py-2.5 rounded-xl text-sm sm:text-base font-bold text-slate-100 tracking-wide flex items-center gap-2">
+      <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+      </svg>
+      <span>Hepsini Kazı</span>
+    </button>
+
+    <button id="new-ticket-btn" onclick="buyNewTicket()"
+      class="btn-royal-primary px-5 sm:px-8 py-2.5 rounded-xl text-sm sm:text-base font-bold text-white tracking-wide flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+      </svg>
+      <span>Yeni Bilet Al (50 Pi-Coin)</span>
+    </button>
+  </footer>
+
+  <!-- ==================== MOBILE PRIZE TABLE MODAL ==================== -->
+  <div id="prize-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="obsidian-panel w-full max-w-sm rounded-2xl p-5 border border-purple-500/50 relative">
+      <div class="flex items-center justify-between border-b border-purple-500/30 pb-2.5 mb-3">
+        <h3 class="font-royal text-base font-bold text-purple-200 tracking-wider">ÖDÜL TABLOSU</h3>
+        <button onclick="togglePrizeModal(false)" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <div id="prize-table-mobile" class="flex flex-col gap-2"></div>
+      <button onclick="togglePrizeModal(false)" class="mt-4 w-full py-2 rounded-xl btn-royal-primary text-sm font-bold">Kapat</button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION (Replaces alert) ==================== -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-purple-950/95 border border-purple-400/60 text-purple-100 text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SYMBOLS & PRIZE CONFIGURATION (CRISP INLINE SVGs)
+       ========================================================================= */
+    const TICKET_COST = 50;
+
+    const SYMBOLS = [
+      {
+        id: 'crown',
+        name: 'Kraliyet Tacı',
+        prize: 25000,
+        weight: 2, // Rare jackpot
+        svg: `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_0_8px_rgba(168,85,247,0.85)]">
+                <defs>
+                  <linearGradient id="sCrown" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#475569"/>
+                  </linearGradient>
+                </defs>
+                <path d="M8 35 L4 15 L16 24 L24 9 L32 24 L44 15 L40 35 Z" fill="url(#sCrown)" stroke="#1e1b2e" stroke-width="1.8" stroke-linejoin="round"/>
+                <rect x="8" y="34" width="32" height="5" rx="2" fill="url(#sCrown)"/>
+                <polygon points="24,18 28,25 24,31 20,25" fill="#a855f7" stroke="#f3e8ff" stroke-width="1"/>
+              </svg>`
+      },
+      {
+        id: 'diamond',
+        name: 'Mor Elmas',
+        prize: 5000,
+        weight: 6,
+        svg: `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_0_8px_rgba(192,132,252,0.9)]">
+                <defs>
+                  <linearGradient id="sDia" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f3e8ff"/><stop offset="45%" stop-color="#a855f7"/><stop offset="100%" stop-color="#4c1d95"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="24,5 41,24 24,43 7,24" fill="url(#sDia)" stroke="#e2e8f0" stroke-width="2"/>
+                <polygon points="24,12 33,24 24,36 15,24" fill="#d8b4fe" fill-opacity="0.45"/>
+                <line x1="24" y1="5" x2="24" y2="43" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1"/>
+              </svg>`
+      },
+      {
+        id: 'sword',
+        name: 'Piyade Kılıcı',
+        prize: 1000,
+        weight: 14,
+        svg: `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_0_6px_rgba(148,163,184,0.75)]">
+                <defs>
+                  <linearGradient id="sBlade" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
+                  </linearGradient>
+                </defs>
+                <path d="M38 6 L42 10 L21 31 L17 27 Z" fill="url(#sBlade)" stroke="#e2e8f0" stroke-width="1"/>
+                <path d="M13 23 L25 35 L22 38 L10 26 Z" fill="#a855f7" stroke="#f3e8ff" stroke-width="1"/>
+                <path d="M15 33 L9 39 L6 36 L12 30 Z" fill="#64748b"/>
+                <circle cx="8" cy="40" r="2.8" fill="#c084fc"/>
+              </svg>`
+      },
+      {
+        id: 'picoin',
+        name: 'Pi-Coin',
+        prize: 500,
+        weight: 22,
+        svg: `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_0_7px_rgba(168,85,247,0.8)]">
+                <defs>
+                  <linearGradient id="sPi" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#e9d5ff"/><stop offset="50%" stop-color="#9333ea"/><stop offset="100%" stop-color="#3b0764"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="24" cy="24" r="18" fill="url(#sPi)" stroke="#cbd5e1" stroke-width="2.5"/>
+                <circle cx="24" cy="24" r="13.5" fill="none" stroke="#f3e8ff" stroke-opacity="0.4" stroke-dasharray="3 2"/>
+                <text x="24" y="31" text-anchor="middle" fill="#ffffff" font-family="Cinzel, serif" font-weight="900" font-size="22">π</text>
+              </svg>`
+      },
+      {
+        id: 'chain',
+        name: 'Gümüş Zincir',
+        prize: 250,
+        weight: 28,
+        svg: `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_0_5px_rgba(148,163,184,0.65)]">
+                <rect x="9" y="18" width="16" height="10" rx="5" transform="rotate(-35 17 23)" fill="none" stroke="#cbd5e1" stroke-width="3.5"/>
+                <rect x="23" y="20" width="16" height="10" rx="5" transform="rotate(-35 31 25)" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+                <line x1="19" y1="26" x2="29" y2="21" stroke="#a855f7" stroke-width="3" stroke-linecap="round"/>
+              </svg>`
+      },
+      {
+        id: 'flame',
+        name: 'Mor Alev',
+        prize: 100,
+        weight: 34,
+        svg: `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_0_8px_rgba(168,85,247,0.85)]">
+                <defs>
+                  <linearGradient id="sFlame" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f3e8ff"/><stop offset="45%" stop-color="#a855f7"/><stop offset="100%" stop-color="#581c87"/>
+                  </linearGradient>
+                </defs>
+                <path d="M24 6 C24 6 36 16 36 28 C36 35.5 30.6 41 24 41 C17.4 41 12 35.5 12 28 C12 22 16 17 18 14 C18 19 21 20 21 20 C21 15 24 6 24 6 Z" fill="url(#sFlame)"/>
+                <path d="M24 21 C24 21 29 26 29 31 C29 34 26.8 36 24 36 C21.2 36 19 34 19 31 C19 28 24 21 24 21 Z" fill="#f5d0fe" fill-opacity="0.8"/>
+              </svg>`
+      }
+    ];
+
+    const MULTIPLIERS = [
+      { value: 1, weight: 45 },
+      { value: 2, weight: 32 },
+      { value: 3, weight: 16 },
+      { value: 5, weight: 7 }
+    ];
+
+    /* =========================================================================
+       2. GAME STATE
+       ========================================================================= */
+    let balance = 1000;
+    let soundEnabled = true;
+    let currentGrid = [];
+    let currentMultiplier = 1;
+    let winningSymbolId = null;
+    let gridRevealed = false;
+    let multRevealed = false;
+    let ticketEvaluated = false;
+
+    /* =========================================================================
+       3. WEB AUDIO API SYNTHESIZER (No external audio files needed)
+       ========================================================================= */
+    let audioCtx = null;
+    let lastScratchSound = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playScratchSound() {
+      if (!soundEnabled) return;
+      const now = performance.now();
+      if (now - lastScratchSound < 55) return;
+      lastScratchSound = now;
+
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const bufferSize = audioCtx.sampleRate * 0.04;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.35;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 2400 + Math.random() * 1200;
+        filter.Q.value = 1.8;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function playChime(freq = 587.33, duration = 0.18) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playWinFanfare() {
+      if (!soundEnabled) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playChime(n, 0.35), idx * 100);
+      });
+    }
+
+    /* =========================================================================
+       4. UTILITY FUNCTIONS
+       ========================================================================= */
+    function formatNumber(num) {
+      return num.toLocaleString('tr-TR');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.style.opacity = '1';
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => { box.style.opacity = '0'; }, 2400);
+    }
+
+    function animateBalance(from, to) {
+      const el = document.getElementById('balance-display');
+      const start = performance.now();
+      const duration = 650;
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(from + (to - from) * eased);
+        el.textContent = formatNumber(current);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function weightedRandom(items) {
+      const total = items.reduce((acc, item) => acc + item.weight, 0);
+      let r = Math.random() * total;
+      for (const item of items) {
+        if (r < item.weight) return item;
+        r -= item.weight;
+      }
+      return items[items.length - 1];
+    }
+
+    /* =========================================================================
+       5. RENDER PRIZE TABLES (DESKTOP & MOBILE)
+       ========================================================================= */
+    function renderPrizeTables() {
+      const html = SYMBOLS.map(s => `
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/50 border border-slate-700/40 hover:border-purple-500/50 transition">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 flex items-center justify-center shrink-0">${s.svg}</div>
+            <span class="text-xs font-semibold text-slate-200">${s.name}</span>
+          </div>
+          <div class="text-xs font-bold text-purple-300 tracking-wide">
+            ${formatNumber(s.prize)} <span class="text-[10px] text-slate-400">Pi</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('prize-table-desktop').innerHTML = html;
+      document.getElementById('prize-table-mobile').innerHTML = html;
+    }
+
+    /* =========================================================================
+       6. TICKET GENERATION LOGIC (~44% Fun Win Rate)
+       ========================================================================= */
+    function generateTicketData() {
+      const isWin = Math.random() < 0.44;
+      const multObj = weightedRandom(MULTIPLIERS);
+      currentMultiplier = multObj.value;
+      winningSymbolId = null;
+
+      let cells = [];
+
+      if (isWin) {
+        // Pick 1 winning symbol weighted
+        const winSym = weightedRandom(SYMBOLS);
+        winningSymbolId = winSym.id;
+        cells.push(winSym, winSym, winSym);
+
+        // Fill remaining 6 cells with other symbols (max 2 of any other symbol)
+        const others = SYMBOLS.filter(s => s.id !== winSym.id);
+        const counts = {};
+        while (cells.length < 9) {
+          const candidate = others[Math.floor(Math.random() * others.length)];
+          counts[candidate.id] = (counts[candidate.id] || 0);
+          if (counts[candidate.id] < 2) {
+            counts[candidate.id]++;
+            cells.push(candidate);
+          }
+        }
+      } else {
+        // Losing ticket: No symbol appears 3 times (exciting near-misses!)
+        const counts = {};
+        while (cells.length < 9) {
+          const candidate = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+          counts[candidate.id] = (counts[candidate.id] || 0);
+          if (counts[candidate.id] < 2) {
+            counts[candidate.id]++;
+            cells.push(candidate);
+          }
+        }
+      }
+
+      // Fisher-Yates shuffle
+      for (let i = cells.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cells[i], cells[j]] = [cells[j], cells[i]];
+      }
+
+      currentGrid = cells;
+    }
+
+    function renderTicketContent() {
+      const gridEl = document.getElementById('prize-grid');
+      gridEl.innerHTML = currentGrid.map((sym, idx) => `
+        <div id="cell-${idx}" data-sym="${sym.id}" class="prize-cell rounded-lg flex flex-col items-center justify-center p-1">
+          ${sym.svg}
+          <span class="text-[10px] sm:text-xs font-bold text-purple-200 mt-0.5 leading-none">
+            ${formatNumber(sym.prize)}
+          </span>
+        </div>
+      `).join('');
+
+      document.getElementById('multiplier-reveal').textContent = `${currentMultiplier}x`;
+
+      const banner = document.getElementById('result-banner');
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
+    }
+
+    /* =========================================================================
+       7. SCRATCH FOIL CANVAS ENGINE (Realistic Brushed Silver & Violet Foil)
+       ========================================================================= */
+    class ScratchZone {
+      constructor(canvasId, watermarkText, brushRadius, onReveal) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
+        this.watermarkText = watermarkText;
+        this.brushRadius = brushRadius;
+        this.onReveal = onReveal;
+        this.isDrawing = false;
+        this.revealed = false;
+        this.lastPoint = null;
+        this.strokeCount = 0;
+
+        this.bindEvents();
+      }
+
+      resizeAndDrawFoil() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.width = rect.width;
+        this.height = rect.height;
+
+        if (!this.revealed) {
+          this.drawFoilTexture();
+        } else {
+          this.ctx.clearRect(0, 0, this.width, this.height);
+        }
+      }
+
+      drawFoilTexture() {
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+        ctx.globalCompositeOperation = 'source-over';
+
+        // Metallic silver & dark violet brushed gradient
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#475569');
+        grad.addColorStop(0.25, '#94a3b8');
+        grad.addColorStop(0.5, '#3b2654');
+        grad.addColorStop(0.75, '#cbd5e1');
+        grad.addColorStop(1, '#334155');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Diagonal brushed metallic sheen lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        for (let i = -h; i < w + h; i += 6) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i - h * 0.6, h);
+          ctx.stroke();
+        }
+
+        // Subtle purple diamond grid pattern
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.18)';
+        for (let x = 18; x < w; x += 36) {
+          for (let y = 18; y < h; y += 36) {
+            ctx.beginPath();
+            ctx.moveTo(x, y - 5);
+            ctx.lineTo(x + 5, y);
+            ctx.lineTo(x, y + 5);
+            ctx.lineTo(x - 5, y);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Engraved Watermark Text
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 10, 26, 0.55)';
+        ctx.font = `900 ${w > 200 ? 22 : 13}px "Cinzel", serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.watermarkText, w / 2, h / 2 - (w > 200 ? 8 : 0));
+
+        if (w > 200) {
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+          ctx.font = '700 12px "Rajdhani", sans-serif';
+          ctx.fillText('✦ KAZIMAK İÇİN SÜRÜKLEYİN ✦', w / 2, h / 2 + 16);
+        }
+        ctx.restore();
+      }
+
+      getCoords(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+          pageX: clientX,
+          pageY: clientY
+        };
+      }
+
+      scratch(pt) {
+        if (this.revealed) return;
+        const ctx = this.ctx;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = this.brushRadius * 2;
+
+        ctx.beginPath();
+        if (this.lastPoint) {
+          ctx.moveTo(this.lastPoint.x, this.lastPoint.y);
+          ctx.lineTo(pt.x, pt.y);
+        } else {
+          ctx.moveTo(pt.x, pt.y);
+          ctx.lineTo(pt.x + 0.1, pt.y + 0.1);
+        }
+        ctx.stroke();
+
+        this.lastPoint = pt;
+        playScratchSound();
+        spawnFoilDust(pt.pageX, pt.pageY);
+
+        this.strokeCount++;
+        if (this.strokeCount % 8 === 0) {
+          this.checkProgress();
+        }
+      }
+
+      checkProgress() {
+        if (this.revealed) return;
+        try {
+          const imgData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height).data;
+          let transparent = 0;
+          const total = imgData.length / 4;
+          // Sample every 16th pixel for fast performance
+          for (let i = 3; i < imgData.length; i += 64) {
+            if (imgData[i] < 128) transparent++;
+          }
+          const ratio = transparent / (total / 16);
+          if (ratio > 0.58) {
+            this.forceReveal();
+          }
+        } catch (e) {}
+      }
+
+      forceReveal() {
+        if (this.revealed) return;
+        this.revealed = true;
+        this.canvas.style.transition = 'opacity 0.35s ease';
+        this.canvas.style.opacity = '0';
+        setTimeout(() => {
+          this.ctx.clearRect(0, 0, this.width, this.height);
+          this.canvas.style.pointerEvents = 'none';
+        }, 350);
+        playChime(660, 0.15);
+        this.onReveal();
+      }
+
+      reset() {
+        this.revealed = false;
+        this.isDrawing = false;
+        this.lastPoint = null;
+        this.strokeCount = 0;
+        this.canvas.style.transition = 'none';
+        this.canvas.style.opacity = '1';
+        this.canvas.style.pointerEvents = 'auto';
+        this.resizeAndDrawFoil();
+      }
+
+      bindEvents() {
+        const start = (e) => {
+          if (this.revealed) return;
+          e.preventDefault();
+          this.isDrawing = true;
+          this.lastPoint = null;
+          this.scratch(this.getCoords(e));
+        };
+        const move = (e) => {
+          if (!this.isDrawing || this.revealed) return;
+          e.preventDefault();
+          this.scratch(this.getCoords(e));
+        };
+        const end = () => {
+          if (this.isDrawing) {
+            this.isDrawing = false;
+            this.lastPoint = null;
+            this.checkProgress();
+          }
+        };
+
+        this.canvas.addEventListener('mousedown', start);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+
+        this.canvas.addEventListener('touchstart', start, { passive: false });
+        window.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', end);
+      }
+    }
+
+    let gridScratch, multScratch;
+
+    /* =========================================================================
+       8. TICKET EVALUATION & CONTROLS
+       ========================================================================= */
+    function checkTicketCompletion() {
+      if (gridRevealed && multRevealed && !ticketEvaluated) {
+        ticketEvaluated = true;
+        document.getElementById('reveal-all-btn').disabled = true;
+
+        const banner = document.getElementById('result-banner');
+        banner.classList.remove('hidden');
+
+        if (winningSymbolId) {
+          const winSym = SYMBOLS.find(s => s.id === winningSymbolId);
+          const totalWin = winSym.prize * currentMultiplier;
+
+          // Highlight winning cells
+          document.querySelectorAll(`[data-sym="${winningSymbolId}"]`).forEach(el => {
+            el.classList.add('winning-cell');
+          });
+
+          const prevBalance = balance;
+          balance += totalWin;
+          animateBalance(prevBalance, balance);
+          playWinFanfare();
+          spawnWinCelebration();
+
+          banner.className = 'w-full mt-3 px-3 py-2.5 rounded-xl text-center border border-purple-400/70 bg-purple-950/80 shadow-[0_0_25px_rgba(168,85,247,0.5)]';
+          banner.innerHTML = `
+            <div class="font-royal text-sm sm:text-base font-black text-purple-200 tracking-wider">
+              ✦ TEBRİKLER! KAZANDINIZ! ✦
+            </div>
+            <div class="text-lg sm:text-xl font-bold text-white mt-0.5">
+              +${formatNumber(totalWin)} <span class="text-purple-300 text-sm">Pi-Coin</span>
+              <span class="text-xs text-slate-300 font-normal ml-1">(${formatNumber(winSym.prize)} × ${currentMultiplier}x)</span>
+            </div>
+          `;
+        } else {
+          banner.className = 'w-full mt-3 px-3 py-2 rounded-xl text-center border border-slate-600/50 bg-black/60';
+          banner.innerHTML = `
+            <div class="font-royal text-sm font-bold text-slate-300 tracking-wider">
+              ŞANSINI TEKRAR DENE
+            </div>
+            <div class="text-xs text-slate-400">
+              Yeni bir PIYADE bileti alarak büyük ödüle bir adım daha yaklaş!
+            </div>
+          `;
+        }
+      }
+    }
+
+    function revealAll() {
+      if (gridScratch) gridScratch.forceReveal();
+      if (multScratch) multScratch.forceReveal();
+    }
+
+    function buyNewTicket() {
+      if (balance < TICKET_COST) {
+        showToast('Yetersiz bakiye! Üstten +500 Pi-Coin ekleyebilirsiniz.');
+        return;
+      }
+
+      const prev = balance;
+      balance -= TICKET_COST;
+      animateBalance(prev, balance);
+      playChime(440, 0.12);
+
+      gridRevealed = false;
+      multRevealed = false;
+      ticketEvaluated = false;
+      document.getElementById('reveal-all-btn').disabled = false;
+
+      generateTicketData();
+      renderTicketContent();
+      gridScratch.reset();
+      multScratch.reset();
+    }
+
+    function refillCoins() {
+      const prev = balance;
+      balance += 500;
+      animateBalance(prev, balance);
+      playChime(740, 0.18);
+      showToast('+500 Pi-Coin bakiyenize eklendi!');
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('sound-icon-off').classList.toggle('hidden', soundEnabled);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Tarayıcınız tam ekran modunu kısıtlıyor.');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      document.getElementById('fs-icon-enter').classList.toggle('hidden', isFs);
+      document.getElementById('fs-icon-exit').classList.toggle('hidden', !isFs);
+    });
+
+    function togglePrizeModal(show) {
+      document.getElementById('prize-modal').classList.toggle('hidden', !show);
+    }
+
+    /* =========================================================================
+       9. BACKGROUND CANVAS (NEON PURPLE SMOKE & EMBERS) + FX PARTICLES
+       ========================================================================= */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+
+    let smokeWisps = [];
+    let embers = [];
+    let fxParticles = [];
+
+    function resizeAmbientCanvases() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+
+    function initAmbient() {
+      resizeAmbientCanvases();
+      smokeWisps = Array.from({ length: 8 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: 180 + Math.random() * 240,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -0.15 - Math.random() * 0.25,
+        alpha: 0.08 + Math.random() * 0.08
+      }));
+
+      embers = Array.from({ length: 42 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        size: 1 + Math.random() * 2.2,
+        vy: -0.35 - Math.random() * 0.75,
+        vx: (Math.random() - 0.5) * 0.3,
+        alpha: 0.3 + Math.random() * 0.7,
+        color: Math.random() > 0.3 ? '#a855f7' : '#e2e8f0'
+      }));
+    }
+
+    function spawnFoilDust(x, y) {
+      for (let i = 0; i < 4; i++) {
+        fxParticles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: (Math.random() - 0.5) * 3.5 + 1.2,
+          size: 1.5 + Math.random() * 2.5,
+          life: 1,
+          decay: 0.03 + Math.random() * 0.025,
+          color: Math.random() > 0.45 ? '#cbd5e1' : '#c084fc'
+        });
+      }
+    }
+
+    function spawnWinCelebration() {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < 75; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 7;
+        fxParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 2 + Math.random() * 3.5,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.012,
+          color: Math.random() > 0.4 ? '#d8b4fe' : (Math.random() > 0.5 ? '#a855f7' : '#f8fafc')
+        });
+      }
+    }
+
+    function animateLoops() {
+      // 1. Background Smoke & Embers
+      bgCtx.fillStyle = '#05020a';
+      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      for (const s of smokeWisps) {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.y + s.r < 0) { s.y = bgCanvas.height + s.r; s.x = Math.random() * bgCanvas.width; }
+        if (s.x < -s.r) s.x = bgCanvas.width + s.r;
+        if (s.x > bgCanvas.width + s.r) s.x = -s.r;
+
+        const g = bgCtx.createRadialGradient(s.x, s.y, 10, s.x, s.y, s.r);
+        g.addColorStop(0, `rgba(147, 51, 234, ${s.alpha})`);
+        g.addColorStop(0.5, `rgba(88, 28, 135, ${s.alpha * 0.45})`);
+        g.addColorStop(1, 'rgba(5, 2, 10, 0)');
+        bgCtx.fillStyle = g;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      for (const e of embers) {
+        e.x += e.vx;
+        e.y += e.vy;
+        if (e.y < -10) { e.y = bgCanvas.height + 10; e.x = Math.random() * bgCanvas.width; }
+        bgCtx.globalAlpha = e.alpha;
+        bgCtx.fillStyle = e.color;
+        bgCtx.beginPath();
+        bgCtx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      bgCtx.globalAlpha = 1;
+
+      // 2. Foreground FX Particles
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          fxParticles.splice(i, 1);
+          continue;
+        }
+        fxCtx.globalAlpha = p.life;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+      fxCtx.globalAlpha = 1;
+
+      requestAnimationFrame(animateLoops);
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('load', () => {
+      initAmbient();
+      animateLoops();
+      renderPrizeTables();
+
+      generateTicketData();
+      renderTicketContent();
+
+      gridScratch = new ScratchZone('grid-canvas', 'PIYADE', 22, () => {
+        gridRevealed = true;
+        checkTicketCompletion();
+      });
+
+      multScratch = new ScratchZone('mult-canvas', 'ÇARPAN', 16, () => {
+        multRevealed = true;
+        checkTicketCompletion();
+      });
+
+      gridScratch.resizeAndDrawFoil();
+      multScratch.resizeAndDrawFoil();
+    });
+
+    window.addEventListener('resize', () => {
+      resizeAmbientCanvases();
+      if (gridScratch) gridScratch.resizeAndDrawFoil();
+      if (multScratch) multScratch.resizeAndDrawFoil();
+    });
+  </script>
+</body>
+</html>

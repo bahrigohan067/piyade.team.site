@@ -349,7 +349,17 @@
                       <% } else if (item.icon === 'message-circle') { %>
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                       <% } else if (item.icon === 'trending-up') { %>
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                        <img
+                          src="/img/economy/piyasa-64.webp"
+                          alt=""
+                          width="22"
+                          height="22"
+                          loading="lazy"
+                          decoding="async"
+                          class="sidebar-economy-icon-img"
+                          onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
+                        />
+                        <span class="sidebar-economy-icon-fallback" style="display:none" aria-hidden="true">💹</span>
                       <% } else if (item.icon === 'globe') { %>
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                       <% } else if (item.icon === 'trophy') { %>
@@ -360,9 +370,11 @@
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                       <% } %>
                     </span>
-                    <span class="sidebar-link-label"><%= item.title %></span>
+                    <span class="sidebar-link-label"><%= item.icon === 'trending-up' ? String(item.title || '').replace(/^💹\s*/, '') : item.title %></span>
                     <% if (item.hasUnreadBadge) { %>
                       <span class="badge badge-danger sidebar-link-badge sidebar-chat-unread-badge" id="sidebarChatUnreadBadge" hidden></span>
+                    <% } else if (item.path === '/borsa') { %>
+                      <span class="badge badge-danger sidebar-link-badge sidebar-economy-badge" id="sidebarEconomyDuelBadge" hidden></span>
                     <% } else if (item.badge) { %>
                       <span class="badge <%= item.badgeClass || 'badge-primary' %> sidebar-link-badge"><%= item.badge %></span>
                     <% } %>
@@ -405,7 +417,7 @@
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                       <% } %>
                     </span>
-                    <span class="sidebar-link-label"><%= item.title %></span>
+                    <span class="sidebar-link-label"><%= item.icon === 'trending-up' ? String(item.title || '').replace(/^💹\s*/, '') : item.title %></span>
                     <% if (item.badge) { %>
                       <span class="badge <%= item.badgeClass || 'badge-warning' %> sidebar-link-badge"><%= item.badge %></span>
                     <% } %>

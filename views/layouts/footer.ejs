@@ -183,6 +183,9 @@
   <!-- Temel İstemci Scriptleri (Sol Menü, Form Kilidi, Canlı Arama, Zorunlu Çerez Bildirimi, Özel Kontroller ve Onay Efekti) -->
   <script src="/js/ui-dialog.js?v=<%= assetVer %>" defer></script>
   <script src="/js/ui-file.js?v=<%= assetVer %>" defer></script>
+  <script src="/js/ui-collapse.js?v=<%= assetVer %>" defer></script>
+  <script src="/js/ui-number.js?v=<%= assetVer %>" defer></script>
+  <script src="/js/ui-select.js?v=<%= assetVer %>" defer></script>
   <script src="/js/ui-fx.js?v=<%= assetVer %>" defer></script>
   <script src="/js/app.js?v=<%= assetVer %>" defer></script>
   <script src="/js/cookie-notice.js?v=<%= assetVer %>" defer></script>
@@ -231,10 +234,17 @@
     <script src="/js/chat-mod.js?v=<%= assetVer %>" defer></script>
   <% } %>
 
+  <% if (typeof economyEnabled !== 'undefined' && economyEnabled && typeof currentUser !== 'undefined' && currentUser && currentUser.id && typeof isRegistered !== 'undefined' && isRegistered && (typeof isGoogleApplicant === 'undefined' || !isGoogleApplicant)) { %>
+    <!-- Sol Menü Borsa Bekleyen Düello Rozeti (Tüm Sayfalarda Canlı) -->
+    <script src="/js/economy-badge.js?v=<%= assetVer %>" defer></script>
+  <% } %>
+
   <% if (typeof isEconomyPage !== 'undefined' && isEconomyPage) { %>
     <script src="/js/market-chart.js?v=<%= assetVer %>" defer></script>
     <script src="/js/economy-kpi.js?v=<%= assetVer %>" defer></script>
     <script src="/js/economy-realtime.js?v=<%= assetVer %>" defer></script>
+    <script src="/js/ui-people-picker.js?v=<%= assetVer %>" defer></script>
+    <script src="/js/economy-notifications.js?v=<%= assetVer %>" defer></script>
     <script src="/js/economy-games.js?v=<%= assetVer %>" defer></script>
     <script src="/js/economy-app.js?v=<%= assetVer %>" defer></script>
   <% } %>

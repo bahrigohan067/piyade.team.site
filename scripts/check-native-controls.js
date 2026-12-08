@@ -45,6 +45,9 @@ function runCheck(rootDir = ROOT_DIR) {
   const footerEjsPath = path.join(rootDir, 'views', 'layouts', 'footer.ejs');
   const uiFileJsPath = path.join(rootDir, 'public', 'js', 'ui-file.js');
   const uiDialogJsPath = path.join(rootDir, 'public', 'js', 'ui-dialog.js');
+  const uiNumberJsPath = path.join(rootDir, 'public', 'js', 'ui-number.js');
+  const uiSelectJsPath = path.join(rootDir, 'public', 'js', 'ui-select.js');
+  const uiCollapseJsPath = path.join(rootDir, 'public', 'js', 'ui-collapse.js');
 
   const themeCss = fs.existsSync(themeCssPath) ? fs.readFileSync(themeCssPath, 'utf8') : '';
   const styleCss = fs.existsSync(styleCssPath) ? fs.readFileSync(styleCssPath, 'utf8') : '';
@@ -58,12 +61,21 @@ function runCheck(rootDir = ROOT_DIR) {
     issues.push('public/css/theme.css: accent-color eksik.');
   }
 
-  // 2) ui-file.js ve ui-dialog.js yüklü olmalı
+  // 2) ui-file.js, ui-dialog.js, ui-number.js, ui-select.js ve ui-collapse.js yüklü olmalı
   if (!fs.existsSync(uiFileJsPath) || !footerEjs.includes('/js/ui-file.js')) {
     issues.push('public/js/ui-file.js eksik veya views/layouts/footer.ejs içinde yüklenmiyor.');
   }
   if (!fs.existsSync(uiDialogJsPath) || !footerEjs.includes('/js/ui-dialog.js')) {
     issues.push('public/js/ui-dialog.js eksik veya views/layouts/footer.ejs içinde yüklenmiyor.');
+  }
+  if (!fs.existsSync(uiNumberJsPath) || !footerEjs.includes('/js/ui-number.js')) {
+    issues.push('public/js/ui-number.js eksik veya views/layouts/footer.ejs içinde yüklenmiyor.');
+  }
+  if (!fs.existsSync(uiSelectJsPath) || !footerEjs.includes('/js/ui-select.js')) {
+    issues.push('public/js/ui-select.js eksik veya views/layouts/footer.ejs içinde yüklenmiyor.');
+  }
+  if (!fs.existsSync(uiCollapseJsPath) || !footerEjs.includes('/js/ui-collapse.js')) {
+    issues.push('public/js/ui-collapse.js eksik veya views/layouts/footer.ejs içinde yüklenmiyor.');
   }
 
   // 3) CSS kontrol kapsama haritası
@@ -75,7 +87,10 @@ function runCheck(rootDir = ROOT_DIR) {
     color: /input\[type=["']color["']\][^\{]*\{[\s\S]*?appearance\s*:\s*none/i,
     date: /input\[type=["']date["']\]/i,
     time: /input\[type=["']time["']\]/i,
-    number: /input\[type=["']number["']\]/i,
+    number: /input\[type=["']number["']\][\s\S]*?(?:appearance\s*:\s*textfield|-webkit-inner-spin-button)/i,
+    numberUi: /\.ui-number-wrap\b/i,
+    selectUi: /\.ui-select-trigger\b[\s\S]*?\.ui-select-menu\b/i,
+    collapseUi: /\.ui-collapse-trigger\b/i,
     textarea: /\btextarea\s*\{[\s\S]*?resize\s*:/i,
     progress: /\bprogress\b[\s\S]*?appearance\s*:\s*none/i,
     meter: /\bmeter\b[\s\S]*?appearance\s*:\s*none/i,

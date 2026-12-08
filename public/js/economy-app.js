@@ -589,8 +589,14 @@
       loadedTabs: new Set(['piyasa']),
     };
 
-    function playSound(kind) {
+    function playSound(kind, opts) {
       if (!state.soundsEnabled) return;
+      if (window.GameSound && typeof window.GameSound.play === 'function') {
+        try {
+          window.GameSound.play(kind, opts);
+          return;
+        } catch (_) {}
+      }
       if (window.NexusSound && typeof window.NexusSound.play === 'function') {
         try {
           window.NexusSound.play(kind);
@@ -2649,8 +2655,15 @@
         refreshUserData();
         if (state.activeTab === 'cuzdan') loadHistory({ reset: true });
       });
+      realtime.on('lottery', (d) => {
+        if (gamesCtrl && typeof gamesCtrl.onSseLottery === 'function') gamesCtrl.onSseLottery(d);
+      });
+      realtime.on('lottery.pool', (d) => {
+        if (gamesCtrl && typeof gamesCtrl.onSseLottery === 'function') gamesCtrl.onSseLottery(d);
+      });
       realtime.on('lottery.result', (d) => {
         if (notifCtrl) notifCtrl.handleSseEvent('lottery.result', d);
+        if (gamesCtrl && typeof gamesCtrl.onSseLotteryResult === 'function') gamesCtrl.onSseLotteryResult(d);
         refreshUserData();
       });
       realtime.on('duel.offer', (d) => {

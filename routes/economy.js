@@ -329,6 +329,7 @@ router.get('/', (req, res) => {
     transferMin: economyConfig.TRADE_MATH.TRANSFER_MIN,
     breakHours: economyConfig.ALLOWED_BREAK_HOURS,
     factCardsPreview: economyConfig.LORE_FACT_CARDS_PREVIEW,
+    scratchTicketLayout: economyConfig.SCRATCH_TICKET_LAYOUT,
     chartTimeframes: economyConfig.CHART_TIMEFRAME_MAP,
     kpiPeriods: economyConfig.KPI_PERIOD_MAP,
     streamUrl: '/borsa/akis',
@@ -1585,11 +1586,13 @@ router.get('/api/notifications/init', economyReadLimiter, async (req, res) => {
       : [];
 
   const recentLotteryDraws =
-    lotMeRes.ok && Array.isArray(lotMeRes.data?.recentDraws)
-      ? lotMeRes.data.recentDraws.slice(0, 5)
-      : lotMeRes.ok && Array.isArray(lotMeRes.data?.history)
-        ? lotMeRes.data.history.slice(0, 5)
-        : [];
+    lotMeRes.ok && Array.isArray(lotMeRes.data?.pastDraws)
+      ? lotMeRes.data.pastDraws.slice(0, 5)
+      : lotMeRes.ok && Array.isArray(lotMeRes.data?.recentDraws)
+        ? lotMeRes.data.recentDraws.slice(0, 5)
+        : lotMeRes.ok && Array.isArray(lotMeRes.data?.history)
+          ? lotMeRes.data.history.slice(0, 5)
+          : [];
 
   return res.json({
     ok: true,

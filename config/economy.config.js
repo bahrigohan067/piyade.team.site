@@ -109,6 +109,33 @@ const LORE_FACT_CARDS_PREVIEW = Object.freeze([
   { id: 'fact_10', rarity: 'common', icon: '🤝' },
 ]);
 
+// Kazı Kazan bileti ölçülmüş yüzde (%) hücre yerleşimi (scripts/process-ticket.js çıktısı; 571×1024 ~ 768×1376)
+const SCRATCH_TICKET_LAYOUT = Object.freeze({
+  width: 571,
+  height: 1024,
+  aspectRatio: '571 / 1024',
+  bg1x: '/img/economy/kazikazan/ticket-bg.webp',
+  bg2x: '/img/economy/kazikazan/ticket-bg-2x.webp',
+  foilCell: '/img/economy/kazikazan/foil-cell.webp',
+  cells: Object.freeze([
+    Object.freeze({ index: 0, row: 0, col: 0, leftPct: 14.361, topPct: 44.824, widthPct: 18.389, heightPct: 9.961 }),
+    Object.freeze({ index: 1, row: 0, col: 1, leftPct: 40.455, topPct: 44.922, widthPct: 18.739, heightPct: 9.863 }),
+    Object.freeze({ index: 2, row: 0, col: 2, leftPct: 67.426, topPct: 44.727, widthPct: 19.44, heightPct: 9.57 }),
+    Object.freeze({ index: 3, row: 1, col: 0, leftPct: 14.361, topPct: 57.715, widthPct: 18.564, heightPct: 10.059 }),
+    Object.freeze({ index: 4, row: 1, col: 1, leftPct: 40.806, topPct: 57.813, widthPct: 18.389, heightPct: 9.961 }),
+    Object.freeze({ index: 5, row: 1, col: 2, leftPct: 67.426, topPct: 57.129, widthPct: 19.44, heightPct: 10.645 }),
+    Object.freeze({ index: 6, row: 2, col: 0, leftPct: 14.186, topPct: 70.801, widthPct: 19.79, heightPct: 9.961 }),
+    Object.freeze({ index: 7, row: 2, col: 1, leftPct: 40.981, topPct: 70.996, widthPct: 18.564, heightPct: 9.766 }),
+    Object.freeze({ index: 8, row: 2, col: 2, leftPct: 67.426, topPct: 70.215, widthPct: 19.44, heightPct: 10.547 }),
+  ]),
+  footer: Object.freeze({
+    leftPct: 9.807,
+    topPct: 84.18,
+    widthPct: 80.385,
+    heightPct: 11.621,
+  }),
+});
+
 /**
  * Hesap önizlemesi: botun src/economy/market/math.js formülüyle BİREBİR tam sayı (BigInt) alım hesabı.
  */
@@ -259,6 +286,7 @@ module.exports = {
   KPI_PERIOD_MAP,
   TRADE_MATH,
   LORE_FACT_CARDS_PREVIEW,
+  SCRATCH_TICKET_LAYOUT,
   computeBuyPreview,
   computeSellPreview,
   resolveEconomyUiDataDir,

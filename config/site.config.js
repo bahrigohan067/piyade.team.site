@@ -55,6 +55,10 @@ function computeAssetVersion(baseVersion = '2.2.0', publicDirOverride = null) {
       'js/economy-realtime.js',
       'js/economy-badge.js',
       'js/economy-notifications.js',
+      'js/game-sound.js',
+      'js/rocket-canvas.js',
+      'js/wheel-canvas.js',
+      'js/scratch-ticket.js',
       'js/economy-games.js',
       'js/economy-app.js',
     ];

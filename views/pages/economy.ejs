@@ -354,7 +354,7 @@
         <%- ecoIconHtml('oyunlar', 48, '🎲', 'eco-section-hero-icon') %>
         <div>
           <h2 class="eco-section-title"><%= t('economy.tabs.games') %></h2>
-          <p class="eco-section-sub"><%= t('economy.games.subtitle') %></p>
+          <p class="eco-section-sub" id="ecoGamesSubtitle"><%= t('economy.games.subtitleLoading') %></p>
         </div>
       </div>
     </div>
@@ -1050,7 +1050,7 @@
 <div
   id="ecoI18nData"
   hidden
-  data-i18n="<%= JSON.stringify(typeof t === 'function' ? t('economy') : {}) %>"
+  data-i18n="<%= JSON.stringify(typeof economyI18n !== 'undefined' && economyI18n && typeof economyI18n === 'object' ? economyI18n : {}) %>"
 ></div>
 
 <%- include('../layouts/footer') %>

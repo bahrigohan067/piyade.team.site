@@ -29,6 +29,101 @@
   const SLOT_REEL_STOP_MS = Object.freeze([1200, 1900, 2600]);
   const SLOT_STRIP_LENGTH = 28;
   const LOTTERY_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+  const INLINE_UI_GAME_IDS = Object.freeze(['yazitura', 'slot', 'blackjack', 'mayin', 'piyango', 'duello']);
+
+  /**
+   * Verilen oyun kimliğinin tarayıcı arayüz modülünün yüklü ve açılabilir olup olmadığını döndürür.
+   * Bilinmeyen yeni bir oyun veya eksik modül sessizce gizlenmez; kart "Yeni • Güncelleniyor" gösterir.
+   */
+  function isGameUiAvailable(gameId, runtimeEnv) {
+    const id = String(gameId || '').trim().toLowerCase();
+    if (!id) return false;
+    if (INLINE_UI_GAME_IDS.includes(id)) return true;
+    const env = runtimeEnv || (typeof window !== 'undefined' ? window : globalThis);
+    if (id === 'roket') {
+      return Boolean(env && env.RocketCanvas && typeof env.RocketCanvas.createRocketCanvas === 'function');
+    }
+    if (id === 'cark') {
+      return Boolean(env && env.WheelCanvas && typeof env.WheelCanvas.createWheelCanvas === 'function');
+    }
+    if (id === 'kazikazan') {
+      return Boolean(env && env.ScratchTicket && typeof env.ScratchTicket.createScratchTicketController === 'function');
+    }
+    return false;
+  }
+
+  /**
+   * Başlıktaki oyun sayısını katalogdaki gerçek kart sayısıyla birebir eşitler.
+   */
+  function formatGamesSubtitle(count, trFn, lang = 'tr') {
+    const t = typeof trFn === 'function' ? trFn : (_k, fb) => fb;
+    if (typeof count === 'number' && Number.isInteger(count) && count >= 0) {
+      const tpl = t(
+        'games.subtitleCount',
+        lang === 'en'
+          ? '{count} entertainment chance games • Server-verified fair outcomes'
+          : '{count} eğlence amaçlı şans oyunu • Sunucu doğrulamalı adil sonuçlar'
+      );
+      return String(tpl).replace(/\{count\}/g, String(count));
+    }
+    return t(
+      'games.subtitleLoading',
+      lang === 'en'
+        ? 'Entertainment chance games • Server-verified fair outcomes'
+        : 'Eğlence amaçlı şans oyunları • Sunucu doğrulamalı adil sonuçlar'
+    );
+  }
+
+  /**
+   * Tek bir katalog oyun kaydını kart görünüm modeline dönüştürür (sabit oyun listesi YOK).
+   */
+  function buildCatalogCardModel(g, { lang = 'tr', tr, walletPi = 0, maxBetPct = 25, lockReason = null, runtimeEnv } = {}) {
+    const t = typeof tr === 'function' ? tr : (_k, fb) => fb;
+    const id = String((g && g.id) || '').trim();
+    const title =
+      (g && g.name && (lang === 'en' ? g.name.en || g.name.tr : g.name.tr || g.name.en)) || id;
+    const desc = t(
+      `games.desc.${id}`,
+      (g && g.description && (lang === 'en' ? g.description.en || g.description.tr : g.description.tr || g.description.en)) ||
+        t('games.unknownDesc', lang === 'en' ? 'Newly added chance game.' : 'Yeni eklenen şans oyunu.')
+    );
+    const hasRtp = g && g.targetRtpPct !== undefined && g.targetRtpPct !== null && Number.isFinite(Number(g.targetRtpPct));
+    const rtpLabel = hasRtp ? `RTP %${Number(g.targetRtpPct).toFixed(0)}` : '';
+    const minBetNum = g && Number.isFinite(Number(g.minBet)) && Number(g.minBet) > 0 ? Number(g.minBet) : null;
+    const effMax = computeEffectiveMaxBet(g && g.maxBet, walletPi, maxBetPct);
+    const maxBetNum = g && Number.isFinite(Number(g.maxBet)) && Number(g.maxBet) > 0 ? Number(g.maxBet) : (effMax > 0 ? effMax : null);
+    let betRangeText = '';
+    if (minBetNum !== null && maxBetNum !== null) {
+      betRangeText = `${formatPi(minBetNum, lang)} – ${formatPi(maxBetNum, lang)}`;
+    } else if (minBetNum !== null) {
+      betRangeText = `${formatPi(minBetNum, lang)}+`;
+    }
+    const uiAvailable = isGameUiAvailable(id, runtimeEnv);
+    return {
+      id,
+      title,
+      desc,
+      emoji: (g && g.emoji) || '🎲',
+      rtpLabel,
+      betRangeText,
+      uiAvailable,
+      isUpdating: !uiAvailable,
+      isScratch: id === 'kazikazan',
+      lockReason: uiAvailable ? lockReason : null,
+    };
+  }
+
+  function buildScratchCardBadgeSvg() {
+    return `
+      <svg viewBox="0 0 40 40" class="eco-game-scratch-svg" width="32" height="32" aria-hidden="true">
+        <rect x="4" y="8" width="32" height="24" rx="5" class="eco-scratch-ico-body" />
+        <path d="M4 16 a4 4 0 0 1 0 8" class="eco-scratch-ico-notch" />
+        <path d="M36 16 a4 4 0 0 0 0 8" class="eco-scratch-ico-notch" />
+        <path d="M12 24 L10 15 L15.5 19 L20 12.5 L24.5 19 L30 15 L28 24 Z" class="eco-scratch-ico-crown" />
+        <rect x="12" y="24" width="16" height="3" rx="1.2" class="eco-scratch-ico-crown" />
+      </svg>
+    `;
+  }
 
   /**
    * Taç Roketi anlık kozmetik çarpan formülü (sunucu rules.js ile birebir; çöküş noktasını bilmez!).
@@ -206,6 +301,7 @@
     };
 
     const gridEl = document.getElementById('ecoGamesGrid');
+    const subtitleEl = document.getElementById('ecoGamesSubtitle');
     const stageEl = document.getElementById('ecoGameStage');
     const stageBodyEl = document.getElementById('ecoGameStageBody');
     const stageEmojiEl = document.getElementById('ecoStageEmoji');
@@ -417,30 +513,54 @@
       const wallet = getWalletPi();
       const maxPct = catalog.general?.walletMaxBetPct || 25;
 
+      // Başlıktaki oyun sayısı HER ZAMAN görünen katalog kart sayısıyla birebir aynı kaynaktan hesaplanır
+      if (subtitleEl) {
+        subtitleEl.textContent = formatGamesSubtitle(games.length, tr, lang);
+      }
+
       gridEl.innerHTML = games
         .map((g) => {
-          const title = (g.name && (lang === 'en' ? g.name.en || g.name.tr : g.name.tr || g.name.en)) || g.id;
-          const desc = tr(`games.desc.${g.id}`, '');
           const lockReason = g.id === 'piyango' ? (!isBotOnline() ? tr('offline.title', 'Kapalı') : null) : getLockReasonForCard(g);
-          const effMax = computeEffectiveMaxBet(g.maxBet, wallet, maxPct);
-          const isSelected = selectedGameId === g.id;
+          const model = buildCatalogCardModel(g, {
+            lang,
+            tr,
+            walletPi: wallet,
+            maxBetPct: maxPct,
+            lockReason,
+          });
+          const isSelected = selectedGameId === model.id;
+          const iconHtml = model.isScratch
+            ? `<span class="eco-game-emoji eco-game-emoji--scratch" aria-hidden="true">${buildScratchCardBadgeSvg()}</span>`
+            : `<span class="eco-game-emoji" aria-hidden="true">${escapeHtml(model.emoji)}</span>`;
+          const topRightHtml = model.isUpdating
+            ? `<span class="eco-game-updating-pill">✨ ${escapeHtml(tr('games.updatingBadge', 'Yeni • Güncelleniyor'))}</span>`
+            : (model.rtpLabel ? `<span class="eco-game-rtp">${escapeHtml(model.rtpLabel)}</span>` : '');
+          const footerHtml = model.isUpdating
+            ? `<div class="eco-game-play-cta eco-game-play-cta--updating">${escapeHtml(tr('games.updatingCta', 'Bilgi Al'))} →</div>`
+            : model.lockReason
+              ? `<div class="eco-game-lock-pill">🔒 ${escapeHtml(model.lockReason)}</div>`
+              : `<div class="eco-game-play-cta">${escapeHtml(tr('games.openGameBtn', 'Masayı Aç'))} →</div>`;
+
           return `
             <button
               type="button"
-              class="glass-card eco-game-card${isSelected ? ' is-selected' : ''}${lockReason ? ' is-locked' : ''}"
-              data-game-open="${escapeHtml(g.id)}"
+              class="glass-card eco-game-card${isSelected ? ' is-selected' : ''}${model.lockReason ? ' is-locked' : ''}${model.isUpdating ? ' is-updating' : ''}"
+              data-game-open="${escapeHtml(model.id)}"
+              data-game-updating="${model.isUpdating ? '1' : '0'}"
               data-fx="off"
             >
               <div class="eco-game-card-top">
-                <span class="eco-game-emoji" aria-hidden="true">${escapeHtml(g.emoji || '🎲')}</span>
-                <span class="eco-game-rtp">RTP %${Number(g.targetRtpPct || 95).toFixed(0)}</span>
+                ${iconHtml}
+                ${topRightHtml}
               </div>
-              <h3 class="eco-game-name">${escapeHtml(title)}</h3>
-              <p class="eco-game-desc">${escapeHtml(desc)}</p>
-              <div class="eco-game-meta-row">
-                <span>${escapeHtml(tr('games.betRangeLabel', 'Bahis'))}: ${escapeHtml(formatPi(g.minBet || 10, lang))} – ${escapeHtml(formatPi(g.maxBet || effMax, lang))}</span>
-              </div>
-              ${lockReason ? `<div class="eco-game-lock-pill">🔒 ${escapeHtml(lockReason)}</div>` : `<div class="eco-game-play-cta">${escapeHtml(tr('games.openGameBtn', 'Masayı Aç'))} →</div>`}
+              <h3 class="eco-game-name">${escapeHtml(model.title)}</h3>
+              <p class="eco-game-desc">${escapeHtml(model.desc)}</p>
+              ${model.betRangeText ? `
+                <div class="eco-game-meta-row">
+                  <span>${escapeHtml(tr('games.betRangeLabel', 'Bahis'))}: ${escapeHtml(model.betRangeText)}</span>
+                </div>
+              ` : ''}
+              ${footerHtml}
             </button>
           `;
         })
@@ -535,6 +655,18 @@
       });
     }
 
+    function renderUpdatingGameStage(def) {
+      const title = (def && def.name && (lang === 'en' ? def.name.en || def.name.tr : def.name.tr || def.name.en)) || (def && def.id) || '';
+      stageBodyEl.innerHTML = `
+        <div class="eco-game-updating-stage" role="status">
+          <div class="eco-game-updating-icon" aria-hidden="true">${escapeHtml((def && def.emoji) || '✨')}</div>
+          <h4>${escapeHtml(tr('games.updatingStageTitle', 'Yeni Oyun — Güncelleniyor'))}</h4>
+          <p>${escapeHtml(tr('games.updatingStageDesc', 'Bu oyun sunucu kataloğunda yer alıyor ancak site arayüzü henüz yüklenmedi veya güncelleniyor. Kısa süre içinde buradan oynayabilirsin.'))}</p>
+          <span class="eco-game-updating-pill">✨ ${escapeHtml(title)} • ${escapeHtml(tr('games.updatingBadge', 'Yeni • Güncelleniyor'))}</span>
+        </div>
+      `;
+    }
+
     function openGame(gameId) {
       cleanupStageHelpers();
       const def = getGameDef(gameId);
@@ -542,23 +674,47 @@
       selectedGameId = gameId;
       renderGamesGrid();
 
-      const title = (def.name && (lang === 'en' ? def.name.en || def.name.tr : def.name.tr || def.name.en)) || def.id;
-      stageEmojiEl.textContent = def.emoji || '🎲';
-      stageTitleEl.textContent = title;
-      stageMetaEl.textContent = `RTP %${Number(def.targetRtpPct || 95).toFixed(0)} • ${tr('games.betRangeLabel', 'Bahis')}: ${formatPi(def.minBet || 10, lang)} – ${formatPi(def.maxBet || 0, lang)}`;
+      const model = buildCatalogCardModel(def, {
+        lang,
+        tr,
+        walletPi: getWalletPi(),
+        maxBetPct: catalog?.general?.walletMaxBetPct || 25,
+      });
+      stageEmojiEl.textContent = model.emoji;
+      stageTitleEl.textContent = model.title;
+      const metaParts = [];
+      if (model.rtpLabel) metaParts.push(model.rtpLabel);
+      if (model.betRangeText) metaParts.push(`${tr('games.betRangeLabel', 'Bahis')}: ${model.betRangeText}`);
+      stageMetaEl.textContent = metaParts.join(' • ');
       stageEl.hidden = false;
 
-      if (gameId === 'yazitura') renderCoinFlipStage(def);
-      else if (gameId === 'slot') renderSlotStage(def);
-      else if (gameId === 'blackjack') renderBlackjackStage(def);
-      else if (gameId === 'roket') renderRocketStage(def);
-      else if (gameId === 'mayin') renderMinesStage(def);
-      else if (gameId === 'cark') renderWheelStage(def);
-      else if (gameId === 'piyango') renderLotteryStage(def);
-      else if (gameId === 'duello') renderDuelStage(def);
-      else if (gameId === 'kazikazan') renderScratchStage(def);
+      if (!model.uiAvailable) {
+        renderUpdatingGameStage(def);
+      } else if (gameId === 'yazitura') {
+        renderCoinFlipStage(def);
+      } else if (gameId === 'slot') {
+        renderSlotStage(def);
+      } else if (gameId === 'blackjack') {
+        renderBlackjackStage(def);
+      } else if (gameId === 'roket') {
+        renderRocketStage(def);
+      } else if (gameId === 'mayin') {
+        renderMinesStage(def);
+      } else if (gameId === 'cark') {
+        renderWheelStage(def);
+      } else if (gameId === 'piyango') {
+        renderLotteryStage(def);
+      } else if (gameId === 'duello') {
+        renderDuelStage(def);
+      } else if (gameId === 'kazikazan') {
+        renderScratchStage(def);
+      } else {
+        renderUpdatingGameStage(def);
+      }
 
-      stageEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (typeof stageEl.scrollIntoView === 'function') {
+        stageEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
 
     // =========================================================================
@@ -2039,7 +2195,7 @@
       const isResumed = Boolean(active && initialLoadedSessionIds.has(active.sessionId));
 
       if (!window.ScratchTicket || typeof window.ScratchTicket.createScratchTicketController !== 'function') {
-        stageBodyEl.innerHTML = `<p class="eco-muted-label">${escapeHtml(tr('err.GENERIC', 'Kazı Kazan bileşeni yüklenemedi.'))}</p>`;
+        renderUpdatingGameStage(def);
         return;
       }
 
@@ -2164,7 +2320,10 @@
         const title = (def?.name && (lang === 'en' ? def.name.en : def.name.tr)) || selectedGameId;
         window.alertDialog({
           title: `${tr('games.howToPlay', 'Nasıl Oynanır')} — ${title}`,
-          message: tr(`games.help.${selectedGameId}`, tr(`games.desc.${selectedGameId}`, '')),
+          message: tr(
+            `games.help.${selectedGameId}`,
+            tr(`games.desc.${selectedGameId}`, tr('games.updatingStageDesc', 'Bu oyunun arayüzü güncelleniyor.'))
+          ),
         });
       });
     }
@@ -2232,6 +2391,10 @@
   return {
     SLOT_REEL_STOP_MS,
     SLOT_STRIP_LENGTH,
+    INLINE_UI_GAME_IDS,
+    isGameUiAvailable,
+    formatGamesSubtitle,
+    buildCatalogCardModel,
     computeRocketDisplayMultiplier,
     computeEffectiveMaxBet,
     resolveCoinLandingFace,

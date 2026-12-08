@@ -23,6 +23,7 @@ const authConfig = require('../config/auth.config');
 const brandConfig = require('../config/brand.config');
 const economyConfig = require('../config/economy.config');
 const { ROLES, hasRole, isRegisteredMember } = require('../config/roles.config');
+const { LOCALES } = require('../middlewares/i18n');
 const botApiClient = require('../services/botApiClient');
 const { getMemberStore } = require('../services/memberStore');
 const { getEconomyProxy } = require('../services/economyProxy');
@@ -337,10 +338,16 @@ router.get('/', (req, res) => {
     legalRulesUrl: `${req.langPrefix ? `/${req.langPrefix}` : ''}/yasal/ekonomi-kurallari`,
   };
 
+  const economyI18n =
+    (LOCALES && LOCALES[lang] && LOCALES[lang].economy) ||
+    (LOCALES && LOCALES.tr && LOCALES.tr.economy) ||
+    {};
+
   return res.render('pages/economy', {
     title: `${req.t('economy.pageTitle')} — ${siteName}`,
     isEconomyPage: true,
     economyClientConfig: clientConfig,
+    economyI18n,
     termsAccepted,
   });
 });

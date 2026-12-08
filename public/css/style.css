@@ -21259,6 +21259,93 @@ body.eco-modal-open {
   color: var(--text-muted);
 }
 
+/* ---- OYUN KARTI: KAZI KAZAN TAÇ/BİLET İKONU VE YENİ/GÜNCELLENİYOR DURUMU ---- */
+.eco-game-emoji--scratch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+}
+
+.eco-game-scratch-svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.eco-scratch-ico-body {
+  fill: var(--color-accent-light);
+  stroke: var(--border-hover);
+  stroke-width: 1.8;
+}
+
+.eco-scratch-ico-notch {
+  fill: var(--bg-card-solid);
+  stroke: var(--border-hover);
+  stroke-width: 1.5;
+}
+
+.eco-scratch-ico-crown {
+  fill: var(--coin-crown);
+  stroke: var(--text-inverse);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.eco-game-card.is-updating {
+  border-color: var(--color-warning-border);
+}
+
+.eco-game-updating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--color-warning-light);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.eco-game-play-cta--updating {
+  color: var(--color-warning-text);
+}
+
+.eco-game-updating-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 1.8rem 1.2rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-table-head);
+  border: 1px dashed var(--color-warning-border);
+}
+
+.eco-game-updating-icon {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.eco-game-updating-stage h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.eco-game-updating-stage p {
+  margin: 0;
+  max-width: 480px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
 /* Duyarlı kurallar (Mobil 390px sıfır yatay taşma!) */
 @media (max-width: 860px) {
   .eco-st-layout {

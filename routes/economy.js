@@ -36,6 +36,8 @@ const {
   ALLOWED_TIMEFRAMES,
   ALLOWED_EQUITY_PERIODS,
   ALLOWED_ORDER_TYPES,
+  ALLOWED_ORDER_TTL_HOURS,
+  ALLOWED_HISTORY_CATEGORIES,
   ALLOWED_GAME_IDS,
   ALLOWED_SESSION_ACTIONS,
   ALLOWED_DUEL_ACTIONS,
@@ -43,6 +45,36 @@ const {
   ALLOWED_LEADERBOARD_PERIODS,
   PROXY_RATE_LIMITS,
 } = economyConfig;
+
+// Birleşik kişi rehberi 60 sn önbelleği (bot Discord + aktif Google üyeleri)
+const DIRECTORY_CACHE_TTL_MS = 60 * 1000;
+const unifiedDirectoryCache = {
+  discordItems: [],
+  discordFetchedAt: 0,
+};
+
+const TR_FOLD_MAP = {
+  ı: 'i',
+  İ: 'i',
+  I: 'i',
+  ğ: 'g',
+  Ğ: 'g',
+  ü: 'u',
+  Ü: 'u',
+  ş: 's',
+  Ş: 's',
+  ö: 'o',
+  Ö: 'o',
+  ç: 'c',
+  Ç: 'c',
+};
+
+function normalizeTrSearch(str) {
+  return String(str || '')
+    .replace(/[ıİIğĞüÜşŞöÖçÇ]/g, (ch) => TR_FOLD_MAP[ch] || ch)
+    .toLowerCase()
+    .trim();
+}
 
 // ============================================================================
 // HESAP BAZLI HIZ SINIRLAYICILAR (Yazan: 40/dk, Okuyan: 240/dk)
@@ -273,9 +305,15 @@ router.get('/', (req, res) => {
   const termsStore = getEconomyTermsStore();
   const termsAccepted = termsStore.hasAccepted(req.economyAcct, economyConfig.ECONOMY_TERMS_VERSION);
 
+  const sessionUser = (req.session && req.session.user) || {};
+  const displayName = sessionUser.displayName || sessionUser.nickname || sessionUser.username || 'Üye';
+  const accountDisplayNo = economyConfig.generateVanityAccountNo(req.economyAcct);
+
   const clientConfig = {
     acct: req.economyAcct,
     isGoogle: Boolean(req.economyIsGoogle),
+    displayName,
+    accountDisplayNo,
     lang,
     langPrefix: req.langPrefix ? `/${req.langPrefix}` : '',
     csrfToken: res.locals.csrfToken || '',
@@ -301,7 +339,6 @@ router.get('/', (req, res) => {
   return res.render('pages/economy', {
     title: `${req.t('economy.pageTitle')} — ${siteName}`,
     isEconomyPage: true,
-    disableFeedbackPill: true,
     economyClientConfig: clientConfig,
     termsAccepted,
   });
@@ -460,12 +497,26 @@ router.get('/api/history', economyReadLimiter, async (req, res) => {
       error: getEconomyProxy().localizeBotError('VALIDATION_ERROR', req.t, lang),
     });
   }
+  const category = req.query.category ? String(req.query.category).trim().toLowerCase() : '';
+  if (category && !ALLOWED_HISTORY_CATEGORIES.includes(category)) {
+    return res.status(400).json({
+      ok: false,
+      code: 'VALIDATION_ERROR',
+      error: getEconomyProxy().localizeBotError('VALIDATION_ERROR', req.t, lang),
+    });
+  }
   const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(50, Math.floor(limitRaw))) : 20;
 
   const r = await getEconomyProxy().request({
     method: 'GET',
     subPath: '/history',
-    query: { lang, cursor: cursor || undefined, type: type || undefined, limit },
+    query: {
+      lang,
+      cursor: cursor || undefined,
+      type: type || undefined,
+      category: category || undefined,
+      limit,
+    },
     actingAcct: req.economyAcct,
     t: req.t,
     lang,
@@ -831,6 +882,17 @@ router.post('/api/orders', economyWriteLimiter, async (req, res) => {
     triggerPriceMilli: String(triggerPriceMilli).trim(),
     lang,
   };
+  if (req.body?.ttlHours !== undefined && req.body?.ttlHours !== null && req.body?.ttlHours !== '') {
+    const ttlH = Number(req.body.ttlHours);
+    if (!Number.isInteger(ttlH) || !ALLOWED_ORDER_TTL_HOURS.includes(ttlH)) {
+      return res.status(400).json({
+        ok: false,
+        code: 'VALIDATION_ERROR',
+        error: getEconomyProxy().localizeBotError('VALIDATION_ERROR', req.t, lang),
+      });
+    }
+    payload.ttlHours = ttlH;
+  }
   if (type === 'limit_buy') {
     if (!isPositiveIntLike(req.body?.amountPi)) {
       return res.status(400).json({
@@ -1083,15 +1145,33 @@ router.post('/api/games/sessions/:sid/action', economyWriteLimiter, async (req, 
     forceResolve: Boolean(req.body?.forceResolve),
   };
   if (type === 'reveal') {
-    const idx = Math.floor(Number(req.body?.index));
-    if (!Number.isInteger(idx) || idx < 0 || idx > 15) {
-      return res.status(400).json({
-        ok: false,
-        code: 'VALIDATION_ERROR',
-        error: getEconomyProxy().localizeBotError('VALIDATION_ERROR', req.t, lang),
-      });
+    const rawCell = req.body?.cell;
+    if (rawCell !== undefined && rawCell !== null && rawCell !== '') {
+      const cellStr = String(rawCell).trim().toLowerCase();
+      if (cellStr === 'all' || cellStr === 'mult') {
+        payload.cell = cellStr;
+      } else {
+        const cellNum = Math.floor(Number(rawCell));
+        if (!Number.isInteger(cellNum) || cellNum < 0 || cellNum > 8) {
+          return res.status(400).json({
+            ok: false,
+            code: 'VALIDATION_ERROR',
+            error: getEconomyProxy().localizeBotError('VALIDATION_ERROR', req.t, lang),
+          });
+        }
+        payload.cell = cellNum;
+      }
+    } else {
+      const idx = Math.floor(Number(req.body?.index));
+      if (!Number.isInteger(idx) || idx < 0 || idx > 15) {
+        return res.status(400).json({
+          ok: false,
+          code: 'VALIDATION_ERROR',
+          error: getEconomyProxy().localizeBotError('VALIDATION_ERROR', req.t, lang),
+        });
+      }
+      payload.index = idx;
     }
-    payload.index = idx;
   }
 
   const r = await getEconomyProxy().request({
@@ -1133,6 +1213,19 @@ router.get('/api/lottery', economyReadLimiter, async (req, res) => {
   return sendProxyResult(res, r);
 });
 
+router.get('/api/lottery/me', economyReadLimiter, async (req, res) => {
+  const lang = req.lang === 'en' ? 'en' : 'tr';
+  const r = await getEconomyProxy().request({
+    method: 'GET',
+    subPath: '/lottery/me',
+    query: { lang },
+    actingAcct: req.economyAcct,
+    t: req.t,
+    lang,
+  });
+  return sendProxyResult(res, r);
+});
+
 router.post('/api/lottery/tickets', economyWriteLimiter, async (req, res) => {
   const lang = req.lang === 'en' ? 'en' : 'tr';
   const count = Math.floor(Number(req.body?.count));
@@ -1157,10 +1250,12 @@ router.post('/api/lottery/tickets', economyWriteLimiter, async (req, res) => {
 
 router.get('/api/duels', economyReadLimiter, async (req, res) => {
   const lang = req.lang === 'en' ? 'en' : 'tr';
+  const rawScope = req.query.scope ? String(req.query.scope).trim().toLowerCase() : '';
+  const scope = rawScope === 'pending' ? 'pending' : undefined;
   const r = await getEconomyProxy().request({
     method: 'GET',
     subPath: '/duels',
-    query: { lang },
+    query: { lang, scope },
     actingAcct: req.economyAcct,
     t: req.t,
     lang,
@@ -1215,51 +1310,294 @@ router.post('/api/duels/:id/:act', economyWriteLimiter, async (req, res) => {
 });
 
 // ============================================================================
-// 10) BİRLEŞİK ÜYE REHBERİ ARAMASI (Transfer ve Düello alıcı seçimi için)
+// 10) BİRLEŞİK KİŞİ REHBERİ (Transfer ve Düello kişi seçici: Discord + Aktif Google, 60 sn önbellek)
 // ============================================================================
-router.get('/api/members/search', economyReadLimiter, async (req, res) => {
-  const q = String(req.query.q || '').trim().slice(0, 40);
-  const selfAcct = req.economyAcct;
-  const results = [];
-
-  // 1) Aktif Google site üyeleri (asla e-posta / Google adı dönmez)
+async function fetchCachedDiscordDirectory({ t, lang }) {
+  const now = Date.now();
+  if (
+    unifiedDirectoryCache.discordFetchedAt > 0 &&
+    now - unifiedDirectoryCache.discordFetchedAt < DIRECTORY_CACHE_TTL_MS
+  ) {
+    return unifiedDirectoryCache.discordItems;
+  }
+  const collected = [];
+  let cursor = null;
+  const proxy = getEconomyProxy();
   try {
-    const gList = getMemberStore().searchActiveMembers(q, { limit: 15 });
-    for (const m of Array.isArray(gList) ? gList : []) {
+    // En çok 10 sayfa (300 kayıt) çek; tek sunucu rehberi için fazlasıyla yeterli
+    for (let page = 0; page < 10; page += 1) {
+      const r = await proxy.request({
+        method: 'GET',
+        subPath: '/directory',
+        query: { limit: 30, cursor: cursor || undefined },
+        t,
+        lang,
+      });
+      if (!r.ok || !r.data || !Array.isArray(r.data.items)) break;
+      for (const item of r.data.items) {
+        if (!item || !ACTING_ACCT_RE.test(String(item.acct || ''))) continue;
+        if (item.eligible === false) continue;
+        collected.push({
+          acct: String(item.acct),
+          displayName: String(item.displayName || 'Discord Üyesi'),
+          avatarUrl: item.avatarUrl || null,
+          badge: 'discord',
+          _norm: normalizeTrSearch(item.displayName || ''),
+        });
+      }
+      if (!r.data.hasMore || !r.data.nextCursor) break;
+      cursor = String(r.data.nextCursor);
+    }
+    unifiedDirectoryCache.discordItems = collected;
+    unifiedDirectoryCache.discordFetchedAt = now;
+  } catch (_) {
+    // Bot geçici erişilemezse varsa son bilinen önbelleği koru
+  }
+  return unifiedDirectoryCache.discordItems;
+}
+
+function listActiveGoogleDirectory() {
+  const out = [];
+  try {
+    const ms = getMemberStore();
+    const gList = typeof ms.listActiveMembers === 'function' ? ms.listActiveMembers() : [];
+    for (const m of (Array.isArray(gList) ? gList : []).slice(0, 250)) {
+      if (!m || m.status !== 'active' || !m.id) continue;
       const acct = `g:${m.id}`;
-      if (acct === selfAcct) continue;
-      results.push({
+      if (!ACTING_ACCT_RE.test(acct)) continue;
+      const rbGame = Array.isArray(m.games) ? m.games.find((g) => g && g.id === 'roblox') : null;
+      const displayName = String(m.displayName || m.nickname || 'Site Üyesi');
+      // KESİN GİZLİLİK: Google e-postası, Google gerçek adı ve Google profil fotoğrafı ASLA dönmez!
+      out.push({
         acct,
-        kind: 'google',
-        label: m.displayName || m.nickname || 'Site Üyesi',
-        avatarUrl: m.robloxAvatarUrl || null,
+        displayName,
+        avatarUrl: (rbGame && rbGame.robloxAvatarUrl) || m.robloxAvatarUrl || null,
+        badge: 'site',
+        _norm: normalizeTrSearch(`${displayName} ${m.nickname || ''}`),
       });
     }
   } catch (_) {}
+  return out;
+}
 
-  // 2) Kayıtlı Discord üyeleri (Bot rehberi üzerinden)
-  try {
-    const dir = await botApiClient.searchDirectoryMembers(q, {
-      limit: 15,
-      actorType: 'site-service',
-      actorId: 'site',
+async function queryUnifiedDirectory({ q = '', selfAcct = '', limit = 25, offset = 0, t, lang }) {
+  const cleanQ = normalizeTrSearch(String(q || '').slice(0, 40));
+  const [discordList, googleList] = await Promise.all([
+    fetchCachedDiscordDirectory({ t, lang }),
+    Promise.resolve(listActiveGoogleDirectory()),
+  ]);
+
+  const seen = new Set();
+  const merged = [];
+  for (const row of [...discordList, ...googleList]) {
+    if (!row || !row.acct || row.acct === selfAcct) continue;
+    if (seen.has(row.acct)) continue;
+    seen.add(row.acct);
+    if (cleanQ && !row._norm.includes(cleanQ)) continue;
+    merged.push(row);
+  }
+
+  merged.sort((a, b) => a.displayName.localeCompare(b.displayName, 'tr', { sensitivity: 'base' }));
+
+  const safeOffset = Math.max(0, Math.floor(Number(offset) || 0));
+  const safeLimit = Math.max(1, Math.min(50, Math.floor(Number(limit) || 25)));
+  const slice = merged.slice(safeOffset, safeOffset + safeLimit).map((r) => ({
+    acct: r.acct,
+    displayName: r.displayName,
+    avatarUrl: r.avatarUrl,
+    badge: r.badge,
+  }));
+
+  return {
+    ok: true,
+    items: slice,
+    total: merged.length,
+    offset: safeOffset,
+    nextOffset: safeOffset + slice.length < merged.length ? safeOffset + slice.length : null,
+    hasMore: safeOffset + slice.length < merged.length,
+  };
+}
+
+router.get('/api/directory', economyReadLimiter, async (req, res) => {
+  const lang = req.lang === 'en' ? 'en' : 'tr';
+  const q = String(req.query.q || '').trim().slice(0, 40);
+  const limit = req.query.limit ? Number(req.query.limit) : 25;
+  const offset = req.query.offset ? Number(req.query.offset) : 0;
+  const result = await queryUnifiedDirectory({
+    q,
+    selfAcct: req.economyAcct,
+    limit,
+    offset,
+    t: req.t,
+    lang,
+  });
+  return res.json(result);
+});
+
+router.post('/api/directory/lookup', economyReadLimiter, async (req, res) => {
+  const lang = req.lang === 'en' ? 'en' : 'tr';
+  const rawAccts = req.body?.accts;
+  if (!Array.isArray(rawAccts) || rawAccts.length === 0 || rawAccts.length > 50) {
+    return res.status(400).json({
+      ok: false,
+      code: 'VALIDATION_ERROR',
+      error: getEconomyProxy().localizeBotError('VALIDATION_ERROR', req.t, lang),
     });
-    const list = Array.isArray(dir?.members) ? dir.members : Array.isArray(dir?.items) ? dir.items : [];
-    for (const d of list) {
-      const id = String(d.discordId || d.id || '').trim();
-      if (!/^\d{1,21}$/.test(id)) continue;
-      const acct = `d:${id}`;
-      if (acct === selfAcct) continue;
-      results.push({
-        acct,
-        kind: 'discord',
-        label: d.displayName || d.username || d.nickname || `Discord #${id.slice(-4)}`,
-        avatarUrl: d.robloxAvatarUrl || d.discordAvatarUrl || d.avatarUrl || null,
-      });
-    }
-  } catch (_) {}
+  }
 
-  return res.json({ ok: true, items: results.slice(0, 20) });
+  const discordAccts = [];
+  const googleIds = [];
+  const cleanOrder = [];
+  const seen = new Set();
+  for (const raw of rawAccts) {
+    const s = String(raw || '').trim();
+    if (!ACTING_ACCT_RE.test(s) || seen.has(s) || s === req.economyAcct) continue;
+    seen.add(s);
+    cleanOrder.push(s);
+    if (s.startsWith('d:')) discordAccts.push(s);
+    else if (s.startsWith('g:')) googleIds.push(s.slice(2));
+  }
+
+  const byAcct = new Map();
+
+  // Aktif Google üyeleri
+  if (googleIds.length > 0) {
+    try {
+      const ms = getMemberStore();
+      for (const id of googleIds) {
+        const m = ms.findById(id);
+        if (!m || m.status !== 'active') continue;
+        const rbGame = Array.isArray(m.games) ? m.games.find((g) => g && g.id === 'roblox') : null;
+        byAcct.set(`g:${m.id}`, {
+          acct: `g:${m.id}`,
+          displayName: String(m.displayName || m.nickname || 'Site Üyesi'),
+          avatarUrl: (rbGame && rbGame.robloxAvatarUrl) || m.robloxAvatarUrl || null,
+          badge: 'site',
+        });
+      }
+    } catch (_) {}
+  }
+
+  // Discord hesapları (bot /directory/lookup)
+  if (discordAccts.length > 0) {
+    const r = await getEconomyProxy().request({
+      method: 'POST',
+      subPath: '/directory/lookup',
+      body: { accts: discordAccts },
+      t: req.t,
+      lang,
+    });
+    if (r.ok && r.data && Array.isArray(r.data.items)) {
+      for (const item of r.data.items) {
+        if (item && item.acct) {
+          byAcct.set(String(item.acct), {
+            acct: String(item.acct),
+            displayName: String(item.displayName || 'Discord Üyesi'),
+            avatarUrl: item.avatarUrl || null,
+            badge: 'discord',
+          });
+        }
+      }
+    }
+  }
+
+  const items = cleanOrder.map((a) => byAcct.get(a)).filter(Boolean);
+  return res.json({ ok: true, items });
+});
+
+// Geriye dönük uyumlu arama ucu
+router.get('/api/members/search', economyReadLimiter, async (req, res) => {
+  const lang = req.lang === 'en' ? 'en' : 'tr';
+  const q = String(req.query.q || '').trim().slice(0, 40);
+  const result = await queryUnifiedDirectory({
+    q,
+    selfAcct: req.economyAcct,
+    limit: 20,
+    offset: 0,
+    t: req.t,
+    lang,
+  });
+  return res.json({
+    ok: true,
+    items: result.items.map((x) => ({
+      acct: x.acct,
+      kind: x.badge === 'site' ? 'google' : 'discord',
+      badge: x.badge,
+      label: x.displayName,
+      displayName: x.displayName,
+      avatarUrl: x.avatarUrl,
+    })),
+  });
+});
+
+// ============================================================================
+// 11) BİLDİRİM BAŞLATMA & SOL MENÜ BEKLEYEN DÜELLO ROZETİ
+// ============================================================================
+router.get('/api/notifications/init', economyReadLimiter, async (req, res) => {
+  const lang = req.lang === 'en' ? 'en' : 'tr';
+  const acct = req.economyAcct;
+  const proxy = getEconomyProxy();
+  const badgeOnly = req.query.badgeOnly === '1';
+
+  const duelsRes = await proxy.request({
+    method: 'GET',
+    subPath: '/duels',
+    query: { lang, scope: 'pending' },
+    actingAcct: acct,
+    t: req.t,
+    lang,
+  });
+
+  const allPendingDuels = duelsRes.ok && Array.isArray(duelsRes.data?.items) ? duelsRes.data.items : [];
+  const incomingPendingDuels = allPendingDuels.filter(
+    (d) => d && d.status === 'pending' && d.opponentAcct === acct
+  );
+
+  if (badgeOnly) {
+    return res.json({
+      ok: true,
+      pendingDuelCount: incomingPendingDuels.length,
+    });
+  }
+
+  const [histRes, lotMeRes] = await Promise.all([
+    proxy.request({
+      method: 'GET',
+      subPath: '/history',
+      query: { lang, category: 'transfer', limit: 15 },
+      actingAcct: acct,
+      t: req.t,
+      lang,
+    }),
+    proxy.request({
+      method: 'GET',
+      subPath: '/lottery/me',
+      query: { lang },
+      actingAcct: acct,
+      t: req.t,
+      lang,
+    }),
+  ]);
+
+  const incomingTransfers =
+    histRes.ok && Array.isArray(histRes.data?.items)
+      ? histRes.data.items.filter((x) => x && x.type === 'transfer_in').slice(0, 10)
+      : [];
+
+  const recentLotteryDraws =
+    lotMeRes.ok && Array.isArray(lotMeRes.data?.recentDraws)
+      ? lotMeRes.data.recentDraws.slice(0, 5)
+      : lotMeRes.ok && Array.isArray(lotMeRes.data?.history)
+        ? lotMeRes.data.history.slice(0, 5)
+        : [];
+
+  return res.json({
+    ok: true,
+    pendingDuelCount: incomingPendingDuels.length,
+    incomingDuels: incomingPendingDuels,
+    incomingTransfers,
+    recentLotteryDraws,
+  });
 });
 
 // Bilinmeyen /borsa/api/* isteklerini kesin reddet (beyaz liste dışı 404)
@@ -1275,4 +1613,8 @@ module.exports = router;
 module.exports.resetRateLimiters = () => {
   economyReadLimiter.reset();
   economyWriteLimiter.reset();
+};
+module.exports.clearDirectoryCache = () => {
+  unifiedDirectoryCache.discordItems = [];
+  unifiedDirectoryCache.discordFetchedAt = 0;
 };

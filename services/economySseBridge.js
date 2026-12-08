@@ -33,7 +33,16 @@ const PUBLIC_EVENTS = new Set([
   'bot_status',
 ]);
 
-const PRIVATE_ACCOUNT_EVENTS = new Set(['fill', 'wallet', 'game']);
+const PRIVATE_ACCOUNT_EVENTS = new Set([
+  'fill',
+  'wallet',
+  'game',
+  'transfer.received',
+  'lottery.result',
+  'duel.offer',
+  'duel.update',
+  'duel.result',
+]);
 const DUEL_EVENTS = new Set(['duel']);
 
 const BACKOFF_STEPS_MS = [500, 1000, 2000, 4000, 8000, 15000];

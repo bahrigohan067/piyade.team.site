@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 
+const crypto = require('crypto');
 const path = require('path');
 const appConfig = require('./app.config');
 
@@ -41,7 +42,10 @@ const ALLOWED_GAME_IDS = Object.freeze([
   'cark',
   'piyango',
   'duello',
+  'kazikazan',
 ]);
+const ALLOWED_HISTORY_CATEGORIES = Object.freeze(['odul', 'transfer', 'borsa', 'oyun', 'ucret']);
+const ALLOWED_ORDER_TTL_HOURS = Object.freeze([24, 168]);
 const ALLOWED_SESSION_ACTIONS = Object.freeze([
   'hit',
   'stand',
@@ -218,6 +222,22 @@ function resolveActingAccountFromSession(req) {
   return ACTING_ACCT_RE.test(acct) ? acct : null;
 }
 
+/**
+ * Hesap kimliğinden (d:<id> | g:<memberId>) deterministik süs sanal hesap numarası üretir.
+ * Gerçek kart (16 hane) veya IBAN (TR...) biçimi ASLA değildir: "PYD 4821 7730 1956".
+ */
+function generateVanityAccountNo(acct) {
+  const clean = String(acct || '').trim();
+  if (!clean) return 'PYD 0000 0000 0000';
+  const digest = crypto.createHash('sha256').update(`piyade-virtual-bank:${clean}`).digest();
+  let digits = '';
+  for (let i = 0; i < digest.length && digits.length < 12; i += 1) {
+    digits += String(digest[i] % 10);
+  }
+  digits = digits.padEnd(12, '0').slice(0, 12);
+  return `PYD ${digits.slice(0, 4)} ${digits.slice(4, 8)} ${digits.slice(8, 12)}`;
+}
+
 module.exports = {
   ECONOMY_TERMS_VERSION,
   PROXY_RATE_LIMITS,
@@ -225,6 +245,8 @@ module.exports = {
   ALLOWED_TIMEFRAMES,
   ALLOWED_EQUITY_PERIODS,
   ALLOWED_ORDER_TYPES,
+  ALLOWED_ORDER_TTL_HOURS,
+  ALLOWED_HISTORY_CATEGORIES,
   ALLOWED_GAME_IDS,
   ALLOWED_SESSION_ACTIONS,
   ALLOWED_DUEL_ACTIONS,
@@ -242,4 +264,5 @@ module.exports = {
   resolveEconomyUiDataDir,
   isEconomyEnabled,
   resolveActingAccountFromSession,
+  generateVanityAccountNo,
 };

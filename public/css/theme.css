@@ -693,4 +693,81 @@
   --ui-pp-badge-discord-text: #c7d2fe;
   --ui-pp-badge-site-bg: rgba(16, 185, 129, 0.18);
   --ui-pp-badge-site-text: #a7f3d0;
+
+  /* ============================================================================
+   * 20. OYUN MOTORLARI — TAÇ ROKETİ, 48 DİLİMLİ ÇARK, 3D PARA, SLOT, PİYANGO, KAZI KAZAN
+   * ============================================================================ */
+  /* Taç Roketi (Canvas) */
+  --rocket-bg-top: #0b0a18;
+  --rocket-bg-bottom: #06070d;
+  --rocket-star: rgba(216, 180, 254, 0.62);
+  --rocket-low: #10b981;
+  --rocket-mid: #f59e0b;
+  --rocket-high: #ef4444;
+  --rocket-crash: rgba(239, 68, 68, 0.72);
+  --rocket-cashout: #10b981;
+  --rocket-body-light: #f1f5f9;
+  --rocket-body-dark: #64748b;
+  --rocket-accent: #a855f7;
+  --rocket-crown: #facc15;
+  --rocket-flame-outer: #f97316;
+  --rocket-flame-inner: #fef08a;
+  --rocket-smoke: rgba(196, 181, 253, 0.36);
+  --rocket-flash: rgba(254, 240, 138, 0.92);
+  --rocket-hud-bg: rgba(9, 11, 20, 0.72);
+
+  /* Taç Çarkı (48 Dilim) */
+  --wheel-slice-0x: #252836;
+  --wheel-slice-05x: #7c4a21;
+  --wheel-slice-low: #15803d;
+  --wheel-slice-mid: #1d4ed8;
+  --wheel-slice-5x: #7e22ce;
+  --wheel-slice-10x: #ea580c;
+  --wheel-slice-25x: #eab308;
+  --wheel-rim-outer: #181329;
+  --wheel-rim-inner: #a855f7;
+  --wheel-pin: #e2e8f0;
+  --wheel-divider: rgba(7, 8, 12, 0.76);
+  --wheel-hub-bg: #110c21;
+  --wheel-hub-ring: #facc15;
+  --wheel-win-glow: #fde047;
+  --wheel-pointer-fill: #facc15;
+  --wheel-pointer-stroke: #0c0818;
+  --wheel-text-light: #f8fafc;
+  --wheel-text-dark: #0f172a;
+  --wheel-text-muted: #94a3b8;
+
+  /* Yazı-Tura (Çift Yüzlü 3D Para) */
+  --coin-rim: #cbd5e1;
+  --coin-edge: #64748b;
+  --coin-yazi-bg: #2e1065;
+  --coin-tura-bg: #451a03;
+  --coin-crown: #facc15;
+  --coin-gem: #c084fc;
+  --coin-dashed: rgba(248, 250, 252, 0.36);
+  --coin-shadow: rgba(0, 0, 0, 0.62);
+
+  /* Piyade Slot (3 Makara Şeridi) */
+  --slot-cabinet-bg: linear-gradient(180deg, rgba(22, 16, 40, 0.96) 0%, rgba(10, 11, 22, 0.98) 100%);
+  --slot-window-bg: linear-gradient(180deg, rgba(6, 7, 14, 0.96) 0%, rgba(18, 21, 36, 0.95) 50%, rgba(6, 7, 14, 0.96) 100%);
+  --slot-payline: rgba(168, 85, 247, 0.42);
+  --slot-streak: linear-gradient(180deg, rgba(168, 85, 247, 0) 0%, rgba(216, 180, 254, 0.22) 50%, rgba(168, 85, 247, 0) 100%);
+  --slot-win-glow: rgba(250, 204, 21, 0.55);
+
+  /* Haftalık Piyango */
+  --lottery-ring-track: rgba(255, 255, 255, 0.1);
+  --lottery-ring-fill: #a855f7;
+  --lottery-step-bg: rgba(16, 18, 32, 0.72);
+  --lottery-success-bg: rgba(16, 185, 129, 0.12);
+  --lottery-success-border: rgba(16, 185, 129, 0.48);
+  --lottery-ticket-bg: rgba(139, 92, 246, 0.18);
+  --lottery-ticket-border: rgba(192, 132, 252, 0.45);
+
+  /* Piyade Kazı Kazan */
+  --scratch-under-bg: radial-gradient(circle at 50% 45%, #19122c 0%, #090612 100%);
+  --scratch-watermark: rgba(15, 10, 26, 0.46);
+  --scratch-dust-silver: #e2e8f0;
+  --scratch-dust-purple: #c084fc;
+  --scratch-footer-brand: #f3e8ff;
+  --scratch-mult-bg: #120a24;
 }

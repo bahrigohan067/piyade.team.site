@@ -20137,3 +20137,1179 @@ body.eco-modal-open {
     transition: none !important;
   }
 }
+
+/* ============================================================================
+ * 20. OYUN GELİŞTİRMELERİ — ROKET, 48 DİLİMLİ ÇARK, PİYANGO, 3D PARA, SLOT, KAZI KAZAN
+ * ============================================================================ */
+
+/* ---- TAÇ ROKETİ ---- */
+.eco-rocket-arena {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-hover);
+  background: var(--rocket-bg-bottom);
+  box-shadow: var(--shadow-md);
+}
+
+.eco-rocket-canvas {
+  display: block;
+  width: 100%;
+  height: 240px;
+}
+
+.eco-rocket-hud {
+  position: absolute;
+  top: 0.85rem;
+  left: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.eco-rocket-mult-overlay {
+  position: static;
+  transform: none;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--rocket-hud-bg);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-weight: 900;
+  color: var(--rocket-low);
+  line-height: 1.1;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.eco-rocket-mult-overlay.is-mid {
+  color: var(--rocket-mid);
+}
+
+.eco-rocket-mult-overlay.is-high {
+  color: var(--rocket-high);
+}
+
+.eco-rocket-mult-overlay.is-crashed {
+  color: var(--rocket-high);
+  border-color: var(--color-danger-border);
+}
+
+.eco-rocket-mult-overlay.is-cashed-out {
+  color: var(--rocket-cashout);
+  border-color: var(--color-success-border);
+}
+
+.eco-rocket-status-badge {
+  padding: 0.28rem 0.7rem;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.eco-rocket-status-badge.is-crashed {
+  background: var(--color-danger-light);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger-text);
+}
+
+.eco-rocket-status-badge.is-cashed-out {
+  background: var(--color-success-light);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success-text);
+}
+
+/* ---- TAÇ ÇARKI (48 DİLİMLİ KALICI TUVAL) ---- */
+.eco-wheel-split {
+  align-items: start;
+}
+
+.eco-wheel-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.eco-wheel-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.eco-wheel-canvas-wrap {
+  width: min(100%, 360px);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eco-wheel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 360px;
+  max-height: 360px;
+}
+
+.eco-wheel-last-pill {
+  margin-top: 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-hover);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.eco-wheel-dist-collapse {
+  width: 100%;
+  max-width: 380px;
+}
+
+.eco-wheel-dist-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-top: 0.35rem;
+}
+
+.eco-wheel-dist-chip {
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* ---- HAFTALIK PİYANGO ---- */
+.eco-lottery-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.eco-lottery-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--lottery-step-bg);
+  border: 1px solid var(--border-color);
+}
+
+.eco-lottery-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-light);
+  border: 1px solid var(--border-hover);
+  color: var(--color-purple-badge-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.eco-lottery-step strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.eco-lottery-step small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.eco-lottery-success-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--lottery-success-bg);
+  border: 1px solid var(--lottery-success-border);
+  animation: ecoLotPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ecoLotPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.eco-lottery-check-wrap {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.eco-lottery-check-svg {
+  width: 38px;
+  height: 38px;
+}
+
+.eco-lottery-check-ring {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 2.5;
+}
+
+.eco-lottery-check-tick {
+  fill: none;
+  stroke: var(--color-success-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  animation: ecoCheckDraw 0.42s ease-out;
+}
+
+@keyframes ecoCheckDraw {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+.eco-lottery-success-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.eco-lottery-success-body > strong {
+  display: block;
+  font-size: 0.96rem;
+  color: var(--color-success-text);
+}
+
+.eco-lottery-success-body p {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.eco-lottery-ticket-nos,
+.eco-lottery-ticket-grid,
+.eco-lottery-past-nos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.eco-ticket-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--radius-xs);
+  background: var(--lottery-ticket-bg);
+  border: 1px solid var(--lottery-ticket-border);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.eco-ticket-chip--sm {
+  font-size: 0.7rem;
+  padding: 0.12rem 0.4rem;
+}
+
+.eco-lottery-hero--rich {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.eco-lottery-pool-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.eco-lottery-live-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.eco-lottery-ring-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+}
+
+.eco-lottery-ring-svg {
+  width: 112px;
+  height: 112px;
+  transform: rotate(-90deg);
+}
+
+.eco-lottery-ring-track {
+  fill: none;
+  stroke: var(--lottery-ring-track);
+  stroke-width: 7;
+}
+
+.eco-lottery-ring-fill {
+  fill: none;
+  stroke: var(--lottery-ring-fill);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.eco-lottery-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.eco-lottery-ring-center small {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.eco-lottery-ring-center strong {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.eco-lottery-ring-center span {
+  font-size: 0.62rem;
+  color: var(--color-purple-badge-text);
+}
+
+.eco-lottery-info-pill {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.eco-lottery-info-pill.is-rollover {
+  background: var(--color-warning-light);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
+}
+
+.eco-lottery-info-pill.is-ready {
+  background: var(--color-success-light);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success-text);
+}
+
+.eco-lottery-info-pill.is-solo {
+  background: var(--color-info-light);
+  border: 1px solid var(--color-info-border);
+  color: var(--color-info-text);
+}
+
+.eco-lottery-my-tickets-box {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+}
+
+.eco-lottery-my-tickets-box h4 {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.eco-lottery-past-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.35rem;
+}
+
+.eco-lottery-past-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.eco-lot-badge {
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.eco-lot-badge.is-win {
+  background: var(--color-success-light);
+  color: var(--color-success-text);
+}
+
+.eco-lot-badge.is-roll {
+  background: var(--color-warning-light);
+  color: var(--color-warning-text);
+}
+
+.eco-lot-badge.is-miss {
+  background: var(--bg-table-head);
+  color: var(--text-muted);
+}
+
+/* ---- YAZI-TURA (ÇİFT YÜZLÜ 3D PARA) ---- */
+.eco-coin-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 1rem 0.5rem;
+}
+
+.eco-coin-stage-3d {
+  position: relative;
+  width: 144px;
+  height: 158px;
+  perspective: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.eco-coin-stage-3d.is-tossing .eco-coin-3d-body {
+  animation: ecoCoinJump 1.15s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@keyframes ecoCoinJump {
+  0% { margin-top: 0; }
+  42% { margin-top: -34px; }
+  85% { margin-top: 4px; }
+  100% { margin-top: 0; }
+}
+
+.eco-coin-3d-body {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.eco-coin-face {
+  position: absolute;
+  inset: 0;
+  width: 132px;
+  height: 132px;
+  border-radius: var(--radius-full);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.eco-coin-face--yazi {
+  transform: translateZ(5px);
+}
+
+.eco-coin-face--tura {
+  transform: rotateY(180deg) translateZ(5px);
+}
+
+.eco-coin-edge {
+  position: absolute;
+  inset: 1px;
+  border-radius: var(--radius-full);
+  background: var(--coin-edge);
+  border: 2px solid var(--coin-rim);
+}
+
+.eco-coin-edge--1 { transform: translateZ(-2px); }
+.eco-coin-edge--2 { transform: translateZ(0px); }
+.eco-coin-edge--3 { transform: translateZ(2px); }
+
+.eco-coin-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eco-coin-rim-outer {
+  fill: var(--coin-rim);
+  stroke: var(--coin-edge);
+  stroke-width: 2;
+}
+
+.eco-coin-inner-yazi {
+  fill: var(--coin-yazi-bg);
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.eco-coin-inner-tura {
+  fill: var(--coin-tura-bg);
+  stroke: var(--coin-crown);
+  stroke-width: 2;
+}
+
+.eco-coin-dashed-ring {
+  fill: none;
+  stroke: var(--coin-dashed);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+
+.eco-coin-brand-arc {
+  fill: var(--color-purple-badge-text);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.eco-coin-pi-glyph {
+  fill: var(--text-primary);
+  font-size: 46px;
+  font-weight: 900;
+  font-family: Georgia, serif;
+}
+
+.eco-coin-crown-shape,
+.eco-coin-crown-band {
+  fill: var(--coin-crown);
+  stroke: var(--text-inverse);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.eco-coin-gem {
+  fill: var(--coin-gem);
+  stroke: var(--text-primary);
+  stroke-width: 1;
+}
+
+.eco-coin-face-label {
+  fill: var(--text-primary);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.eco-coin-shadow {
+  width: 92px;
+  height: 14px;
+  margin-top: 8px;
+  border-radius: var(--radius-full);
+  background: var(--coin-shadow);
+  filter: blur(6px);
+}
+
+.eco-coin-history-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.eco-coin-history-lbl,
+.eco-coin-hist-empty {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.eco-coin-history-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.eco-coin-hist-chip {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 900;
+  border: 1.5px solid var(--border-light);
+}
+
+.eco-coin-hist-chip.is-yazi {
+  background: var(--color-accent-light);
+  color: var(--color-purple-badge-text);
+}
+
+.eco-coin-hist-chip.is-tura {
+  background: var(--color-warning-light);
+  color: var(--color-warning-text);
+}
+
+.eco-coin-hist-chip.is-win {
+  border-color: var(--color-success);
+}
+
+.eco-coin-hist-chip.is-loss {
+  opacity: 0.78;
+}
+
+.eco-coin-choice-btn {
+  flex: 1 1 110px;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.eco-coin-choice-badge {
+  font-weight: 900;
+}
+
+/* ---- PİYADE SLOT (3 DİKEY MAKARA ŞERİDİ) ---- */
+.eco-slot-cabinet {
+  position: relative;
+  padding: 0.9rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--slot-cabinet-bg);
+  border: 1px solid var(--border-hover);
+  box-shadow: var(--shadow-md);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.eco-slot-cabinet.is-win {
+  border-color: var(--coin-crown);
+  box-shadow: 0 0 26px var(--slot-win-glow);
+}
+
+.eco-slot-payline {
+  position: absolute;
+  left: 0.45rem;
+  right: 0.45rem;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: var(--slot-payline);
+  pointer-events: none;
+  z-index: 3;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.eco-slot-cabinet.is-win .eco-slot-payline {
+  background: var(--coin-crown);
+  box-shadow: 0 0 12px var(--slot-win-glow);
+}
+
+.eco-slot-reels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.eco-slot-window {
+  position: relative;
+  height: 88px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--slot-window-bg);
+  border: 1px solid var(--border-light);
+  box-shadow: inset 0 10px 14px var(--coin-shadow), inset 0 -10px 14px var(--coin-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.eco-slot-window.is-winning {
+  border-color: var(--coin-crown);
+  box-shadow: 0 0 18px var(--slot-win-glow), inset 0 0 12px var(--color-accent-light);
+}
+
+.eco-slot-strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.eco-slot-window.is-fast-blur .eco-slot-strip {
+  filter: blur(2.2px);
+}
+
+.eco-slot-symbol {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.35rem;
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.eco-slot-streak {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--slot-streak);
+  transition: opacity 0.15s ease;
+}
+
+.eco-slot-window.is-fast-blur .eco-slot-streak {
+  opacity: 1;
+}
+
+.eco-paytable-row.is-winning {
+  background: var(--color-accent-light);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* ---- PİYADE KAZI KAZAN (TEMİZ BİLET + ÖLÇÜLMÜŞ % YERLEŞİM) ---- */
+.eco-st-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 410px) minmax(240px, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+  justify-content: center;
+}
+
+.eco-st-ticket-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.eco-st-resume-banner {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-info-light);
+  border: 1px solid var(--color-info-border);
+  color: var(--color-info-text);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.eco-st-resume-banner strong {
+  display: block;
+  color: var(--text-primary);
+}
+
+.eco-st-board {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--eco-bank-card-border);
+  box-shadow: var(--eco-bank-card-glow);
+  background: var(--bg-body);
+  user-select: none;
+}
+
+.eco-st-bg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.eco-st-cells-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.eco-st-cell {
+  position: absolute;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.eco-st-cell.is-preview {
+  pointer-events: none;
+}
+
+.eco-st-under {
+  position: absolute;
+  inset: 0;
+  background: var(--scratch-under-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08rem;
+  padding: 0.15rem;
+  text-align: center;
+}
+
+.eco-st-cell.is-winning .eco-st-under {
+  background: var(--eco-scratch-win-bg);
+  box-shadow: inset 0 0 14px var(--color-accent-glow);
+}
+
+.eco-st-cell.is-winning {
+  outline: 2px solid var(--eco-scratch-win-border);
+  box-shadow: 0 0 18px var(--color-accent-glow);
+  animation: ecoStWinPulse 1.25s ease-in-out infinite;
+  z-index: 4;
+}
+
+@keyframes ecoStWinPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.eco-st-cell.is-loading {
+  animation: ecoStLoadPulse 0.7s ease-in-out infinite;
+}
+
+@keyframes ecoStLoadPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+.eco-st-emoji {
+  font-size: clamp(1.15rem, 3.6vw, 1.55rem);
+  line-height: 1;
+}
+
+.eco-st-name {
+  font-size: clamp(0.56rem, 1.6vw, 0.68rem);
+  font-weight: 700;
+  color: var(--text-secondary);
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eco-st-prize {
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
+  font-weight: 800;
+  color: var(--color-purple-badge-text);
+  line-height: 1.1;
+}
+
+.eco-st-loading {
+  font-size: 1.1rem;
+  color: var(--color-accent);
+}
+
+.eco-st-foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 3;
+  transition: opacity 0.22s ease;
+}
+
+.eco-st-foil.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.eco-st-footer-panel {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0 0.55rem;
+}
+
+.eco-st-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.eco-st-pi-seal {
+  width: clamp(26px, 6.5vw, 34px);
+  height: clamp(26px, 6.5vw, 34px);
+  border-radius: var(--radius-full);
+  background: var(--gradient-btn-primary);
+  border: 1.5px solid var(--coin-rim);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-weight: 900;
+  font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+  flex-shrink: 0;
+}
+
+.eco-st-footer-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.eco-st-brand-name {
+  font-size: clamp(0.74rem, 2.1vw, 0.92rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--scratch-footer-brand);
+}
+
+.eco-st-price-tag {
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 1.8vw, 0.78rem);
+  font-weight: 800;
+  color: var(--color-purple-badge-text);
+}
+
+.eco-st-mult-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.16rem;
+  flex-shrink: 0;
+}
+
+.eco-st-mult-lbl {
+  font-size: clamp(0.55rem, 1.5vw, 0.66rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--coin-crown);
+}
+
+.eco-st-mult-box {
+  position: relative;
+  width: clamp(72px, 21vw, 96px);
+  height: clamp(28px, 7.5vw, 38px);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  border: 1.5px solid var(--border-hover);
+  background: var(--scratch-mult-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eco-st-mult-val {
+  font-family: var(--font-mono);
+  font-size: clamp(0.88rem, 2.5vw, 1.15rem);
+  font-weight: 900;
+  color: var(--coin-crown);
+}
+
+.eco-st-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.eco-st-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.eco-st-controls-card {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eco-st-short-hint {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.eco-st-price-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.eco-st-price-lbl {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.eco-st-buy-btn {
+  width: 100%;
+}
+
+.eco-st-action-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.eco-st-action-row .btn {
+  flex: 1;
+}
+
+.eco-st-ttl-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.eco-st-result-sub {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.eco-st-pt-mult {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.eco-st-pt-meta {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.eco-st-pt-lbl {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.eco-st-mult-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.eco-st-mult-chip {
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.eco-st-pt-note {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--color-warning-text);
+}
+
+.eco-st-pt-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Duyarlı kurallar (Mobil 390px sıfır yatay taşma!) */
+@media (max-width: 860px) {
+  .eco-st-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eco-lottery-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .eco-rocket-canvas {
+    height: 200px;
+  }
+
+  .eco-slot-window,
+  .eco-slot-symbol {
+    height: 74px;
+  }
+
+  .eco-slot-symbol {
+    font-size: 2rem;
+  }
+
+  .eco-lottery-hero--rich {
+    justify-content: center;
+  }
+
+  .eco-wheel-canvas-wrap {
+    width: min(100%, 310px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-coin-stage-3d.is-tossing .eco-coin-3d-body,
+  .eco-lottery-success-card,
+  .eco-lottery-check-tick,
+  .eco-st-cell.is-winning,
+  .eco-st-cell.is-loading {
+    animation: none !important;
+  }
+
+  .eco-coin-3d-body,
+  .eco-slot-strip,
+  .eco-st-foil,
+  .eco-lottery-ring-fill {
+    transition: none !important;
+  }
+
+  .eco-slot-window.is-fast-blur .eco-slot-strip {
+    filter: none !important;
+  }
+}

@@ -1,16 +1,16 @@
 /**
  * ==============================================================================
- * 🎲 PIYADE WORLD — 8 ŞANS OYUNU & SORUMLU OYUN ARAYÜZÜ (economy-games.js)
+ * 🎲 PIYADE WORLD — 9 ŞANS OYUNU & SORUMLU OYUN ARAYÜZÜ (economy-games.js)
  * ==============================================================================
  * - KESİN İLKE: İstemci HİÇBİR oyun sonucu üretmez (Math.random / crypto RNG YOK!).
  *   Tüm sonuçlar sunucudan (/borsa/api/games/*, /lottery*, /duels*, /wheel/free)
- *   gelir; tarayıcıdaki tüm animasyonlar tamamen kozmetiktir.
+ *   gelir; tarayıcıdaki tüm animasyonlar (kazıma folyosu dahil) tamamen kozmetiktir.
  * - Taç Roketi: sunucudan gelen başlangıç zamanı (startedAt) ve büyüme katsayısı
  *   (growthRate) ile m(t) = exp(growthRate * t) eğrisi yerelde çizilir; çöküş
  *   sunucudan geldiği anda durur; GECİKME TELAFİSİ YOK uyarısı görünürdür.
- * - Sorumlu oyun şeridi: günlük kayıp çubuğu, Limit belirle, geri alınamaz Mola ver
- *   (UiDialog onaylı), rol kapısı / yeni üye / Discord'da devam eden oyun uyarıları,
- *   3 ardışık tur hatırlatması ve her tamamlanan turda "Kanıt" (Provably Fair) penceresi.
+ * - Düello rakip seçimi ortak UiPeoplePicker bileşenini kullanır.
+ * - Kazı Kazan: 3×3 ızgara + Kraliyet Çarpanı metalik folyo katmanı; her hücre
+ *   sunucu /action { type:'reveal', cell: 0..8|'mult'|'all' } cevabıyla açılır.
  * ==============================================================================
  */
 (function (root, factory) {
@@ -113,6 +113,7 @@
     const stageCloseBtn = document.getElementById('ecoStageCloseBtn');
     const stageHelpBtn = document.getElementById('ecoStageHelpBtn');
     const rgLossValueEl = document.getElementById('ecoRgLossValue');
+    const rgLossBadgeEl = document.getElementById('ecoRgLossBadge');
     const rgMeterFillEl = document.getElementById('ecoRgMeterFill');
     const rgMeterTrackEl = document.getElementById('ecoRgMeterTrack');
     const rgBannersEl = document.getElementById('ecoRgStatusBanners');
@@ -126,13 +127,41 @@
     let activeSessions = [];
     let lastResultByGame = {};
     let consecutiveByGame = {};
-    let cooldownUntil = 0;
+    let selectedScratchPrice = 50;
+    let duelPickerInstance = null;
+    let scratchCleanupFns = [];
 
     // Roket yerel çizim döngüsü ve sunucu tick yoklaması
     let rocketRafId = null;
     let rocketPollTimer = null;
     let rocketServerOffsetMs = 0;
     let countdownInterval = null;
+
+    function cleanupStageHelpers() {
+      stopRocketLoops();
+      if (duelPickerInstance && typeof duelPickerInstance.destroy === 'function') {
+        duelPickerInstance.destroy();
+      }
+      duelPickerInstance = null;
+      scratchCleanupFns.forEach((fn) => {
+        try {
+          fn();
+        } catch {
+          // yoksay
+        }
+      });
+      scratchCleanupFns = [];
+    }
+
+    function upgradeDynamicControls() {
+      if (!stageBodyEl) return;
+      if (window.UiNumber && typeof window.UiNumber.upgradeAll === 'function') {
+        window.UiNumber.upgradeAll(stageBodyEl);
+      }
+      if (window.UiSelect && typeof window.UiSelect.upgradeAll === 'function') {
+        window.UiSelect.upgradeAll(stageBodyEl);
+      }
+    }
 
     function stopRocketLoops() {
       if (rocketRafId !== null && typeof cancelAnimationFrame === 'function') {
@@ -171,6 +200,9 @@
 
       if (rgLossValueEl) {
         rgLossValueEl.textContent = `${formatPi(used, lang)} / ${formatPi(limit, lang)} (${pct}%)`;
+      }
+      if (rgLossBadgeEl) {
+        rgLossBadgeEl.textContent = `${formatPi(used, lang)} / ${formatPi(limit, lang)}`;
       }
       if (rgMeterFillEl) {
         rgMeterFillEl.style.width = `${pct}%`;
@@ -289,7 +321,7 @@
       const count = replayObj && Number(replayObj.count) ? Number(replayObj.count) : (consecutiveByGame[gameId] || 0);
       if (count >= 3 || (replayObj && replayObj.suggestBreak)) {
         replayReminderEl.hidden = false;
-        replayReminderEl.textContent = `⏸️ ${tr('games.replay3Reminder', 'Aynı oyunda 3 ardışık tur oynadın. Kısa bir mola vermek ister misin? Gerçek para değildir; sorumlu oyna.')}`;
+        replayReminderEl.textContent = `⏸️ ${tr('games.replay3Reminder', 'Aynı oyunda 3 ardışık tur oynadın. Kısa bir mola vermek ister misin?')}`;
       } else {
         replayReminderEl.hidden = true;
       }
@@ -344,6 +376,7 @@
     }
 
     function wireBetQuickButtons(gameDef) {
+      upgradeDynamicControls();
       const input = document.getElementById('ecoGameBetInput');
       if (!input) return;
       const wallet = getWalletPi();
@@ -355,12 +388,13 @@
           const raw = Math.floor((wallet * pct) / 100);
           const clamped = Math.max(gameDef.minBet || 10, Math.min(effMax, raw));
           input.value = String(clamped);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
         });
       });
     }
 
     function openGame(gameId) {
-      stopRocketLoops();
+      cleanupStageHelpers();
       const def = getGameDef(gameId);
       if (!def || !stageEl || !stageBodyEl) return;
       selectedGameId = gameId;
@@ -380,6 +414,7 @@
       else if (gameId === 'cark') renderWheelStage(def);
       else if (gameId === 'piyango') renderLotteryStage(def);
       else if (gameId === 'duello') renderDuelStage(def);
+      else if (gameId === 'kazikazan') renderScratchStage(def);
 
       stageEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -1061,6 +1096,7 @@
           </div>
         </div>
       `;
+      upgradeDynamicControls();
 
       const buyBtn = document.getElementById('ecoLotteryBuyBtn');
       if (buyBtn) {
@@ -1082,8 +1118,9 @@
       }
     }
 
-    // ---- 8) DÜELLO (İKİ PLATFORMDAN TEKLİF) ----
+    // ---- 8) DÜELLO (İKİ PLATFORMDAN TEKLİF — ORTAK KİŞİ SEÇİCİ İLE) ----
     function renderDuelStage(def) {
+      cleanupStageHelpers();
       const locked = Boolean(getLockReasonForCard(def));
       const selfAcct = config.acct;
       const pending = (duelsList || []).filter((d) => d.status === 'pending');
@@ -1093,10 +1130,8 @@
           <div class="eco-duel-create">
             <h4>⚔️ ${escapeHtml(tr('games.duelNewTitle', 'Düello Teklif Et'))}</h4>
             <div class="eco-field">
-              <label for="ecoDuelSearchInput">${escapeHtml(tr('games.duelOpponentLabel', 'Rakip Üye Ara'))}</label>
-              <input type="search" id="ecoDuelSearchInput" class="form-control" placeholder="${escapeHtml(tr('wallet.recipientPlaceholder', 'Üye adı ara...'))}" autocomplete="off" ${locked ? 'disabled' : ''} />
-              <div class="eco-member-picker-list" id="ecoDuelPickerList" hidden></div>
-              <div class="eco-selected-recipient" id="ecoDuelSelected" hidden></div>
+              <label>${escapeHtml(tr('games.duelOpponentLabel', 'Rakip Üye Seç'))}</label>
+              <div id="ecoDuelPeoplePickerHost"></div>
               <input type="hidden" id="ecoDuelToAcct" value="" />
             </div>
             ${buildBetControlsHtml(def, 100)}
@@ -1108,11 +1143,14 @@
             <h4>📨 ${escapeHtml(tr('games.duelPendingTitle', 'Bekleyen Teklifler'))}</h4>
             ${pending.length === 0 ? `<p class="eco-muted-label">${escapeHtml(tr('games.duelNoPending', 'Aktif düello teklifi yok.'))}</p>` : pending.map((d) => {
               const isIncoming = d.opponentAcct === selfAcct;
+              const otherLabel = isIncoming
+                ? (d.challengerName || d.challengerDisplayName || d.challengerAcct)
+                : (d.opponentName || d.opponentDisplayName || d.opponentAcct);
               return `
                 <div class="eco-duel-offer-row">
                   <div>
                     <strong>${isIncoming ? escapeHtml(tr('games.duelIncoming', 'Gelen')) : escapeHtml(tr('games.duelOutgoing', 'Giden'))} • ${escapeHtml(formatPi(d.betAmount, lang))}</strong>
-                    <small>${escapeHtml(isIncoming ? d.challengerAcct : d.opponentAcct)}</small>
+                    <small>${escapeHtml(otherLabel)}</small>
                   </div>
                   <div class="eco-duel-offer-btns">
                     ${isIncoming ? `
@@ -1132,41 +1170,27 @@
       wireBetQuickButtons(def);
       wireProofButtons(stageBodyEl);
 
-      // Rehberden üye arama
-      const searchIn = document.getElementById('ecoDuelSearchInput');
-      const pickerEl = document.getElementById('ecoDuelPickerList');
-      const selEl = document.getElementById('ecoDuelSelected');
+      // Ortak UiPeoplePicker ile üye seçimi (transfer ile birebir aynı bileşen)
+      const pickerHost = document.getElementById('ecoDuelPeoplePickerHost');
       const hiddenTo = document.getElementById('ecoDuelToAcct');
-      let searchTimer = null;
-      if (searchIn && pickerEl) {
-        searchIn.addEventListener('input', () => {
-          clearTimeout(searchTimer);
-          const q = searchIn.value.trim();
-          searchTimer = setTimeout(async () => {
-            const r = await apiFetch(`/members/search?q=${encodeURIComponent(q)}`);
-            const items = Array.isArray(r?.items) ? r.items : [];
-            if (items.length === 0) {
-              pickerEl.hidden = true;
-              return;
-            }
-            pickerEl.hidden = false;
-            pickerEl.innerHTML = items
-              .map(
-                (m) =>
-                  `<button type="button" class="eco-member-pick-item" data-pick-acct="${escapeHtml(m.acct)}" data-pick-label="${escapeHtml(m.label)}" data-fx="off"><span>${escapeHtml(m.label)}</span><small>${m.kind === 'google' ? 'Site' : 'Discord'}</small></button>`
-              )
-              .join('');
-            pickerEl.querySelectorAll('[data-pick-acct]').forEach((it) => {
-              it.addEventListener('click', () => {
-                hiddenTo.value = it.getAttribute('data-pick-acct');
-                selEl.hidden = false;
-                selEl.textContent = `✓ ${it.getAttribute('data-pick-label')}`;
-                pickerEl.hidden = true;
-                searchIn.value = '';
-              });
-            });
-          }, 220);
+      let selectedPerson = null;
+
+      if (pickerHost && window.UiPeoplePicker && typeof window.UiPeoplePicker.createPeoplePicker === 'function') {
+        duelPickerInstance = window.UiPeoplePicker.createPeoplePicker({
+          container: pickerHost,
+          selfAcct: config.acct || '',
+          lang,
+          placeholder: tr('wallet.recipientPlaceholder', 'Üye adı ara...'),
+          apiFetch,
+          onSelect(person) {
+            selectedPerson = person || null;
+            if (hiddenTo) hiddenTo.value = person ? person.acct : '';
+          },
         });
+        if (locked) {
+          const inp = pickerHost.querySelector('input');
+          if (inp) inp.disabled = true;
+        }
       }
 
       const sendBtn = document.getElementById('ecoDuelSendBtn');
@@ -1181,6 +1205,9 @@
           sendBtn.disabled = true;
           const res = await apiFetch('/duels', { method: 'POST', body: { to, bet: String(Math.floor(bet)) } });
           if (res.ok) {
+            if (selectedPerson && window.UiPeoplePicker && typeof window.UiPeoplePicker.saveRecentPerson === 'function') {
+              window.UiPeoplePicker.saveRecentPerson(config.acct || '', selectedPerson);
+            }
             onToast(tr('games.duelSentToast', 'Düello teklifi gönderildi!'), 'success');
             await loadDuels();
             renderDuelStage(def);
@@ -1219,6 +1246,356 @@
       });
     }
 
+    // ---- 9) PİYADE KAZI KAZAN (SUNUCU OTONOM — SIFIR İSTEMCİ RNG) ----
+    function drawMetallicFoilCanvas(canvas, labelText) {
+      if (!canvas || typeof canvas.getContext !== 'function') return;
+      const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 96, height: 76 };
+      const w = Math.max(48, Math.round(rect.width || 96));
+      const h = Math.max(44, Math.round(rect.height || 76));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+
+      const cs = getComputedStyle(document.documentElement);
+      const foilA = cs.getPropertyValue('--eco-foil-a').trim() || 'rgb(71, 85, 105)';
+      const foilB = cs.getPropertyValue('--eco-foil-b').trim() || 'rgb(148, 163, 184)';
+      const foilC = cs.getPropertyValue('--eco-foil-c').trim() || 'rgb(59, 38, 84)';
+      const sheen = cs.getPropertyValue('--eco-foil-sheen').trim() || 'rgba(255, 255, 255, 0.14)';
+      const gemTint = cs.getPropertyValue('--accent-primary').trim() || 'rgb(168, 85, 247)';
+      const inkColor = cs.getPropertyValue('--bg-body').trim() || 'rgb(5, 2, 10)';
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, foilA);
+      grad.addColorStop(0.32, foilB);
+      grad.addColorStop(0.62, foilC);
+      grad.addColorStop(1, foilA);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Deterministik fırçalanmış metal çizgileri (Math.random YOK!)
+      ctx.strokeStyle = sheen;
+      ctx.lineWidth = 1;
+      for (let x = -h; x < w + h; x += 6) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x - h * 0.55, h);
+        ctx.stroke();
+      }
+
+      // Köşe elmas motifi
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = gemTint;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, h / 2 - 14);
+      ctx.lineTo(w / 2 + 12, h / 2);
+      ctx.lineTo(w / 2, h / 2 + 14);
+      ctx.lineTo(w / 2 - 12, h / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Ortada kabartma taç / yazı
+      ctx.save();
+      ctx.fillStyle = inkColor;
+      ctx.globalAlpha = 0.72;
+      ctx.font = `800 ${w > 110 ? 13 : 16}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(labelText || '👑', w / 2, h / 2);
+      ctx.restore();
+    }
+
+    function renderScratchStage(def) {
+      cleanupStageHelpers();
+      const locked = Boolean(getLockReasonForCard(def));
+      const active = (activeSessions || []).find((s) => s.game === 'kazikazan' && s.platform === 'site');
+      const last = !active ? lastResultByGame.kazikazan || null : null;
+      const prices = Array.isArray(def.prices) && def.prices.length ? def.prices : [25, 50, 100, 250];
+      if (!prices.includes(selectedScratchPrice)) selectedScratchPrice = prices[1] || prices[0] || 50;
+
+      const currentPrice = active ? Number(active.price || active.betAmount || selectedScratchPrice) : last ? Number(last.outcome?.price || selectedScratchPrice) : selectedScratchPrice;
+      const tiers = Array.isArray(def.tiers) ? def.tiers : [];
+      const tierMultMap = new Map(tiers.map((t) => [t.id, t]));
+      const winTierId = last?.outcome?.winTierId || null;
+
+      const cells = active
+        ? (active.cells || Array(9).fill(null))
+        : last && Array.isArray(last.outcome?.cells)
+          ? last.outcome.cells
+          : Array(9).fill(null);
+      const revealedSet = new Set(active ? active.revealedCells || [] : last ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : []);
+      const multRevealed = active ? Boolean(active.multRevealed) : Boolean(last);
+      const multValue = active ? active.multiplier : last?.outcome?.multiplier ?? null;
+
+      const cellsHtml = Array.from({ length: 9 }, (_, i) => {
+        const isRev = revealedSet.has(i) && cells[i];
+        const sym = isRev ? cells[i] : null;
+        const symName = sym ? (lang === 'en' ? sym.name?.en || sym.name?.tr || sym.id : sym.name?.tr || sym.name?.en || sym.id) : '';
+        const tierInfo = sym ? tierMultMap.get(sym.id) : null;
+        const prizeAmt = tierInfo ? Math.floor(currentPrice * Number(tierInfo.mult || 0)) : 0;
+        const isWinning = Boolean(winTierId && sym && sym.id === winTierId);
+        return `
+          <div class="eco-scratch-cell${isRev ? ' is-revealed' : ''}${isWinning ? ' is-winning' : ''}" data-scratch-cell="${i}">
+            <div class="eco-scratch-under">
+              ${sym ? `
+                <span class="eco-scratch-emoji" aria-hidden="true">${escapeHtml(sym.emoji || '🪙')}</span>
+                <span class="eco-scratch-sym-name">${escapeHtml(symName)}</span>
+                <span class="eco-scratch-sym-prize">${escapeHtml(formatPi(prizeAmt, lang))}</span>
+              ` : '<span class="eco-scratch-hidden-dot" aria-hidden="true">?</span>'}
+            </div>
+            ${active && !isRev ? `<canvas class="eco-scratch-foil" data-foil-cell="${i}" role="button" tabindex="0" aria-label="${escapeHtml(tr('games.scratchCellAria', 'Kazı'))} #${i + 1}"></canvas>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const paytableHtml = tiers
+        .map((t) => {
+          const name = lang === 'en' ? t.name?.en || t.name?.tr || t.id : t.name?.tr || t.name?.en || t.id;
+          const basePrize = Math.min(Number(def.maxPayout || 100000), Math.floor(currentPrice * Number(t.mult || 0)));
+          return `
+            <div class="eco-paytable-row${winTierId === t.id ? ' is-winning' : ''}">
+              <span>${escapeHtml(t.emoji || '🪙')} ${escapeHtml(name)}</span>
+              <strong>${escapeHtml(formatPi(basePrize, lang))}</strong>
+            </div>
+          `;
+        })
+        .join('');
+
+      stageBodyEl.innerHTML = `
+        <div class="eco-scratch-layout">
+          <div class="eco-scratch-ticket">
+            <div class="eco-scratch-ticket-head">
+              <img src="/img/economy/kazikazan-card.webp" alt="" class="eco-scratch-art-thumb" width="44" height="68" loading="lazy" />
+              <div class="eco-scratch-head-copy">
+                <span class="eco-scratch-kicker">PIYADE • ${escapeHtml(formatPi(currentPrice, lang))}</span>
+                <h4>${escapeHtml(tr('games.scratchTicketTitle', 'Piyade Kazı Kazan Bileti'))}</h4>
+                <p>${escapeHtml(tr('games.scratchTicketHint', '3 aynı sembolü bul, Kraliyet Çarpanı ile ödülünü katla!'))}</p>
+              </div>
+            </div>
+
+            ${active || last ? `
+              <div class="eco-scratch-grid" id="ecoScratchGrid">
+                ${cellsHtml}
+              </div>
+
+              <div class="eco-scratch-mult-bar">
+                <div>
+                  <strong class="eco-scratch-mult-title">👑 ${escapeHtml(tr('games.scratchMultTitle', 'Kraliyet Çarpanı'))}</strong>
+                  <small>${escapeHtml(tr('games.scratchMultSub', 'Kazancını 5x\'e kadar katla'))}</small>
+                </div>
+                <div class="eco-scratch-mult-box${multRevealed ? ' is-revealed' : ''}" data-scratch-cell="mult">
+                  <div class="eco-scratch-mult-val">${multRevealed && multValue ? `${escapeHtml(multValue)}x` : '?'}</div>
+                  ${active && !multRevealed ? `<canvas class="eco-scratch-foil" data-foil-cell="mult" role="button" tabindex="0" aria-label="${escapeHtml(tr('games.scratchMultTitle', 'Kraliyet Çarpanı'))}"></canvas>` : ''}
+                </div>
+              </div>
+            ` : `
+              <div class="eco-scratch-preview-card">
+                <img src="/img/economy/kazikazan-card.webp" alt="${escapeHtml(tr('games.scratchTicketTitle', 'Piyade Kazı Kazan Bileti'))}" class="eco-scratch-art-hero" loading="lazy" />
+                <div class="eco-scratch-preview-copy">
+                  <p>${escapeHtml(tr('games.scratchReadyPrompt', 'Bilet tutarını seç ve metalik folyoyu parmağınla veya fareyle kazımaya başla!'))}</p>
+                </div>
+              </div>
+            `}
+
+            ${active ? `
+              <div class="eco-scratch-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="ecoScratchRevealAllBtn" data-fx="confirm">
+                  ✨ ${escapeHtml(tr('games.scratchRevealAllBtn', 'Hepsini Kazı'))}
+                </button>
+              </div>
+            ` : `
+              <div class="eco-scratch-buy-panel">
+                <div class="eco-scratch-price-chips" role="radiogroup" aria-label="${escapeHtml(tr('games.scratchPriceLabel', 'Bilet Tutarı'))}">
+                  ${prices
+                    .map(
+                      (p) =>
+                        `<button type="button" class="eco-chip-btn${selectedScratchPrice === p ? ' is-active' : ''}" data-scratch-price="${p}" data-fx="off" ${locked ? 'disabled' : ''}>${escapeHtml(formatPi(p, lang))}</button>`
+                    )
+                    .join('')}
+                </div>
+                <button type="button" class="btn btn-primary" id="ecoScratchBuyBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
+                  🎫 ${escapeHtml(tr('games.scratchBuyBtn', 'Yeni Bilet Al'))} (${escapeHtml(formatPi(selectedScratchPrice, lang))})
+                </button>
+              </div>
+              <div id="ecoScratchResult">${buildResultHtml(last)}</div>
+            `}
+          </div>
+
+          <aside class="eco-slot-paytable eco-scratch-paytable">
+            <h4>${escapeHtml(tr('games.paytableTitle', 'Ödül Tablosu'))} <small>(3×)</small></h4>
+            <div class="eco-paytable-rows">${paytableHtml}</div>
+          </aside>
+        </div>
+      `;
+
+      wireProofButtons(stageBodyEl);
+
+      // Fiyat seçimi
+      stageBodyEl.querySelectorAll('[data-scratch-price]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedScratchPrice = Number(btn.getAttribute('data-scratch-price') || 50);
+          renderScratchStage(def);
+        });
+      });
+
+      // Yeni bilet satın al
+      const buyBtn = document.getElementById('ecoScratchBuyBtn');
+      if (buyBtn) {
+        buyBtn.addEventListener('click', async () => {
+          buyBtn.disabled = true;
+          const res = await apiFetch('/games/kazikazan/start', {
+            method: 'POST',
+            body: { bet: String(selectedScratchPrice), options: { price: selectedScratchPrice } },
+          });
+          if (!res.ok) {
+            buyBtn.disabled = Boolean(getLockReasonForCard(def));
+            onToast(res.error || tr('err.GENERIC', 'Bilet alınamadı'), 'danger');
+            return;
+          }
+          playSound('tap');
+          if (res.status === 'active' && res.publicState) {
+            activeSessions = [...activeSessions.filter((s) => s.game !== 'kazikazan'), res.publicState];
+            lastResultByGame.kazikazan = null;
+          } else {
+            lastResultByGame.kazikazan = res;
+          }
+          onRefreshSummary();
+          renderScratchStage(def);
+        });
+      }
+
+      if (!active) return;
+
+      // Aktif bilette hücre kazıma ve sunucudan açma
+      const inFlightCells = new Set();
+      let settled = false;
+
+      async function revealTarget(cellKey) {
+        if (settled) return;
+        const keyStr = String(cellKey);
+        if (inFlightCells.has(keyStr)) return;
+        inFlightCells.add(keyStr);
+
+        const bodyCell = cellKey === 'all' || cellKey === 'mult' ? cellKey : Number(cellKey);
+        const res = await apiFetch(`/games/sessions/${encodeURIComponent(active.sessionId)}/action`, {
+          method: 'POST',
+          body: { type: 'reveal', cell: bodyCell },
+        });
+
+        if (!res.ok) {
+          inFlightCells.delete(keyStr);
+          if (res.code !== 'TILE_ALREADY_REVEALED') {
+            onToast(res.error || tr('err.GENERIC', 'Hücre açılamadı'), 'danger');
+          }
+          return;
+        }
+
+        if (res.status === 'active' && res.publicState) {
+          activeSessions = activeSessions.map((s) => (s.sessionId === active.sessionId ? res.publicState : s));
+          playSound('tap');
+          renderScratchStage(def);
+        } else {
+          settled = true;
+          activeSessions = activeSessions.filter((s) => s.sessionId !== active.sessionId);
+          lastResultByGame.kazikazan = res;
+          consecutiveByGame.kazikazan = (consecutiveByGame.kazikazan || 0) + 1;
+          updateReplayReminder('kazikazan', res.replay);
+          playSound(Number(res.netDelta) > 0 ? 'win' : 'tap');
+          onRefreshSummary();
+          renderScratchStage(def);
+        }
+      }
+
+      const revealAllBtn = document.getElementById('ecoScratchRevealAllBtn');
+      if (revealAllBtn) {
+        revealAllBtn.addEventListener('click', () => {
+          revealAllBtn.disabled = true;
+          revealTarget('all');
+        });
+      }
+
+      // Her açılmamış hücredeki folyo tuvalini çiz ve fare/dokunmatik kazıma bağla
+      stageBodyEl.querySelectorAll('canvas[data-foil-cell]').forEach((canvas) => {
+        const cellKey = canvas.getAttribute('data-foil-cell');
+        drawMetallicFoilCanvas(canvas, cellKey === 'mult' ? '✦ x? ✦' : '👑');
+
+        let drawing = false;
+        let scratchedSteps = 0;
+        let lastPt = null;
+
+        const scratchAt = (clientX, clientY) => {
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 26;
+          ctx.beginPath();
+          if (lastPt) {
+            ctx.moveTo(lastPt.x, lastPt.y);
+            ctx.lineTo(x, y);
+          } else {
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 0.5, y + 0.5);
+          }
+          ctx.stroke();
+          lastPt = { x, y };
+          scratchedSteps += 1;
+          if (scratchedSteps >= 5) {
+            drawing = false;
+            revealTarget(cellKey);
+          }
+        };
+
+        const onPointerDown = (e) => {
+          e.preventDefault();
+          drawing = true;
+          lastPt = null;
+          scratchAt(e.clientX, e.clientY);
+        };
+        const onPointerMove = (e) => {
+          if (!drawing) return;
+          e.preventDefault();
+          scratchAt(e.clientX, e.clientY);
+        };
+        const onPointerUp = () => {
+          if (!drawing) return;
+          drawing = false;
+          lastPt = null;
+          // Tek tık / kısa dokunuş da hücreyi açar (erişilebilirlik & mobil kolaylık)
+          revealTarget(cellKey);
+        };
+        const onKeyDown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            revealTarget(cellKey);
+          }
+        };
+
+        canvas.addEventListener('pointerdown', onPointerDown);
+        canvas.addEventListener('pointermove', onPointerMove);
+        canvas.addEventListener('pointerup', onPointerUp);
+        canvas.addEventListener('pointercancel', onPointerUp);
+        canvas.addEventListener('keydown', onKeyDown);
+
+        scratchCleanupFns.push(() => {
+          canvas.removeEventListener('pointerdown', onPointerDown);
+          canvas.removeEventListener('pointermove', onPointerMove);
+          canvas.removeEventListener('pointerup', onPointerUp);
+          canvas.removeEventListener('pointercancel', onPointerUp);
+          canvas.removeEventListener('keydown', onKeyDown);
+        });
+      });
+    }
+
     async function loadLottery() {
       const r = await apiFetch('/lottery');
       if (r && r.ok) lotteryState = r;
@@ -1250,48 +1627,14 @@
         if (def && !stageEl.hidden) {
           if (selectedGameId === 'piyango') renderLotteryStage(def);
           else if (selectedGameId === 'duello') renderDuelStage(def);
+          else if (selectedGameId === 'kazikazan') renderScratchStage(def);
         }
       }
     }
 
-    // Sorumlu Oyun şeridi butonları (Limit / Mola)
-    const setLimitBtn = document.getElementById('ecoRgSetLimitBtn');
-    if (setLimitBtn) {
-      setLimitBtn.addEventListener('click', () => {
-        window.location.hash = '#cuzdan';
-        setTimeout(() => {
-          const inp = document.getElementById('ecoDailyLossInput');
-          if (inp) inp.focus();
-        }, 250);
-      });
-    }
-
-    const takeBreakBtn = document.getElementById('ecoRgTakeBreakBtn');
-    if (takeBreakBtn) {
-      takeBreakBtn.addEventListener('click', async () => {
-        const ok = window.confirmDialog
-          ? await window.confirmDialog({
-              title: tr('games.breakConfirmTitle', '24 Saatlik Mola Başlat'),
-              message: tr('games.breakConfirmMsg', '24 saatlik şans oyunları molası başlatılacak. Bu mola GERİ ALINAMAZ ve kısaltılamaz. Emin misin? (Borsa ve cüzdan açık kalır.)'),
-              confirmText: tr('games.breakConfirmBtn', 'Molayı Başlat'),
-              variant: 'danger',
-            })
-          : false;
-        if (!ok) return;
-        const res = await apiFetch('/break', { method: 'POST', body: { hours: 24 } });
-        if (res.ok) {
-          onToast(tr('games.breakStartedToast', '24 saatlik şans oyunları molası başlatıldı.'), 'success');
-          await loadAll();
-          onRefreshSummary();
-        } else {
-          onToast(res.error || tr('err.GENERIC', 'Mola başlatılamadı'), 'danger');
-        }
-      });
-    }
-
     if (stageCloseBtn) {
       stageCloseBtn.addEventListener('click', () => {
-        stopRocketLoops();
+        cleanupStageHelpers();
         selectedGameId = null;
         stageEl.hidden = true;
         renderGamesGrid();
@@ -1342,7 +1685,7 @@
         }
       },
       destroy() {
-        stopRocketLoops();
+        cleanupStageHelpers();
         if (countdownInterval) clearInterval(countdownInterval);
       },
     };

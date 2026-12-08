@@ -3,6 +3,16 @@
 <%
   const ecoCfg = economyClientConfig || {};
   const rulesHref = ecoCfg.legalRulesUrl || '/yasal/ekonomi-kurallari';
+  const ecoIconHtml = (name, size, fallbackEmoji, extraClass = '') => {
+    const src64 = `/img/economy/${name}-64.webp`;
+    const src128 = `/img/economy/${name}-128.webp`;
+    const src256 = `/img/economy/${name}-256.webp`;
+    const src = size <= 48 ? src64 : size <= 96 ? src128 : src256;
+    const srcset = size <= 48
+      ? `${src64} 64w, ${src128} 128w`
+      : `${src128} 128w, ${src256} 256w`;
+    return `<span class="eco-custom-icon ${extraClass}" style="--eco-icon-sz:${size}px"><img src="${src}" srcset="${srcset}" sizes="${size}px" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" /><span class="eco-icon-fallback" style="display:none" aria-hidden="true">${fallbackEmoji}</span></span>`;
+  };
 %>
 
 <section
@@ -11,7 +21,7 @@
   data-config="<%= JSON.stringify(ecoCfg) %>"
   data-terms-accepted="<%= termsAccepted ? 'true' : 'false' %>"
 >
-  <!-- Çevrimdışı / Bot Ulaşılamıyor Bilgi Şeridi (Kullanıcıyı asla atmaz) -->
+  <!-- Çevrimdışı / Bot Ulaşılamıyor İnce Bilgi Şeridi (Kullanıcıyı asla atmaz) -->
   <div class="eco-offline-banner" id="ecoOfflineBanner" role="status" aria-live="polite" hidden>
     <span class="eco-offline-dot" aria-hidden="true"></span>
     <div class="eco-offline-text">
@@ -23,135 +33,165 @@
     </button>
   </div>
 
-  <!-- 1) ÜST HABER BANDI (Son 6 haber, yavaş akan ticker + sanal oyun ibaresi) -->
-  <div class="eco-ticker-bar" id="ecoTickerBar" role="region" aria-label="<%= t('economy.ticker.aria') %>">
-    <div class="eco-ticker-badge">
-      <span class="eco-live-dot" id="ecoLiveDot" aria-hidden="true"></span>
-      <span><%= t('economy.ticker.virtualTag') %></span>
-    </div>
-    <button
-      type="button"
-      class="eco-ticker-viewport"
-      id="ecoTickerOpenBtn"
-      data-fx="off"
-      aria-label="<%= t('economy.ticker.openDrawerAria') %>"
-    >
-      <div class="eco-ticker-track" id="ecoTickerTrack">
-        <span class="eco-ticker-placeholder"><%= t('economy.ticker.loading') %></span>
+  <!-- 1) SADE BAŞLIK SATIRI: İkon + "Pi_COİN Borsa" + 3 Kompakt Özet Çipi + Sağda Bildirim Zili -->
+  <header class="eco-top-header" id="ecoTopHeader">
+    <div class="eco-top-left">
+      <div class="eco-brand-head">
+        <%- ecoIconHtml('piyasa', 34, '💹', 'eco-brand-icon') %>
+        <h1 class="eco-page-title"><%= t('economy.heading') %></h1>
+        <span class="eco-live-dot" id="ecoLiveDot" title="<%= t('economy.ticker.virtualTag') %>"></span>
       </div>
-    </button>
-    <button
-      type="button"
-      class="eco-ticker-drawer-btn"
-      id="ecoOpenNewsDrawerBtn"
-      data-fx="off"
-      aria-label="<%= t('economy.news.openBtn') %>"
-    >
-      📰 <span><%= t('economy.news.shortBtn') %></span>
-    </button>
-  </div>
 
-  <!-- 2) BAŞLIK + DÖNEM ANAHTARI + KPI ŞERİDİ (Gelişmiş Nexus Pulse Dashboard KPIs) -->
-  <header class="eco-header-row">
-    <div class="eco-title-group">
-      <h1 class="eco-page-title">
-        <span aria-hidden="true">💹</span>
-        <span><%= t('economy.heading') %></span>
-        <span class="eco-currency-pill" title="<%= t('economy.disclaimer.bar') %>">🪙 Pi_COİN</span>
-      </h1>
-      <p class="eco-page-sub"><%= t('economy.subheading') %></p>
+      <div class="eco-summary-chips" id="ecoSummaryChips" aria-label="<%= t('economy.kpi.stripAria') %>">
+        <button type="button" class="eco-sum-chip" data-jump-tab="cuzdan" data-fx="off">
+          <span class="eco-sum-lbl"><%= t('economy.header.accountChip') %></span>
+          <strong class="eco-sum-val" id="ecoSumWallet">—</strong>
+        </button>
+        <button type="button" class="eco-sum-chip" data-jump-tab="portfoy" data-fx="off">
+          <span class="eco-sum-lbl"><%= t('economy.header.netWorthChip') %></span>
+          <strong class="eco-sum-val" id="ecoSumNetWorth">—</strong>
+        </button>
+        <button type="button" class="eco-sum-chip" data-jump-tab="cuzdan" data-fx="off" id="ecoSumTodayChip">
+          <span class="eco-sum-lbl"><%= t('economy.header.todayChip') %></span>
+          <strong class="eco-sum-val" id="ecoSumTodayPnl">—</strong>
+          <span class="eco-sum-pct" id="ecoSumTodayPct" hidden></span>
+        </button>
+      </div>
     </div>
 
-    <div class="eco-period-switch" id="ecoKpiPeriodSwitch" role="group" aria-label="<%= t('economy.kpi.periodAria') %>">
-      <button type="button" class="eco-period-btn" data-kpi-period="1G" data-fx="off">1G</button>
-      <button type="button" class="eco-period-btn is-active" data-kpi-period="7G" data-fx="off" aria-pressed="true">7G</button>
-      <button type="button" class="eco-period-btn" data-kpi-period="30G" data-fx="off">30G</button>
-      <button type="button" class="eco-period-btn" data-kpi-period="ALL" data-fx="off"><%= t('economy.kpi.periodAll') %></button>
+    <div class="eco-top-right">
+      <div class="eco-notif-wrap">
+        <button
+          type="button"
+          class="eco-bell-btn"
+          id="ecoNotifBellBtn"
+          data-fx="off"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="ecoNotifPanel"
+          aria-label="<%= t('economy.notifications.bellAria') %>"
+          title="<%= t('economy.notifications.title') %>"
+        >
+          <span class="eco-bell-icon" aria-hidden="true">🔔</span>
+          <span class="eco-bell-badge" id="ecoNotifBadge" hidden>0</span>
+        </button>
+
+        <div class="glass-card eco-notif-panel" id="ecoNotifPanel" role="region" aria-label="<%= t('economy.notifications.title') %>" hidden>
+          <div class="eco-notif-panel-head">
+            <strong>🔔 <%= t('economy.notifications.title') %></strong>
+            <button type="button" class="eco-text-btn" id="ecoNotifMarkAllBtn" data-fx="off">
+              <%= t('economy.notifications.markAllRead') %>
+            </button>
+          </div>
+          <div class="eco-notif-list" id="ecoNotifList"></div>
+        </div>
+      </div>
     </div>
   </header>
 
-  <section class="eco-kpi-strip" id="ecoKpiStrip" aria-label="<%= t('economy.kpi.stripAria') %>">
-    <!-- 5 KPI kartı economy-kpi.js tarafından SVG sparkline + yaylı ibre ile canlı çizilir -->
-    <div class="eco-kpi-card eco-skeleton-card" data-kpi-id="netWorth" tabindex="0" role="button">
-      <div class="eco-skeleton-line eco-skeleton-sm"></div>
-      <div class="eco-skeleton-line eco-skeleton-lg"></div>
-      <div class="eco-skeleton-spark"></div>
-    </div>
-    <div class="eco-kpi-card eco-skeleton-card" data-kpi-id="wallet" tabindex="0" role="button">
-      <div class="eco-skeleton-line eco-skeleton-sm"></div>
-      <div class="eco-skeleton-line eco-skeleton-lg"></div>
-      <div class="eco-skeleton-spark"></div>
-    </div>
-    <div class="eco-kpi-card eco-skeleton-card" data-kpi-id="portfolio" tabindex="0" role="button">
-      <div class="eco-skeleton-line eco-skeleton-sm"></div>
-      <div class="eco-skeleton-line eco-skeleton-lg"></div>
-      <div class="eco-skeleton-spark"></div>
-    </div>
-    <div class="eco-kpi-card eco-skeleton-card" data-kpi-id="todayPnl" tabindex="0" role="button">
-      <div class="eco-skeleton-line eco-skeleton-sm"></div>
-      <div class="eco-skeleton-line eco-skeleton-lg"></div>
-      <div class="eco-skeleton-spark"></div>
-    </div>
-    <div class="eco-kpi-card eco-skeleton-card" data-kpi-id="mood" tabindex="0" role="button">
-      <div class="eco-skeleton-line eco-skeleton-sm"></div>
-      <div class="eco-skeleton-line eco-skeleton-lg"></div>
-      <div class="eco-skeleton-spark"></div>
-    </div>
-  </section>
-  <!-- Ekran okuyucu için en çok 10 sn'de bir güncellenen sınırlı canlı duyuru bölgesi -->
-  <div id="ecoKpiLiveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-
-  <!-- 3) KÜÇÜK "BİLİYOR MUYDUN?" KARTI (60 sn'de bir yenilenir, kapatılabilir) -->
-  <aside class="eco-fact-card" id="ecoFactCard" aria-label="<%= t('economy.fact.title') %>">
-    <span class="eco-fact-icon" aria-hidden="true">💡</span>
-    <div class="eco-fact-body">
-      <span class="eco-fact-label"><%= t('economy.fact.title') %></span>
-      <p class="eco-fact-text" id="ecoFactText"><%= t('economy.fact.loading') %></p>
-    </div>
-    <div class="eco-fact-actions">
-      <button type="button" class="eco-icon-btn" id="ecoFactNextBtn" data-fx="off" title="<%= t('economy.fact.nextBtn') %>" aria-label="<%= t('economy.fact.nextBtn') %>">↻</button>
-      <button type="button" class="eco-icon-btn" id="ecoFactDismissBtn" data-fx="off" title="<%= t('economy.fact.dismissBtn') %>" aria-label="<%= t('economy.fact.dismissBtn') %>">✕</button>
-    </div>
-  </aside>
-
-  <!-- 4) PANEL İÇİ SEKMELER (#piyasa, #portfoy, #oyunlar, #cuzdan, #siralama) -->
-  <nav class="eco-tabs-bar" id="ecoTabsBar" role="tablist" aria-label="<%= t('economy.tabs.aria') %>">
+  <!-- 2) YAPIŞKAN (STICKY) SEKME ÇUBUĞU (Üstünde HİÇBİR KPI / Bilgi kartı YOK!) -->
+  <nav class="eco-tabs-bar eco-tabs-bar--sticky" id="ecoTabsBar" role="tablist" aria-label="<%= t('economy.tabs.aria') %>">
     <span class="eco-tab-indicator" id="ecoTabIndicator" aria-hidden="true"></span>
     <button type="button" class="eco-tab-btn is-active" role="tab" id="ecoTabBtnPiyasa" data-eco-tab="piyasa" aria-selected="true" aria-controls="ecoTabPiyasa" data-fx="off">
-      <span aria-hidden="true">📈</span><span><%= t('economy.tabs.market') %></span>
+      <%- ecoIconHtml('piyasa', 28, '📈', 'eco-tab-icon') %>
+      <span><%= t('economy.tabs.market') %></span>
     </button>
     <button type="button" class="eco-tab-btn" role="tab" id="ecoTabBtnPortfoy" data-eco-tab="portfoy" aria-selected="false" aria-controls="ecoTabPortfoy" data-fx="off">
-      <span aria-hidden="true">💼</span><span><%= t('economy.tabs.portfolio') %></span>
+      <%- ecoIconHtml('portfoy', 28, '💼', 'eco-tab-icon') %>
+      <span><%= t('economy.tabs.portfolio') %></span>
     </button>
     <button type="button" class="eco-tab-btn" role="tab" id="ecoTabBtnOyunlar" data-eco-tab="oyunlar" aria-selected="false" aria-controls="ecoTabOyunlar" data-fx="off">
-      <span aria-hidden="true">🎲</span><span><%= t('economy.tabs.games') %></span>
+      <%- ecoIconHtml('oyunlar', 28, '🎲', 'eco-tab-icon') %>
+      <span><%= t('economy.tabs.games') %></span>
     </button>
     <button type="button" class="eco-tab-btn" role="tab" id="ecoTabBtnCuzdan" data-eco-tab="cuzdan" aria-selected="false" aria-controls="ecoTabCuzdan" data-fx="off">
-      <span aria-hidden="true">👛</span><span><%= t('economy.tabs.wallet') %></span>
+      <%- ecoIconHtml('cuzdan', 28, '🏦', 'eco-tab-icon') %>
+      <span><%= t('economy.tabs.wallet') %></span>
     </button>
     <button type="button" class="eco-tab-btn" role="tab" id="ecoTabBtnSiralama" data-eco-tab="siralama" aria-selected="false" aria-controls="ecoTabSiralama" data-fx="off">
-      <span aria-hidden="true">🏆</span><span><%= t('economy.tabs.leaderboard') %></span>
+      <%- ecoIconHtml('siralama', 28, '🏆', 'eco-tab-icon') %>
+      <span><%= t('economy.tabs.leaderboard') %></span>
     </button>
   </nav>
 
-  <!-- İlk Yükleme Orbital Loader (Yalnızca veri gelene kadar) -->
-  <div class="eco-initial-loader" id="ecoInitialLoader" role="status" aria-live="polite">
-    <div class="app-status-orbital" aria-hidden="true">
-      <span class="app-status-orbital-ring app-status-orbital-ring--outer"></span>
-      <span class="app-status-orbital-ring app-status-orbital-ring--inner"></span>
-      <span class="app-status-orbital-core">🪙</span>
+  <!-- Yükleme Ekranı (Orbital Loader + Dönen "Biliyor muydun?" + İskelet — YALNIZCA yüklenirken görünür!) -->
+  <div class="eco-loading-overlay" id="ecoLoadingOverlay" role="status" aria-live="polite">
+    <div class="eco-loading-inner">
+      <div class="app-status-orbital" aria-hidden="true">
+        <span class="app-status-orbital-ring app-status-orbital-ring--outer"></span>
+        <span class="app-status-orbital-ring app-status-orbital-ring--inner"></span>
+        <span class="app-status-orbital-core">🪙</span>
+      </div>
+      <p class="eco-loader-label" id="ecoLoaderLabel"><%= t('economy.loading.panel') %></p>
+      <div class="eco-loader-fact-box">
+        <span class="eco-loader-fact-title">💡 <%= t('economy.fact.title') %></span>
+        <p class="eco-loader-tip" id="ecoLoaderTip"><%= t('economy.fact.loading') %></p>
+      </div>
+      <p class="eco-loader-slow-note" id="ecoLoaderSlowNote" hidden><%= t('economy.loading.waitingConnection') %></p>
+      <div class="eco-loading-skeletons" aria-hidden="true">
+        <div class="eco-skel-card"></div>
+        <div class="eco-skel-card"></div>
+        <div class="eco-skel-card"></div>
+      </div>
     </div>
-    <p class="eco-loader-label"><%= t('economy.loading.panel') %></p>
-    <p class="eco-loader-tip" id="ecoLoaderTip"><%= t('economy.fact.loading') %></p>
   </div>
+
+  <!-- Sekme İçerik Çapası (Sekme değişince buraya yumuşak kaydırma) -->
+  <div id="ecoTabContentAnchor" class="eco-content-anchor"></div>
 
   <!-- ========================================================================
        SEKME 1: PİYASA (#piyasa)
        ======================================================================== -->
   <section class="eco-tab-panel is-active" id="ecoTabPiyasa" role="tabpanel" aria-labelledby="ecoTabBtnPiyasa">
-    <!-- İlk 3 Amiral Varlık Kahraman Kartları (PYDH, TACM, BCNG — pinned: true) -->
+    <!-- Üst Şerit: Küçük Piyasa Havası Göstergesi + Yalnızca Piyasa'daki Haber Bandı -->
+    <div class="eco-market-top-strip">
+      <div class="glass-card eco-mini-mood" id="ecoMiniMoodCard" aria-label="<%= t('economy.kpi.marketMood') %>">
+        <div class="eco-mini-mood-gauge">
+          <svg viewBox="0 0 80 46" width="66" height="38" aria-hidden="true">
+            <path d="M 8 40 A 32 32 0 0 1 72 40" fill="none" stroke="var(--market-gauge-track)" stroke-width="7" stroke-linecap="round" />
+            <path d="M 8 40 A 32 32 0 0 1 28 11" fill="none" stroke="var(--market-down)" stroke-width="7" stroke-linecap="round" />
+            <path d="M 31 10 A 32 32 0 0 1 49 10" fill="none" stroke="var(--market-gauge-neutral)" stroke-width="7" stroke-linecap="round" />
+            <path d="M 52 11 A 32 32 0 0 1 72 40" fill="none" stroke="var(--market-up)" stroke-width="7" stroke-linecap="round" />
+            <g id="ecoMiniMoodNeedle" transform="translate(40 40) rotate(0)">
+              <line x1="0" y1="0" x2="0" y2="-25" stroke="var(--text-primary)" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="0" cy="0" r="3.5" fill="var(--text-primary)" />
+            </g>
+          </svg>
+        </div>
+        <div class="eco-mini-mood-meta">
+          <span class="eco-mini-mood-lbl"><%= t('economy.kpi.marketMood') %></span>
+          <div class="eco-mini-mood-val-row">
+            <strong id="ecoMiniMoodScore">50</strong>
+            <span class="eco-mini-mood-badge" id="ecoMiniMoodLabel">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="eco-ticker-bar" id="ecoTickerBar" role="region" aria-label="<%= t('economy.ticker.aria') %>">
+        <div class="eco-ticker-badge">
+          <span class="eco-ticker-badge-dot" aria-hidden="true"></span>
+          <span><%= t('economy.ticker.virtualTag') %></span>
+        </div>
+        <div class="eco-ticker-viewport" id="ecoTickerViewport">
+          <div class="eco-ticker-track" id="ecoTickerTrack">
+            <span class="eco-ticker-placeholder"><%= t('economy.ticker.loading') %></span>
+          </div>
+        </div>
+        <button type="button" class="eco-ticker-drawer-btn" id="ecoOpenNewsDrawerBtn" data-fx="off">
+          📰 <span><%= t('economy.news.shortBtn') %></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sekme Başlığı + Görünüm Anahtarı -->
     <div class="eco-section-head">
-      <h2 class="eco-section-title"><%= t('economy.market.heroTitle') %></h2>
+      <div class="eco-section-title-wrap">
+        <%- ecoIconHtml('piyasa', 48, '📈', 'eco-section-hero-icon') %>
+        <div>
+          <h2 class="eco-section-title"><%= t('economy.market.heroTitle') %></h2>
+          <p class="eco-section-sub"><%= t('economy.market.heroSub') %></p>
+        </div>
+      </div>
       <div class="eco-view-toggle" role="group" aria-label="<%= t('economy.market.viewModeAria') %>">
         <button type="button" class="eco-chip-btn is-active" id="ecoMarketViewListBtn" data-market-view="grid" data-fx="off">
           <%= t('economy.market.viewGrid') %>
@@ -162,63 +202,61 @@
       </div>
     </div>
 
-    <div class="eco-hero-grid" id="ecoHeroAssetsGrid" aria-live="off">
-      <!-- JS ile doldurulur -->
-    </div>
+    <!-- İlk 3 Amiral Varlık -->
+    <div class="eco-hero-grid" id="ecoHeroAssetsGrid" aria-live="off"></div>
 
-    <!-- Arama, Sektör, Tier ve Sıralama Araç Çubuğu -->
+    <!-- Arama ve Temalı Süzgeçler (ui-select otomatik yükseltir) -->
     <div class="eco-market-toolbar glass-card">
       <div class="eco-search-wrap">
         <label for="ecoMarketSearch" class="sr-only"><%= t('economy.market.searchPlaceholder') %></label>
         <input
           type="search"
           id="ecoMarketSearch"
-          class="form-control eco-search-input"
+          class="form-control"
           placeholder="<%= t('economy.market.searchPlaceholder') %>"
           autocomplete="off"
         />
       </div>
       <div class="eco-filter-row">
-        <label for="ecoSectorFilter" class="sr-only"><%= t('economy.market.sectorLabel') %></label>
-        <select id="ecoSectorFilter" class="form-control eco-select">
+        <select id="ecoSectorFilter" class="form-control eco-select" aria-label="<%= t('economy.market.sectorLabel') %>">
           <option value="all"><%= t('economy.market.sectorAll') %></option>
         </select>
-
-        <label for="ecoTierFilter" class="sr-only"><%= t('economy.market.tierLabel') %></label>
-        <select id="ecoTierFilter" class="form-control eco-select">
+        <select id="ecoTierFilter" class="form-control eco-select" aria-label="<%= t('economy.market.tierLabel') %>">
           <option value="all"><%= t('economy.market.tierAll') %></option>
           <option value="1"><%= t('economy.market.tier1') %></option>
           <option value="2"><%= t('economy.market.tier2') %></option>
           <option value="3"><%= t('economy.market.tier3') %></option>
         </select>
-
-        <label for="ecoSortSelect" class="sr-only"><%= t('economy.market.sortLabel') %></label>
-        <select id="ecoSortSelect" class="form-control eco-select">
-          <option value="pinned"><%= t('economy.market.sortFeatured') %></option>
+        <select id="ecoSortSelect" class="form-control eco-select" aria-label="<%= t('economy.market.sortLabel') %>">
+          <option value="featured"><%= t('economy.market.sortFeatured') %></option>
           <option value="change_desc"><%= t('economy.market.sortChangeDesc') %></option>
           <option value="change_asc"><%= t('economy.market.sortChangeAsc') %></option>
           <option value="price_desc"><%= t('economy.market.sortPriceDesc') %></option>
           <option value="volume_desc"><%= t('economy.market.sortVolumeDesc') %></option>
-          <option value="volatility_desc"><%= t('economy.market.sortVolatilityDesc') %></option>
+          <option value="vol_desc"><%= t('economy.market.sortVolatilityDesc') %></option>
         </select>
       </div>
     </div>
 
-    <!-- 24 Varlık Kart / Tablo Izgarası -->
+    <!-- 24 Varlık Kart Listesi / Isı Haritası -->
     <div class="eco-assets-grid" id="ecoAssetsGrid"></div>
-
-    <!-- Isı Haritası (Heatmap) Görünümü -->
     <div class="eco-heatmap-grid" id="ecoHeatmapGrid" hidden></div>
 
-    <!-- Alt Blok: Son Piyasa Haberleri Özeti -->
-    <div class="glass-card eco-news-inline-card">
-      <div class="eco-card-head">
-        <h3>📰 <%= t('economy.news.title') %></h3>
-        <button type="button" class="btn btn-secondary btn-xs" id="ecoNewsOpenAllBtn" data-fx="off">
-          <%= t('economy.news.viewAll') %>
-        </button>
+    <!-- Animasyonlu Açılır Bölüm: Son Haberler -->
+    <div class="ui-collapse glass-card" data-ui-collapse data-collapse-key="piyasa:news" id="ecoMarketNewsCollapse">
+      <button type="button" class="ui-collapse-trigger" data-fx="off">
+        <span class="ui-collapse-left">
+          <span class="ui-collapse-icon" aria-hidden="true">📰</span>
+          <span class="ui-collapse-title"><%= t('economy.news.title') %></span>
+        </span>
+        <span class="ui-collapse-right">
+          <span class="ui-collapse-badge" id="ecoMarketNewsBadge" hidden></span>
+          <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+        </span>
+      </button>
+      <div class="ui-collapse-body" hidden>
+        <div class="eco-news-inline-list" id="ecoNewsInlineList"></div>
       </div>
-      <div class="eco-news-inline-list" id="ecoNewsInlineList"></div>
     </div>
   </section>
 
@@ -226,251 +264,137 @@
        SEKME 2: PORTFÖY (#portfoy)
        ======================================================================== -->
   <section class="eco-tab-panel" id="ecoTabPortfoy" role="tabpanel" aria-labelledby="ecoTabBtnPortfoy" hidden>
-    <div class="eco-portfolio-summary-grid" id="ecoPortfolioSummary"></div>
-
-    <div class="eco-portfolio-visuals">
-      <!-- Net Servet Eğrisi (Canvas grafik motoru) -->
-      <div class="glass-card eco-equity-card">
-        <div class="eco-card-head">
-          <h3>📈 <%= t('economy.portfolio.equityTitle') %></h3>
-          <div class="eco-mini-pills" id="ecoEquityPeriodBtns">
-            <button type="button" class="eco-chip-btn" data-eq-period="24h" data-fx="off">1G</button>
-            <button type="button" class="eco-chip-btn is-active" data-eq-period="7d" data-fx="off">7G</button>
-            <button type="button" class="eco-chip-btn" data-eq-period="30d" data-fx="off">30G</button>
-            <button type="button" class="eco-chip-btn" data-eq-period="90d" data-fx="off"><%= t('economy.kpi.periodAll') %></button>
-          </div>
+    <div class="eco-section-head">
+      <div class="eco-section-title-wrap">
+        <%- ecoIconHtml('portfoy', 48, '💼', 'eco-section-hero-icon') %>
+        <div>
+          <h2 class="eco-section-title"><%= t('economy.portfolio.positionsTitle') %></h2>
+          <p class="eco-section-sub"><%= t('economy.portfolio.subtitle') %></p>
         </div>
-        <div class="eco-chart-host eco-chart-host--equity" id="ecoEquityChartHost"></div>
+      </div>
+      <button type="button" class="btn btn-danger btn-xs" id="ecoSellAllBtn" data-fx="danger" hidden>
+        <%= t('economy.portfolio.sellAllBtn') %>
+      </button>
+    </div>
+
+    <!-- 3 Sade Özet Çipi -->
+    <div class="eco-portfolio-chips" id="ecoPortfolioStatsRow"></div>
+
+    <!-- Varlıklarım Tablosu + Dağılım Halkası -->
+    <div class="eco-portfolio-grid">
+      <div class="glass-card eco-positions-card">
+        <div class="eco-card-head">
+          <h3>📊 <%= t('economy.portfolio.myAssetsTitle') %></h3>
+        </div>
+        <div class="eco-positions-wrap" id="ecoPositionsWrap"></div>
       </div>
 
-      <!-- Dağılım Halkası (Yaylı SVG Donut) -->
       <div class="glass-card eco-donut-card">
-        <div class="eco-card-head">
-          <h3>🍩 <%= t('economy.portfolio.allocationTitle') %></h3>
-        </div>
+        <h3>🍩 <%= t('economy.portfolio.allocationTitle') %></h3>
         <div class="eco-donut-wrap" id="ecoDonutWrap"></div>
       </div>
     </div>
 
-    <!-- Açık Pozisyonlar Tablosu -->
-    <div class="glass-card eco-positions-card">
+    <!-- Varlık Eğrisi -->
+    <div class="glass-card eco-equity-card">
       <div class="eco-card-head">
-        <h3>💼 <%= t('economy.portfolio.positionsTitle') %></h3>
-        <button type="button" class="btn btn-danger btn-xs" id="ecoSellAllBtn" data-fx="danger" hidden>
-          <%= t('economy.portfolio.sellAllBtn') %>
-        </button>
+        <h3>📈 <%= t('economy.portfolio.equityTitle') %></h3>
+        <div class="eco-mini-pills" id="ecoEquityPeriodBtns">
+          <button type="button" class="eco-chip-btn" data-eq-period="24h" data-fx="off">1G</button>
+          <button type="button" class="eco-chip-btn is-active" data-eq-period="7d" data-fx="off">7G</button>
+          <button type="button" class="eco-chip-btn" data-eq-period="30d" data-fx="off">30G</button>
+          <button type="button" class="eco-chip-btn" data-eq-period="90d" data-fx="off"><%= t('economy.kpi.periodAll') %></button>
+        </div>
       </div>
-      <div id="ecoPositionsBody"></div>
+      <div class="eco-chart-host eco-chart-host--equity" id="ecoEquityChartHost"></div>
     </div>
 
-    <!-- Açık Emirler ve Geçmiş Doldurmalar -->
-    <div class="eco-portfolio-orders-grid">
-      <div class="glass-card eco-orders-card">
-        <div class="eco-card-head">
-          <h3>📋 <%= t('economy.portfolio.openOrdersTitle') %></h3>
+    <!-- Animasyonlu Açılır Bölümler: Açık Emirlerim & Son Borsa İşlemlerim -->
+    <div class="eco-collapse-stack">
+      <div class="ui-collapse glass-card" data-ui-collapse data-collapse-key="portfoy:orders" id="ecoPortfoyOrdersCollapse">
+        <button type="button" class="ui-collapse-trigger" data-fx="off">
+          <span class="ui-collapse-left">
+            <span class="ui-collapse-icon" aria-hidden="true">🎯</span>
+            <span class="ui-collapse-title"><%= t('economy.portfolio.openOrdersTitle') %></span>
+          </span>
+          <span class="ui-collapse-right">
+            <span class="ui-collapse-badge" id="ecoPortfoyOrdersBadge">0</span>
+            <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="ui-collapse-body" hidden>
+          <div id="ecoOpenOrdersWrap"></div>
         </div>
-        <div id="ecoOpenOrdersBody"></div>
       </div>
 
-      <div class="glass-card eco-fills-card">
-        <div class="eco-card-head">
-          <h3>🧾 <%= t('economy.portfolio.recentTradesTitle') %></h3>
+      <div class="ui-collapse glass-card" data-ui-collapse data-collapse-key="portfoy:trades" id="ecoPortfoyTradesCollapse">
+        <button type="button" class="ui-collapse-trigger" data-fx="off">
+          <span class="ui-collapse-left">
+            <span class="ui-collapse-icon" aria-hidden="true">🧾</span>
+            <span class="ui-collapse-title"><%= t('economy.portfolio.recentTradesTitle') %></span>
+          </span>
+          <span class="ui-collapse-right">
+            <span class="ui-collapse-badge" id="ecoPortfoyTradesBadge" hidden></span>
+            <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="ui-collapse-body" hidden>
+          <div id="ecoRecentTradesWrap"></div>
         </div>
-        <div id="ecoRecentTradesBody"></div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       SEKME 3: ŞANS OYUNLARI (#oyunlar)
+       SEKME 3: OYUNLAR (#oyunlar)
        ======================================================================== -->
   <section class="eco-tab-panel" id="ecoTabOyunlar" role="tabpanel" aria-labelledby="ecoTabBtnOyunlar" hidden>
-    <!-- Sorumlu Oyun Şeridi -->
-    <div class="glass-card eco-rg-bar" id="ecoRgBar">
-      <div class="eco-rg-top">
-        <div class="eco-rg-title-wrap">
-          <span class="eco-rg-badge">🛡️ <%= t('economy.games.rgTitle') %></span>
-          <span class="eco-rg-note"><%= t('economy.games.rgNotice') %></span>
-        </div>
-        <div class="eco-rg-actions">
-          <button type="button" class="btn btn-secondary btn-xs" id="ecoRgSetLimitBtn" data-fx="off">
-            <%= t('economy.games.setLimitBtn') %>
-          </button>
-          <button type="button" class="btn btn-danger btn-xs" id="ecoRgTakeBreakBtn" data-fx="danger">
-            <%= t('economy.games.takeBreakBtn') %>
-          </button>
+    <div class="eco-section-head">
+      <div class="eco-section-title-wrap">
+        <%- ecoIconHtml('oyunlar', 48, '🎲', 'eco-section-hero-icon') %>
+        <div>
+          <h2 class="eco-section-title"><%= t('economy.tabs.games') %></h2>
+          <p class="eco-section-sub"><%= t('economy.games.subtitle') %></p>
         </div>
       </div>
-      <div class="eco-rg-meter-row">
+    </div>
+
+    <!-- Açılır "Oyun Limitim ve Mola" (Kapalıyken günlük kayıp çubuğu görünür kalır; büyük uyarı kutusu YOK) -->
+    <div class="ui-collapse glass-card eco-rg-collapse" data-ui-collapse data-collapse-key="oyunlar:limits" id="ecoRgCollapse">
+      <button type="button" class="ui-collapse-trigger" data-fx="off">
+        <span class="ui-collapse-left">
+          <span class="ui-collapse-icon" aria-hidden="true">🛡️</span>
+          <span class="ui-collapse-title"><%= t('economy.games.limitsCollapseTitle') %></span>
+        </span>
+        <span class="ui-collapse-right">
+          <span class="ui-collapse-badge" id="ecoRgLossBadge">0 Pi</span>
+          <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+        </span>
+      </button>
+      <!-- Kapalıyken dahi görünür kalan ince günlük kayıp çubuğu -->
+      <div class="ui-collapse-summary eco-rg-meter-wrap">
         <div class="eco-rg-meter-labels">
-          <span id="ecoRgLossLabel"><%= t('economy.games.lossLimitLabel') %></span>
+          <span><%= t('economy.games.lossLimitLabel') %></span>
           <strong id="ecoRgLossValue">—</strong>
         </div>
-        <div class="eco-rg-meter-track" role="progressbar" id="ecoRgMeterTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="eco-rg-meter-fill" id="ecoRgMeterFill"></div>
+        <div class="eco-rg-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ecoRgMeterTrack">
+          <div class="eco-rg-meter-fill" id="ecoRgMeterFill" style="width:0%"></div>
         </div>
+        <div id="ecoRgStatusBanners" class="eco-rg-banners"></div>
       </div>
-      <div class="eco-rg-status-banners" id="ecoRgStatusBanners"></div>
-    </div>
-
-    <!-- Discord'da Devam Eden Oyun Uyarısı -->
-    <div class="glass-card eco-cross-platform-banner" id="ecoCrossPlatformBanner" hidden></div>
-
-    <!-- 3 Ardışık Tur Hatırlatma Şeridi -->
-    <div class="alert alert-info eco-replay-reminder" id="ecoReplayReminder" hidden></div>
-
-    <!-- 8 Oyun Kartı Izgarası -->
-    <div class="eco-games-grid" id="ecoGamesGrid"></div>
-
-    <!-- Seçili Oyun Masası / Sahnesi -->
-    <div class="glass-card eco-game-stage" id="ecoGameStage" hidden>
-      <div class="eco-game-stage-head">
-        <div class="eco-game-stage-title-wrap">
-          <span class="eco-game-stage-emoji" id="ecoStageEmoji" aria-hidden="true">🎲</span>
-          <div>
-            <h3 id="ecoStageTitle">—</h3>
-            <p class="eco-game-stage-meta" id="ecoStageMeta"></p>
-          </div>
-        </div>
-        <div class="eco-game-stage-head-actions">
-          <button type="button" class="btn btn-secondary btn-xs" id="ecoStageHelpBtn" data-fx="off">
-            ❓ <%= t('economy.games.howToPlay') %>
-          </button>
-          <button type="button" class="eco-icon-btn" id="ecoStageCloseBtn" data-fx="off" aria-label="<%= t('economy.common.close') %>">✕</button>
-        </div>
-      </div>
-      <div class="eco-game-stage-body" id="ecoGameStageBody"></div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       SEKME 4: CÜZDAN (#cuzdan)
-       ======================================================================== -->
-  <section class="eco-tab-panel" id="ecoTabCuzdan" role="tabpanel" aria-labelledby="ecoTabBtnCuzdan" hidden>
-    <div class="eco-wallet-top-grid">
-      <!-- Ana Bakiye + Günlük Seri + Yardım Paketi -->
-      <div class="glass-card eco-wallet-hero-card">
-        <div class="eco-wallet-balance-block">
-          <span class="eco-muted-label"><%= t('economy.wallet.balanceLabel') %></span>
-          <div class="eco-wallet-big-num" id="ecoWalletBigBalance">—</div>
-          <div class="eco-wallet-networth-sub">
-            <span><%= t('economy.wallet.netWorthLabel') %>:</span>
-            <strong id="ecoWalletNetWorth">—</strong>
-          </div>
-        </div>
-
-        <div class="eco-streak-box" id="ecoStreakBox">
-          <div class="eco-streak-flame" id="ecoStreakFlame" aria-hidden="true">🔥</div>
-          <div class="eco-streak-info">
-            <strong id="ecoStreakCount">0 <%= t('economy.wallet.streakDays') %></strong>
-            <span id="ecoDailyCountdown"><%= t('economy.wallet.dailyReady') %></span>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="ecoClaimDailyBtn" data-fx="confirm">
-            🎁 <%= t('economy.wallet.claimDailyBtn') %>
-          </button>
-        </div>
-
-        <div class="eco-help-pack-row">
-          <p class="eco-help-pack-desc"><%= t('economy.wallet.helpPackDesc') %></p>
-          <button type="button" class="btn btn-secondary btn-xs" id="ecoClaimHelpBtn" data-fx="confirm">
-            🆘 <%= t('economy.wallet.claimHelpBtn') %>
-          </button>
-        </div>
-      </div>
-
-      <!-- Üyeye Pi_COİN Gönder Formu (Rehber Araması + Ücret Önizlemesi + ui-dialog) -->
-      <div class="glass-card eco-transfer-card">
-        <h3>💸 <%= t('economy.wallet.transferTitle') %></h3>
-        <p class="eco-card-sub"><%= t('economy.wallet.transferSub') %></p>
-        <form id="ecoTransferForm" class="eco-form-stack" novalidate>
-          <div class="eco-field">
-            <label for="ecoTransferSearch"><%= t('economy.wallet.recipientLabel') %></label>
-            <input
-              type="search"
-              id="ecoTransferSearch"
-              class="form-control"
-              placeholder="<%= t('economy.wallet.recipientPlaceholder') %>"
-              autocomplete="off"
-            />
-            <div class="eco-member-picker-list" id="ecoTransferPickerList" hidden></div>
-            <div class="eco-selected-recipient" id="ecoTransferSelected" hidden></div>
-            <input type="hidden" id="ecoTransferToAcct" value="" />
-          </div>
-
-          <div class="eco-field">
-            <label for="ecoTransferAmount"><%= t('economy.wallet.amountLabel') %></label>
-            <input
-              type="number"
-              id="ecoTransferAmount"
-              class="form-control"
-              min="10"
-              step="1"
-              inputmode="numeric"
-              placeholder="100"
-            />
-          </div>
-
-          <div class="eco-preview-box" id="ecoTransferPreview">
-            <span><%= t('economy.wallet.transferPreviewHint') %></span>
-          </div>
-
-          <button type="submit" class="btn btn-primary" id="ecoTransferSubmitBtn" data-fx="confirm">
-            <%= t('economy.wallet.sendBtn') %>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Kâr/Zarar Özeti (Bugün | 7 Gün | Toplam + Kategori Dökümü) -->
-    <div class="glass-card eco-pnl-card">
-      <div class="eco-card-head">
-        <h3>📊 <%= t('economy.wallet.pnlTitle') %></h3>
-        <div class="eco-mini-pills" id="ecoPnlWindowBtns">
-          <button type="button" class="eco-chip-btn is-active" data-pnl-win="today" data-fx="off"><%= t('economy.wallet.pnlToday') %></button>
-          <button type="button" class="eco-chip-btn" data-pnl-win="week7" data-fx="off"><%= t('economy.wallet.pnl7d') %></button>
-          <button type="button" class="eco-chip-btn" data-pnl-win="total" data-fx="off"><%= t('economy.wallet.pnlTotal') %></button>
-        </div>
-      </div>
-      <div class="eco-pnl-grid" id="ecoPnlBreakdown"></div>
-    </div>
-
-    <!-- Hareket Geçmişi + Ayarlar -->
-    <div class="eco-wallet-lower-grid">
-      <div class="glass-card eco-history-card">
-        <div class="eco-card-head">
-          <h3>📜 <%= t('economy.wallet.historyTitle') %></h3>
-          <select id="ecoHistoryTypeFilter" class="form-control eco-select eco-select--sm" aria-label="<%= t('economy.wallet.historyFilterAria') %>">
-            <option value=""><%= t('economy.wallet.filterAll') %></option>
-            <option value="faucet"><%= t('economy.wallet.filterRewards') %></option>
-            <option value="market"><%= t('economy.wallet.filterMarket') %></option>
-            <option value="game"><%= t('economy.wallet.filterGames') %></option>
-            <option value="transfer"><%= t('economy.wallet.filterTransfers') %></option>
-            <option value="fee"><%= t('economy.wallet.filterFees') %></option>
-          </select>
-        </div>
-        <div class="eco-history-list" id="ecoHistoryList"></div>
-        <div class="eco-history-footer">
-          <button type="button" class="btn btn-secondary btn-xs" id="ecoHistoryLoadMoreBtn" data-fx="off" hidden>
-            <%= t('economy.wallet.loadMoreBtn') %>
-          </button>
-        </div>
-      </div>
-
-      <div class="glass-card eco-settings-card">
-        <h3>⚙️ <%= t('economy.wallet.settingsTitle') %></h3>
-        <div class="eco-settings-stack">
-          <div class="eco-setting-group">
-            <label for="ecoDailyLossInput"><%= t('economy.wallet.dailyLimitLabel') %></label>
-            <div class="eco-inline-input-row">
-              <input type="number" id="ecoDailyLossInput" class="form-control" min="100" max="1000000" step="100" />
-              <button type="button" class="btn btn-primary btn-xs" id="ecoSaveLimitBtn" data-fx="confirm"><%= t('economy.common.save') %></button>
+      <div class="ui-collapse-body" hidden>
+        <div class="eco-rg-controls-panel">
+          <div class="eco-rg-control-item">
+            <label for="ecoGamesLimitInput"><%= t('economy.wallet.dailyLimitLabel') %></label>
+            <div class="eco-inline-form">
+              <input type="number" id="ecoGamesLimitInput" class="form-control" min="100" max="1000000" step="100" />
+              <button type="button" class="btn btn-primary btn-xs" id="ecoGamesSaveLimitBtn" data-fx="confirm"><%= t('economy.common.save') %></button>
             </div>
-            <small class="eco-help-hint" id="ecoLimitPendingHint"><%= t('economy.wallet.limitDelayNote') %></small>
+            <small class="eco-help-hint"><%= t('economy.wallet.limitDelayNote') %></small>
           </div>
-
-          <div class="eco-setting-group">
+          <div class="eco-rg-control-item">
             <label><%= t('economy.wallet.breakLabel') %></label>
-            <div class="eco-break-buttons" id="ecoWalletBreakBtns">
+            <div class="eco-break-buttons" id="ecoGamesBreakBtns">
               <button type="button" class="btn btn-secondary btn-xs" data-break-hours="1" data-fx="danger">1s</button>
               <button type="button" class="btn btn-secondary btn-xs" data-break-hours="24" data-fx="danger">24s</button>
               <button type="button" class="btn btn-secondary btn-xs" data-break-hours="168" data-fx="danger">7g</button>
@@ -478,42 +402,296 @@
             </div>
             <small class="eco-help-hint"><%= t('economy.wallet.breakIrreversibleNote') %></small>
           </div>
-
-          <label class="eco-toggle-row">
-            <input type="checkbox" id="ecoPrivacyToggle" />
-            <span>
-              <strong><%= t('economy.wallet.privacyLabel') %></strong>
-              <small><%= t('economy.wallet.privacyDesc') %></small>
-            </span>
-          </label>
-
-          <label class="eco-toggle-row">
-            <input type="checkbox" id="ecoSoundsToggle" />
-            <span>
-              <strong><%= t('economy.wallet.soundsLabel') %></strong>
-              <small><%= t('economy.wallet.soundsDesc') %></small>
-            </span>
-          </label>
         </div>
       </div>
     </div>
 
-    <!-- "Pi_COİN nedir?" + 10 Bilgi Kartı Koleksiyonu Önizlemesi -->
-    <div class="eco-wallet-info-grid">
-      <div class="glass-card eco-whatis-card">
-        <h3>🪙 <%= t('economy.wallet.whatIsTitle') %></h3>
-        <p><%= t('economy.wallet.whatIsDesc1') %></p>
-        <p><%= t('economy.wallet.whatIsDesc2') %></p>
-        <a href="<%= rulesHref %>" class="btn btn-secondary btn-xs"><%= t('economy.disclaimer.rulesLink') %> →</a>
+    <!-- Discord'da Devam Eden Oyun Uyarısı (yalnızca çapraz platform aktifse görünür) -->
+    <div class="glass-card eco-crossplatform-banner" id="ecoCrossPlatformBanner" hidden></div>
+
+    <!-- 3 Ardışık Tur Hatırlatma Şeridi -->
+    <div class="eco-replay-reminder" id="ecoReplayReminder" hidden></div>
+
+    <!-- Aktif Oyun Sahnesi -->
+    <div class="glass-card eco-game-stage" id="ecoGameStage" hidden>
+      <div class="eco-game-stage-head">
+        <div class="eco-game-stage-title">
+          <span id="ecoStageEmoji" aria-hidden="true">🎲</span>
+          <div>
+            <h3 id="ecoStageTitle">—</h3>
+            <span class="eco-game-stage-meta" id="ecoStageMeta"></span>
+          </div>
+        </div>
+        <div class="eco-game-stage-actions">
+          <button type="button" class="btn btn-secondary btn-xs" id="ecoStageHelpBtn" data-fx="off">
+            ? <%= t('economy.games.howToPlay') %>
+          </button>
+          <button type="button" class="eco-icon-btn" id="ecoStageCloseBtn" data-fx="off" aria-label="<%= t('economy.common.close') %>">✕</button>
+        </div>
+      </div>
+      <div id="ecoGameStageBody" class="eco-game-stage-body"></div>
+    </div>
+
+    <!-- Oyun Kartları Izgarası -->
+    <div class="eco-games-grid" id="ecoGamesGrid"></div>
+  </section>
+
+  <!-- ========================================================================
+       SEKME 4: CÜZDAN = BANKA ARAYÜZÜ (#cuzdan)
+       ======================================================================== -->
+  <section class="eco-tab-panel" id="ecoTabCuzdan" role="tabpanel" aria-labelledby="ecoTabBtnCuzdan" hidden>
+    <div class="eco-section-head">
+      <div class="eco-section-title-wrap">
+        <%- ecoIconHtml('cuzdan', 48, '🏦', 'eco-section-hero-icon') %>
+        <div>
+          <h2 class="eco-section-title"><%= t('economy.bank.title') %></h2>
+          <p class="eco-section-sub"><%= t('economy.bank.subtitle') %></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1) SANAL BANKA KARTI + HIZLI İŞLEMLER -->
+    <div class="eco-bank-hero-grid">
+      <div class="eco-bank-card" id="ecoBankCard">
+        <div class="eco-bank-watermark" aria-hidden="true">
+          <img src="/img/economy/cuzdan-256.webp" alt="" width="180" height="180" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+        </div>
+        <div class="eco-bank-card-top">
+          <div class="eco-bank-brand">
+            <span class="eco-bank-crown" aria-hidden="true">👑</span>
+            <strong><%= t('economy.bank.cardBrand') %></strong>
+          </div>
+          <span class="eco-bank-virtual-pill"><%= t('economy.bank.virtualAccountTag') %></span>
+        </div>
+
+        <div class="eco-bank-card-mid">
+          <div class="eco-bank-chip" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="eco-bank-balance-block">
+            <span class="eco-bank-lbl"><%= t('economy.bank.availableBalance') %></span>
+            <strong class="eco-bank-balance" id="ecoWalletBalanceVal">—</strong>
+          </div>
+        </div>
+
+        <div class="eco-bank-card-bottom">
+          <div>
+            <span class="eco-bank-mini-lbl"><%= t('economy.bank.accountHolder') %></span>
+            <strong class="eco-bank-holder" id="ecoBankHolderName"><%= ecoCfg.displayName || 'Üye' %></strong>
+          </div>
+          <div>
+            <span class="eco-bank-mini-lbl"><%= t('economy.bank.accountNoLabel') %></span>
+            <code class="eco-bank-acct-no" id="ecoBankAcctNo"><%= ecoCfg.accountDisplayNo || 'PYD 0000 0000 0000' %></code>
+          </div>
+          <div class="eco-bank-nw-col">
+            <span class="eco-bank-mini-lbl"><%= t('economy.wallet.netWorthLabel') %></span>
+            <strong id="ecoWalletNetWorthVal">—</strong>
+          </div>
+        </div>
       </div>
 
-      <div class="glass-card eco-lore-collection-card">
-        <div class="eco-card-head">
-          <h3>🃏 <%= t('economy.wallet.loreCollectionTitle') %></h3>
-          <span class="badge badge-primary"><%= t('economy.wallet.loreCollectionSoon') %></span>
+      <!-- 4 Büyük Hızlı İşlem Düğmesi -->
+      <div class="eco-bank-quick-actions">
+        <button type="button" class="glass-card eco-quick-btn" id="ecoQuickTransferBtn" data-fx="confirm">
+          <span class="eco-quick-icon" aria-hidden="true">💸</span>
+          <strong><%= t('economy.bank.quickTransfer') %></strong>
+          <small><%= t('economy.bank.quickTransferSub') %></small>
+        </button>
+
+        <button type="button" class="glass-card eco-quick-btn eco-quick-btn--daily" id="ecoClaimDailyBtn" data-fx="confirm">
+          <span class="eco-quick-icon" aria-hidden="true">🎁</span>
+          <strong><%= t('economy.bank.quickDaily') %></strong>
+          <small id="ecoDailyCountdownText"><%= t('economy.wallet.dailyReady') %></small>
+          <span class="eco-streak-pill" id="ecoWalletStreakBadge">🔥 0 <%= t('economy.wallet.streakDays') %></span>
+        </button>
+
+        <button type="button" class="glass-card eco-quick-btn" id="ecoClaimHelpBtn" data-fx="confirm">
+          <span class="eco-quick-icon" aria-hidden="true">🛟</span>
+          <strong><%= t('economy.bank.quickHelp') %></strong>
+          <small><%= t('economy.wallet.helpPackDesc') %></small>
+        </button>
+
+        <button type="button" class="glass-card eco-quick-btn" id="ecoQuickSummaryBtn" data-fx="off">
+          <span class="eco-quick-icon" aria-hidden="true">📊</span>
+          <strong><%= t('economy.bank.quickSummary') %></strong>
+          <small><%= t('economy.bank.quickSummarySub') %></small>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2) HESAP ÖZETİ (Bugün / 7 Gün / Toplam Kâr-Zarar + Son 7 Gün SVG Mini Çubuk Grafik) -->
+    <div class="glass-card eco-bank-summary-card" id="ecoBankSummarySection">
+      <div class="eco-card-head">
+        <h3>📊 <%= t('economy.bank.summaryTitle') %></h3>
+        <span class="eco-summary-note" id="ecoBankPeriodHint"></span>
+      </div>
+      <div class="eco-bank-summary-grid">
+        <div class="eco-pnl-cols" id="ecoWalletPnlCols"></div>
+        <div class="eco-bank-chart-box">
+          <div class="eco-bank-chart-head">
+            <span><%= t('economy.bank.chart7dTitle') %></span>
+            <span class="eco-bank-chart-legend">
+              <i class="eco-dot-up"></i> <%= t('economy.bank.incomeLbl') %>
+              <i class="eco-dot-down"></i> <%= t('economy.bank.expenseLbl') %>
+            </span>
+          </div>
+          <div id="ecoBankBarChart" class="eco-bank-bar-chart"></div>
         </div>
-        <p class="eco-card-sub"><%= t('economy.wallet.loreCollectionDesc') %></p>
-        <div class="eco-lore-grid" id="ecoLoreCollectionGrid"></div>
+      </div>
+    </div>
+
+    <!-- 3) HAVALE (TRANSFER) FORMU + KİŞİ SEÇİCİ -->
+    <div class="glass-card eco-bank-transfer-card" id="ecoBankTransferSection">
+      <div class="eco-card-head">
+        <div>
+          <h3>💸 <%= t('economy.bank.transferHeading') %></h3>
+          <p class="eco-card-sub"><%= t('economy.wallet.transferSub') %></p>
+        </div>
+      </div>
+      <form id="ecoTransferForm" class="eco-transfer-form" autocomplete="off">
+        <div class="eco-transfer-recent-wrap" id="ecoTransferRecentWrap" hidden>
+          <span class="eco-transfer-recent-lbl"><%= t('economy.bank.recentRecipients') %>:</span>
+          <div class="eco-transfer-recent-chips" id="ecoTransferRecentChips"></div>
+        </div>
+        <div class="eco-transfer-fields-grid">
+          <div class="form-group">
+            <label><%= t('economy.wallet.recipientLabel') %></label>
+            <div id="ecoTransferPeoplePicker"></div>
+          </div>
+          <div class="form-group">
+            <label for="ecoTransferAmount"><%= t('economy.wallet.amountLabel') %></label>
+            <input
+              type="number"
+              id="ecoTransferAmount"
+              class="form-control"
+              min="<%= ecoCfg.transferMin || 10 %>"
+              step="1"
+              inputmode="numeric"
+              data-format="thousands"
+              placeholder="100"
+            />
+          </div>
+        </div>
+        <div class="eco-transfer-preview" id="ecoTransferPreview">
+          <%= t('economy.wallet.transferPreviewHint') %>
+        </div>
+        <button type="submit" class="btn btn-primary" id="ecoTransferSubmitBtn" data-fx="confirm">
+          💸 <%= t('economy.bank.sendTransferBtn') %>
+        </button>
+      </form>
+    </div>
+
+    <!-- 4) HESAP HAREKETLERİ (BANKA EKSTRESİ: Gün Gruplu + Bakiye + Türkçe Başlıklar) -->
+    <div class="glass-card eco-statement-card" id="ecoBankStatementSection">
+      <div class="eco-card-head">
+        <h3>🧾 <%= t('economy.bank.statementTitle') %></h3>
+        <div class="eco-statement-chips" id="ecoStatementQuickFilters" role="group" aria-label="<%= t('economy.wallet.historyFilterAria') %>">
+          <button type="button" class="eco-chip-btn is-active" data-stmt-filter="all" data-fx="off"><%= t('economy.bank.filterAll') %></button>
+          <button type="button" class="eco-chip-btn" data-stmt-filter="in" data-fx="off"><%= t('economy.bank.filterIn') %></button>
+          <button type="button" class="eco-chip-btn" data-stmt-filter="out" data-fx="off"><%= t('economy.bank.filterOut') %></button>
+          <button type="button" class="eco-chip-btn" data-stmt-filter="oyun" data-fx="off"><%= t('economy.bank.filterGame') %></button>
+          <button type="button" class="eco-chip-btn" data-stmt-filter="borsa" data-fx="off"><%= t('economy.bank.filterMarket') %></button>
+          <button type="button" class="eco-chip-btn" data-stmt-filter="transfer" data-fx="off"><%= t('economy.bank.filterTransfer') %></button>
+        </div>
+      </div>
+
+      <!-- Açılır Ek Filtreler (Kategori/Ücret/Ödül) -->
+      <div class="ui-collapse eco-inline-collapse" data-ui-collapse data-collapse-key="cuzdan:filters">
+        <button type="button" class="ui-collapse-trigger ui-collapse-trigger--slim" data-fx="off">
+          <span class="ui-collapse-left">
+            <span class="ui-collapse-icon" aria-hidden="true">🔎</span>
+            <span class="ui-collapse-title"><%= t('economy.bank.moreFiltersTitle') %></span>
+          </span>
+          <span class="ui-collapse-right">
+            <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="ui-collapse-body" hidden>
+          <div class="eco-extra-filter-row">
+            <button type="button" class="eco-chip-btn" data-stmt-filter="odul" data-fx="off"><%= t('economy.wallet.filterRewards') %></button>
+            <button type="button" class="eco-chip-btn" data-stmt-filter="ucret" data-fx="off"><%= t('economy.wallet.filterFees') %></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ecoHistoryList" class="eco-statement-list"></div>
+      <div class="eco-history-footer">
+        <button type="button" class="btn btn-secondary btn-xs" id="ecoHistoryMoreBtn" data-fx="off" hidden>
+          <%= t('economy.wallet.loadMoreBtn') %>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5) AÇILIR BÖLÜMLER: HESAP AYARLARI & "Pi_COİN NEDİR?" -->
+    <div class="eco-collapse-stack">
+      <div class="ui-collapse glass-card" data-ui-collapse data-collapse-key="cuzdan:settings" id="ecoWalletSettingsCard">
+        <button type="button" class="ui-collapse-trigger" data-fx="off">
+          <span class="ui-collapse-left">
+            <span class="ui-collapse-icon" aria-hidden="true">⚙️</span>
+            <span class="ui-collapse-title"><%= t('economy.bank.accountSettingsTitle') %></span>
+          </span>
+          <span class="ui-collapse-right">
+            <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="ui-collapse-body" hidden>
+          <div class="eco-settings-grid">
+            <div class="eco-setting-group">
+              <label for="ecoDailyLossInput"><%= t('economy.wallet.dailyLimitLabel') %></label>
+              <div class="eco-inline-form">
+                <input type="number" id="ecoDailyLossInput" class="form-control" min="100" max="1000000" step="100" />
+                <button type="button" class="btn btn-primary btn-xs" id="ecoSaveLimitBtn" data-fx="confirm"><%= t('economy.common.save') %></button>
+              </div>
+              <small class="eco-help-hint"><%= t('economy.wallet.limitDelayNote') %></small>
+            </div>
+
+            <div class="eco-setting-group">
+              <label><%= t('economy.wallet.breakLabel') %></label>
+              <div class="eco-break-buttons" id="ecoWalletBreakBtns">
+                <button type="button" class="btn btn-secondary btn-xs" data-break-hours="1" data-fx="danger">1s</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-break-hours="24" data-fx="danger">24s</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-break-hours="168" data-fx="danger">7g</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-break-hours="720" data-fx="danger">30g</button>
+              </div>
+              <small class="eco-help-hint"><%= t('economy.wallet.breakIrreversibleNote') %></small>
+            </div>
+
+            <label class="eco-toggle-row">
+              <input type="checkbox" id="ecoPrivacyToggle" />
+              <span>
+                <strong><%= t('economy.wallet.privacyLabel') %></strong>
+                <small><%= t('economy.wallet.privacyDesc') %></small>
+              </span>
+            </label>
+
+            <label class="eco-toggle-row">
+              <input type="checkbox" id="ecoSoundsToggle" />
+              <span>
+                <strong><%= t('economy.wallet.soundsLabel') %></strong>
+                <small><%= t('economy.wallet.soundsDesc') %></small>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="ui-collapse glass-card" data-ui-collapse data-collapse-key="cuzdan:whatis">
+        <button type="button" class="ui-collapse-trigger" data-fx="off">
+          <span class="ui-collapse-left">
+            <span class="ui-collapse-icon" aria-hidden="true">🪙</span>
+            <span class="ui-collapse-title"><%= t('economy.wallet.whatIsTitle') %></span>
+          </span>
+          <span class="ui-collapse-right">
+            <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="ui-collapse-body" hidden>
+          <div class="eco-whatis-body">
+            <p><%= t('economy.wallet.whatIsDesc1') %></p>
+            <p><%= t('economy.wallet.whatIsDesc2') %></p>
+            <a href="<%= rulesHref %>" class="btn btn-secondary btn-xs"><%= t('economy.disclaimer.rulesLink') %> →</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -522,56 +700,59 @@
        SEKME 5: SIRALAMA (#siralama)
        ======================================================================== -->
   <section class="eco-tab-panel" id="ecoTabSiralama" role="tabpanel" aria-labelledby="ecoTabBtnSiralama" hidden>
+    <div class="eco-section-head">
+      <div class="eco-section-title-wrap">
+        <%- ecoIconHtml('siralama', 48, '🏆', 'eco-section-hero-icon') %>
+        <div>
+          <h2 class="eco-section-title"><%= t('economy.leaderboard.title') %></h2>
+          <p class="eco-section-sub"><%= t('economy.leaderboard.subtitle') %></p>
+        </div>
+      </div>
+      <div class="eco-mini-pills" id="ecoLeaderboardPeriodBtns">
+        <button type="button" class="eco-chip-btn is-active" data-lb-period="week" data-fx="off"><%= t('economy.leaderboard.weekly') %></button>
+        <button type="button" class="eco-chip-btn" data-lb-period="month" data-fx="off"><%= t('economy.leaderboard.monthly') %></button>
+      </div>
+    </div>
+
     <div class="eco-leaderboard-highlights" id="ecoLeaderboardHighlights"></div>
 
     <div class="glass-card eco-leaderboard-card">
-      <div class="eco-card-head">
-        <div>
-          <h3>🏆 <%= t('economy.leaderboard.title') %></h3>
-          <p class="eco-card-sub"><%= t('economy.leaderboard.subtitle') %></p>
-        </div>
-        <div class="eco-mini-pills" id="ecoLeaderboardPeriodBtns">
-          <button type="button" class="eco-chip-btn is-active" data-lb-period="week" data-fx="off"><%= t('economy.leaderboard.weekly') %></button>
-          <button type="button" class="eco-chip-btn" data-lb-period="month" data-fx="off"><%= t('economy.leaderboard.monthly') %></button>
-        </div>
-      </div>
-
       <div class="eco-staff-exclude-note">
         <span>ℹ️ <%= t('economy.leaderboard.staffExcludedNote') %></span>
         <span id="ecoMyRankBadge" class="eco-my-rank-pill"></span>
       </div>
-
       <div class="eco-leaderboard-table-wrap" id="ecoLeaderboardTableWrap"></div>
     </div>
   </section>
 
   <!-- ========================================================================
-       VARLIK AYRINTISI MORFİK ÇEKMECESİ / MODALI (Grafik + İşlem Kutusu + Emirler)
+       VARLIK DETAYI — EKRANIN ORTASINDA AÇILAN PENCERE (MODAL, max 980px, 90vh)
        ======================================================================== -->
-  <div class="eco-drawer-backdrop" id="ecoAssetDrawerBackdrop" hidden>
-    <aside
-      class="eco-drawer eco-drawer--asset"
-      id="ecoAssetDrawer"
+  <div class="eco-center-modal-backdrop" id="ecoAssetModalBackdrop" hidden>
+    <div
+      class="eco-center-modal"
+      id="ecoAssetModal"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="ecoDrawerAssetTitle"
+      aria-labelledby="ecoModalAssetTitle"
     >
-      <div class="eco-drawer-head">
-        <div class="eco-drawer-title-col">
-          <div class="eco-drawer-code-row">
-            <span class="eco-asset-code-badge" id="ecoDrawerAssetCode">—</span>
-            <h2 id="ecoDrawerAssetTitle">—</h2>
-            <span class="eco-status-pill" id="ecoDrawerAssetStatus" hidden></span>
+      <div class="eco-modal-head">
+        <div class="eco-modal-title-col">
+          <div class="eco-modal-code-row">
+            <span class="eco-asset-code-badge" id="ecoModalAssetCode">—</span>
+            <h2 id="ecoModalAssetTitle">—</h2>
+            <span class="eco-status-pill" id="ecoModalAssetStatus" hidden></span>
           </div>
-          <div class="eco-drawer-price-row">
-            <strong class="eco-drawer-price" id="ecoDrawerAssetPrice">—</strong>
-            <span class="eco-delta-chip" id="ecoDrawerAssetDelta">—</span>
+          <div class="eco-modal-price-row">
+            <strong class="eco-modal-price" id="ecoModalAssetPrice">—</strong>
+            <span class="eco-delta-chip" id="ecoModalAssetDelta">—</span>
+            <span class="eco-modal-sector-pill" id="ecoModalAssetSector"></span>
           </div>
         </div>
-        <button type="button" class="eco-icon-btn" id="ecoAssetDrawerCloseBtn" data-fx="off" aria-label="<%= t('economy.common.close') %>">✕</button>
+        <button type="button" class="eco-icon-btn" id="ecoAssetModalCloseBtn" data-fx="off" aria-label="<%= t('economy.common.close') %>">✕</button>
       </div>
 
-      <div class="eco-drawer-body">
+      <div class="eco-modal-body" id="ecoAssetModalBody">
         <!-- Grafik Araç Çubuğu -->
         <div class="eco-chart-toolbar">
           <div class="eco-mini-pills" id="ecoChartTfBtns">
@@ -594,109 +775,212 @@
           </div>
         </div>
 
-        <!-- Canvas Grafik Kapsayıcısı -->
+        <!-- Büyük Grafik -->
         <div class="eco-chart-host eco-chart-host--detail" id="ecoAssetChartHost"></div>
 
-        <!-- İki Sütun: Sol (Lore + İstatistik + Pozisyon + Haberler), Sağ (İşlem Kutusu + Emirler) -->
-        <div class="eco-asset-detail-grid">
-          <div class="eco-asset-info-col">
-            <div class="eco-detail-card">
-              <h4>📖 <%= t('economy.detail.loreTitle') %></h4>
-              <p class="eco-asset-lore" id="ecoDrawerAssetLore">—</p>
+        <!-- İki Sade Kutu: Sol Al/Sat + Sağ Pozisyonum -->
+        <div class="eco-modal-action-grid">
+          <div class="glass-card eco-trade-box">
+            <div class="eco-trade-tabs" role="tablist">
+              <button type="button" class="eco-trade-tab is-buy is-active" id="ecoTradeBuyTab" data-trade-side="buy" data-fx="off"><%= t('economy.trade.buyTab') %></button>
+              <button type="button" class="eco-trade-tab is-sell" id="ecoTradeSellTab" data-trade-side="sell" data-fx="off"><%= t('economy.trade.sellTab') %></button>
             </div>
-            <div class="eco-detail-card">
-              <h4>📊 <%= t('economy.detail.statsTitle') %></h4>
-              <div class="eco-stats-grid" id="ecoDrawerAssetStats"></div>
-            </div>
-            <div class="eco-detail-card" id="ecoDrawerUserPosCard">
-              <h4>💼 <%= t('economy.detail.myPositionTitle') %></h4>
-              <div id="ecoDrawerUserPosBody"></div>
-            </div>
-            <div class="eco-detail-card">
-              <h4>📰 <%= t('economy.detail.assetNewsTitle') %></h4>
-              <div id="ecoDrawerAssetNews"></div>
-            </div>
-          </div>
 
-          <div class="eco-asset-trade-col">
-            <!-- Devre Kesici / İşlem Durdu Uyarısı -->
-            <div class="eco-halt-banner" id="ecoDrawerHaltBanner" hidden></div>
+            <div class="eco-halt-alert" id="ecoTradeHaltAlert" hidden></div>
 
-            <!-- Anlık Al / Sat Kutusu -->
-            <div class="eco-detail-card eco-trade-box">
-              <div class="eco-trade-tabs" role="tablist">
-                <button type="button" class="eco-trade-tab is-active is-buy" id="ecoTradeTabBuy" data-trade-side="buy" data-fx="off">
-                  <%= t('economy.trade.buyTab') %>
-                </button>
-                <button type="button" class="eco-trade-tab is-sell" id="ecoTradeTabSell" data-trade-side="sell" data-fx="off">
-                  <%= t('economy.trade.sellTab') %>
-                </button>
-              </div>
-
-              <form id="ecoTradeForm" class="eco-form-stack" novalidate>
-                <div class="eco-field">
-                  <label for="ecoTradeAmountInput" id="ecoTradeAmountLabel"><%= t('economy.trade.amountPiLabel') %></label>
-                  <input type="number" id="ecoTradeAmountInput" class="form-control" min="10" step="1" inputmode="numeric" placeholder="100" />
-                </div>
-
-                <div class="eco-quick-pcts" id="ecoTradeQuickPcts">
+            <form id="ecoTradeForm" class="eco-trade-form">
+              <div class="form-group">
+                <label for="ecoTradeAmountInput" id="ecoTradeAmountLabel"><%= t('economy.trade.amountPiLabel') %></label>
+                <input
+                  type="number"
+                  id="ecoTradeAmountInput"
+                  class="form-control"
+                  min="10"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="100"
+                />
+                <div class="eco-pct-chips" id="ecoTradePctChips">
                   <button type="button" class="eco-chip-btn" data-trade-pct="25" data-fx="off">%25</button>
                   <button type="button" class="eco-chip-btn" data-trade-pct="50" data-fx="off">%50</button>
                   <button type="button" class="eco-chip-btn" data-trade-pct="100" data-fx="off">%100</button>
                 </div>
+              </div>
+              <div class="eco-trade-preview" id="ecoTradePreview"></div>
+              <button type="submit" class="btn btn-primary eco-trade-submit" id="ecoTradeSubmitBtn" data-fx="confirm">
+                <%= t('economy.trade.confirmBuyBtn') %>
+              </button>
+            </form>
+          </div>
 
-                <div class="eco-preview-box" id="ecoTradePreviewBox"></div>
-                <div class="eco-inline-feedback" id="ecoTradeFeedback" role="alert" hidden></div>
+          <div class="glass-card eco-modal-pos-box">
+            <h3>💼 <%= t('economy.detail.myPositionTitle') %></h3>
+            <div id="ecoModalMyPosition" class="eco-modal-position"></div>
+          </div>
+        </div>
 
-                <button type="submit" class="btn btn-primary eco-trade-submit-btn" id="ecoTradeSubmitBtn" data-fx="confirm">
-                  <%= t('economy.trade.confirmBuyBtn') %>
+        <!-- Altında 3 Animasyonlu Açılır Bölüm: Otomatik Emir, Şirket Hakkında, Son Haberler -->
+        <div class="eco-collapse-stack">
+          <!-- 1) OTOMATİK EMİR SİHİRBAZI -->
+          <div class="ui-collapse glass-card" data-ui-collapse data-collapse-key="modal:autoorder" id="ecoAutoOrderCollapse">
+            <button type="button" class="ui-collapse-trigger" data-fx="off">
+              <span class="ui-collapse-left">
+                <span class="ui-collapse-icon" aria-hidden="true">🎯</span>
+                <span class="ui-collapse-title"><%= t('economy.autoOrder.title') %></span>
+              </span>
+              <span class="ui-collapse-right">
+                <span class="ui-collapse-badge" id="ecoModalOrderCountBadge" hidden></span>
+                <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+              </span>
+            </button>
+            <div class="ui-collapse-body" hidden>
+              <p class="eco-wizard-intro"><%= t('economy.autoOrder.intro') %></p>
+
+              <!-- 4 Büyük Görsel Kart (Ham terim YOK!) -->
+              <div class="eco-wizard-cards" id="ecoAutoOrderCards" role="radiogroup" aria-label="<%= t('economy.autoOrder.title') %>">
+                <button type="button" class="eco-wizard-card is-selected" data-wizard-type="limit_buy" role="radio" aria-checked="true" data-fx="off">
+                  <div class="eco-wizard-card-top">
+                    <span class="eco-wizard-card-icon" aria-hidden="true">📉</span>
+                    <svg class="eco-wizard-mini-svg is-buy" viewBox="0 0 64 26" width="58" height="24" aria-hidden="true">
+                      <polyline points="2,6 18,12 34,21 50,15 62,8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                      <line x1="2" y1="21" x2="62" y2="21" stroke="currentColor" stroke-dasharray="3 3" stroke-opacity="0.55" />
+                      <circle cx="34" cy="21" r="3.2" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <strong><%= t('economy.autoOrder.cardBuyDipTitle') %></strong>
+                  <small><%= t('economy.autoOrder.cardBuyDipDesc') %></small>
                 </button>
-              </form>
-            </div>
 
-            <!-- Emir Oluşturma (Limit Al / Limit Sat / Zarar Durdur / Kâr Al) -->
-            <div class="eco-detail-card eco-order-box">
-              <h4>⏱️ <%= t('economy.orders.title') %></h4>
-              <form id="ecoOrderForm" class="eco-form-stack" novalidate>
-                <div class="eco-field">
-                  <label for="ecoOrderTypeSelect"><%= t('economy.orders.typeLabel') %></label>
-                  <select id="ecoOrderTypeSelect" class="form-control">
-                    <option value="limit_buy"><%= t('economy.orders.typeLimitBuy') %></option>
-                    <option value="limit_sell"><%= t('economy.orders.typeLimitSell') %></option>
-                    <option value="stop_loss"><%= t('economy.orders.typeStopLoss') %></option>
-                    <option value="take_profit"><%= t('economy.orders.typeTakeProfit') %></option>
-                  </select>
-                </div>
-                <div class="eco-two-col-fields">
-                  <div class="eco-field">
+                <button type="button" class="eco-wizard-card" data-wizard-type="limit_sell" role="radio" aria-checked="false" data-fx="off">
+                  <div class="eco-wizard-card-top">
+                    <span class="eco-wizard-card-icon" aria-hidden="true">📈</span>
+                    <svg class="eco-wizard-mini-svg is-sell" viewBox="0 0 64 26" width="58" height="24" aria-hidden="true">
+                      <polyline points="2,21 18,16 34,6 50,11 62,15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                      <line x1="2" y1="6" x2="62" y2="6" stroke="currentColor" stroke-dasharray="3 3" stroke-opacity="0.55" />
+                      <circle cx="34" cy="6" r="3.2" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <strong><%= t('economy.autoOrder.cardSellHighTitle') %></strong>
+                  <small><%= t('economy.autoOrder.cardSellHighDesc') %></small>
+                </button>
+
+                <button type="button" class="eco-wizard-card" data-wizard-type="stop_loss" role="radio" aria-checked="false" data-fx="off">
+                  <div class="eco-wizard-card-top">
+                    <span class="eco-wizard-card-icon" aria-hidden="true">🛡️</span>
+                    <svg class="eco-wizard-mini-svg is-stop" viewBox="0 0 64 26" width="58" height="24" aria-hidden="true">
+                      <polyline points="2,7 20,9 36,19 52,24 62,24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                      <line x1="2" y1="18" x2="62" y2="18" stroke="currentColor" stroke-dasharray="3 3" stroke-opacity="0.6" />
+                      <circle cx="36" cy="19" r="3.2" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <strong><%= t('economy.autoOrder.cardStopTitle') %></strong>
+                  <small><%= t('economy.autoOrder.cardStopDesc') %></small>
+                </button>
+
+                <button type="button" class="eco-wizard-card" data-wizard-type="take_profit" role="radio" aria-checked="false" data-fx="off">
+                  <div class="eco-wizard-card-top">
+                    <span class="eco-wizard-card-icon" aria-hidden="true">✨</span>
+                    <svg class="eco-wizard-mini-svg is-profit" viewBox="0 0 64 26" width="58" height="24" aria-hidden="true">
+                      <polyline points="2,22 20,17 36,6 50,8 62,14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                      <line x1="2" y1="6" x2="62" y2="6" stroke="currentColor" stroke-dasharray="3 3" stroke-opacity="0.6" />
+                      <circle cx="36" cy="6" r="3.2" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <strong><%= t('economy.autoOrder.cardProfitTitle') %></strong>
+                  <small><%= t('economy.autoOrder.cardProfitDesc') %></small>
+                </button>
+              </div>
+
+              <!-- Sihirbaz Formu -->
+              <form id="ecoOrderForm" class="eco-wizard-form">
+                <div class="eco-wizard-inputs-grid">
+                  <div class="form-group">
                     <label for="ecoOrderTriggerInput"><%= t('economy.orders.triggerPriceLabel') %></label>
                     <input type="number" id="ecoOrderTriggerInput" class="form-control" step="0.01" min="0.01" placeholder="100.00" />
+                    <div class="eco-pct-chips" id="ecoWizardPricePresets">
+                      <button type="button" class="eco-chip-btn" data-price-pct="-10" data-fx="off">−%10</button>
+                      <button type="button" class="eco-chip-btn" data-price-pct="-5" data-fx="off">−%5</button>
+                      <button type="button" class="eco-chip-btn" data-price-pct="5" data-fx="off">+%5</button>
+                      <button type="button" class="eco-chip-btn" data-price-pct="10" data-fx="off">+%10</button>
+                    </div>
                   </div>
-                  <div class="eco-field">
+
+                  <div class="form-group">
                     <label for="ecoOrderAmountInput" id="ecoOrderAmountLabel"><%= t('economy.orders.amountPiLabel') %></label>
-                    <input type="number" id="ecoOrderAmountInput" class="form-control" step="1" min="10" placeholder="250" />
+                    <input type="number" id="ecoOrderAmountInput" class="form-control" step="1" min="1" placeholder="250" />
+                    <div class="eco-pct-chips" id="ecoWizardSellPctChips" hidden>
+                      <button type="button" class="eco-chip-btn" data-order-sell-pct="25" data-fx="off">%25</button>
+                      <button type="button" class="eco-chip-btn" data-order-sell-pct="50" data-fx="off">%50</button>
+                      <button type="button" class="eco-chip-btn" data-order-sell-pct="100" data-fx="off">%100</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label><%= t('economy.autoOrder.durationLabel') %></label>
+                    <div class="eco-mini-pills" id="ecoOrderTtlBtns">
+                      <button type="button" class="eco-chip-btn is-active" data-order-ttl="24" data-fx="off"><%= t('economy.autoOrder.ttl24h') %></button>
+                      <button type="button" class="eco-chip-btn" data-order-ttl="168" data-fx="off"><%= t('economy.autoOrder.ttl7d') %></button>
+                    </div>
                   </div>
                 </div>
-                <label class="eco-inline-check" id="ecoOrderSellAllWrap" hidden>
-                  <input type="checkbox" id="ecoOrderSellAllCheck" />
-                  <span><%= t('economy.orders.sellAllLabel') %></span>
-                </label>
-                <div class="eco-inline-feedback" id="ecoOrderFeedback" role="alert" hidden></div>
-                <button type="submit" class="btn btn-secondary btn-sm" id="ecoOrderSubmitBtn" data-fx="confirm">
-                  <%= t('economy.orders.placeBtn') %>
+
+                <!-- Canlı Türkçe Cümle Önizlemesi & Basit Doğrulama -->
+                <div class="eco-wizard-sentence" id="ecoWizardSentence"></div>
+                <div class="eco-wizard-validation" id="ecoWizardValidation" hidden></div>
+
+                <button type="submit" class="btn btn-primary btn-sm" id="ecoOrderSubmitBtn" data-fx="confirm">
+                  🎯 <%= t('economy.autoOrder.submitBtn') %>
                 </button>
               </form>
 
-              <div class="eco-asset-orders-list" id="ecoDrawerAssetOrders"></div>
+              <!-- Bu Varlıktaki Açık Emirlerim -->
+              <div class="eco-modal-orders-block">
+                <h4><%= t('economy.orders.activeForAsset') %></h4>
+                <div id="ecoModalAssetOrders" class="eco-modal-orders"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2) ŞİRKET HAKKINDA (Hikâye + İstatistikler) -->
+          <div class="ui-collapse glass-card" data-ui-collapse data-collapse-key="modal:about">
+            <button type="button" class="ui-collapse-trigger" data-fx="off">
+              <span class="ui-collapse-left">
+                <span class="ui-collapse-icon" aria-hidden="true">📖</span>
+                <span class="ui-collapse-title"><%= t('economy.detail.aboutCompanyTitle') %></span>
+              </span>
+              <span class="ui-collapse-right">
+                <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+              </span>
+            </button>
+            <div class="ui-collapse-body" hidden>
+              <p id="ecoModalLore" class="eco-modal-lore"></p>
+              <div class="eco-stats-grid" id="ecoModalStatsGrid"></div>
+            </div>
+          </div>
+
+          <!-- 3) SON HABERLER (Varlığa özel) -->
+          <div class="ui-collapse glass-card" data-ui-collapse data-collapse-key="modal:news">
+            <button type="button" class="ui-collapse-trigger" data-fx="off">
+              <span class="ui-collapse-left">
+                <span class="ui-collapse-icon" aria-hidden="true">📰</span>
+                <span class="ui-collapse-title"><%= t('economy.detail.assetNewsTitle') %></span>
+              </span>
+              <span class="ui-collapse-right">
+                <span class="ui-collapse-badge" id="ecoModalNewsBadge" hidden></span>
+                <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
+              </span>
+            </button>
+            <div class="ui-collapse-body" hidden>
+              <div id="ecoModalAssetNews" class="eco-news-inline-list"></div>
             </div>
           </div>
         </div>
       </div>
-    </aside>
+    </div>
   </div>
 
   <!-- ========================================================================
-       HABER AKIŞI ÇEKMECESİ
+       HABERLER ÇEKMECESİ
        ======================================================================== -->
   <div class="eco-drawer-backdrop" id="ecoNewsDrawerBackdrop" hidden>
     <aside class="eco-drawer eco-drawer--news" id="ecoNewsDrawer" role="dialog" aria-modal="true" aria-labelledby="ecoNewsDrawerTitle">
@@ -704,22 +988,22 @@
         <h2 id="ecoNewsDrawerTitle">📰 <%= t('economy.news.title') %></h2>
         <button type="button" class="eco-icon-btn" id="ecoNewsDrawerCloseBtn" data-fx="off" aria-label="<%= t('economy.common.close') %>">✕</button>
       </div>
-      <div class="eco-news-filter-bar">
+      <div class="eco-news-drawer-filters">
         <button type="button" class="eco-chip-btn is-active" data-news-filter="all" data-fx="off"><%= t('economy.news.filterAll') %></button>
         <select id="ecoNewsAssetFilter" class="form-control eco-select eco-select--sm" aria-label="<%= t('economy.news.filterAssetAria') %>">
           <option value=""><%= t('economy.news.allAssetsOption') %></option>
         </select>
       </div>
-      <div class="eco-drawer-body eco-news-drawer-list" id="ecoNewsDrawerList"></div>
+      <div class="eco-news-drawer-list" id="ecoNewsDrawerList"></div>
     </aside>
   </div>
 
   <!-- ========================================================================
-       KANITLANABİLİR ADİL OYUN (PROVABLY FAIR) DOĞRULAMA PENCERESİ
+       DOĞRULANABİLİR RASTGELELİK KANIT PENCERESİ (PROVABLY FAIR)
        ======================================================================== -->
   <div class="eco-modal-backdrop" id="ecoProofModalBackdrop" hidden>
     <div class="glass-card eco-modal-card" role="dialog" aria-modal="true" aria-labelledby="ecoProofModalTitle">
-      <div class="eco-card-head">
+      <div class="eco-drawer-head">
         <h3 id="ecoProofModalTitle">🔐 <%= t('economy.games.proofTitle') %></h3>
         <button type="button" class="eco-icon-btn" id="ecoProofModalCloseBtn" data-fx="off" aria-label="<%= t('economy.common.close') %>">✕</button>
       </div>
@@ -728,7 +1012,7 @@
   </div>
 
   <!-- ========================================================================
-       İLK KULLANIM BİLGİLENDİRME VE KURAL KABUL PENCERESİ (SÜRÜMLÜ)
+       İLK KULLANIM BİLGİLENDİRME VE KURAL KABUL PENCERESİ
        ======================================================================== -->
   <div class="eco-modal-backdrop" id="ecoTermsModalBackdrop" <%= termsAccepted ? 'hidden' : '' %>>
     <div class="glass-card eco-modal-card eco-terms-card" role="dialog" aria-modal="true" aria-labelledby="ecoTermsTitle">
@@ -752,18 +1036,13 @@
     </div>
   </div>
 
-  <!-- Toast Bildirim Yığını -->
+  <!-- Toast Bildirim Yığını (Sağ altta, Geri Bildirim düğmesinin üstünde yüzer, en çok 3) -->
   <div class="eco-toast-stack" id="ecoToastStack" aria-live="polite"></div>
 
-  <!-- 5) EN ALTTA SABİT UYARI ŞERİDİ -->
-  <footer class="eco-disclaimer-bar" role="contentinfo" aria-label="<%= t('economy.disclaimer.aria') %>">
-    <p class="eco-disclaimer-text">
-      <span aria-hidden="true">ℹ️</span>
-      <span><%= t('economy.disclaimer.bar') %></span>
-    </p>
-    <a href="<%= rulesHref %>" class="eco-disclaimer-link">
-      <%= t('economy.disclaimer.rulesLink') %> →
-    </a>
+  <!-- EN ALTTA TEK İNCE UYARI SATIRI -->
+  <footer class="eco-disclaimer-bar eco-disclaimer-bar--slim" role="contentinfo" aria-label="<%= t('economy.disclaimer.aria') %>">
+    <p class="eco-disclaimer-text"><%= t('economy.disclaimer.slimBar') %></p>
+    <a href="<%= rulesHref %>" class="eco-disclaimer-link"><%= t('economy.disclaimer.rulesLink') %> →</a>
   </footer>
 </section>
 

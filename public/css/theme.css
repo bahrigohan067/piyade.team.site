@@ -626,4 +626,71 @@
   --market-mine-tile-hover: rgba(139, 92, 246, 0.24);
   --market-skeleton-a: rgba(139, 92, 246, 0.06);
   --market-skeleton-b: rgba(192, 132, 252, 0.18);
+
+  /* ============================================================================
+   * 19. BORSA CİLASI — BANKA KARTI, MERKEZİ MODAL, BİLDİRİM & ÖZEL KONTROLLER
+   * ============================================================================ */
+  --eco-modal-backdrop: rgba(4, 5, 11, 0.78);
+  --eco-modal-bg: linear-gradient(160deg, rgba(16, 18, 32, 0.98) 0%, rgba(9, 11, 20, 0.99) 100%);
+  --eco-modal-border: rgba(168, 85, 247, 0.42);
+  --eco-modal-shadow: 0 28px 72px -16px rgba(0, 0, 0, 0.88), 0 0 42px -12px rgba(139, 92, 246, 0.36);
+
+  --eco-bank-card-bg: linear-gradient(
+    138deg,
+    rgba(28, 17, 52, 0.96) 0%,
+    rgba(13, 15, 28, 0.98) 52%,
+    rgba(31, 22, 54, 0.96) 100%
+  );
+  --eco-bank-card-border: rgba(192, 132, 252, 0.44);
+  --eco-bank-card-glow: 0 22px 48px -18px rgba(0, 0, 0, 0.85), 0 0 36px -10px rgba(168, 85, 247, 0.45);
+  --eco-bank-chip-bg: linear-gradient(135deg, #fde68a 0%, #f59e0b 52%, #b45309 100%);
+  --eco-bank-chip-line: rgba(15, 23, 42, 0.36);
+  --eco-bank-pill-bg: rgba(168, 85, 247, 0.22);
+  --eco-bank-pill-border: rgba(216, 180, 254, 0.45);
+  --eco-bank-pill-text: #f3e8ff;
+
+  --eco-notif-panel-bg: rgba(12, 15, 26, 0.98);
+  --eco-notif-panel-border: rgba(168, 85, 247, 0.38);
+  --eco-notif-unread-bg: rgba(139, 92, 246, 0.14);
+  --eco-notif-badge-bg: #ef4444;
+  --eco-notif-badge-text: #ffffff;
+  --eco-toast-bg: rgba(14, 17, 30, 0.96);
+  --eco-toast-border: rgba(168, 85, 247, 0.42);
+  --eco-toast-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.82);
+
+  --eco-foil-a: #475569;
+  --eco-foil-b: #94a3b8;
+  --eco-foil-c: #3b2654;
+  --eco-foil-sheen: rgba(255, 255, 255, 0.14);
+  --eco-scratch-frame-bg: linear-gradient(148deg, rgba(22, 17, 36, 0.96) 0%, rgba(10, 7, 18, 0.98) 54%, rgba(18, 13, 30, 0.96) 100%);
+  --eco-scratch-cell-bg: radial-gradient(circle at 50% 45%, rgba(27, 20, 44, 0.96) 0%, rgba(13, 9, 23, 0.98) 100%);
+  --eco-scratch-win-bg: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.36) 0%, rgba(25, 11, 46, 0.98) 100%);
+  --eco-scratch-win-border: #d8b4fe;
+
+  --eco-sticky-bg: rgba(8, 10, 18, 0.92);
+  --eco-icon-glow: drop-shadow(0 0 10px rgba(168, 85, 247, 0.52));
+  --eco-icon-active-glow: drop-shadow(0 0 16px rgba(192, 132, 252, 0.85));
+
+  --ui-collapse-trigger-hover: rgba(139, 92, 246, 0.10);
+  --ui-collapse-badge-bg: rgba(139, 92, 246, 0.18);
+  --ui-collapse-badge-border: rgba(192, 132, 252, 0.34);
+  --ui-collapse-badge-text: #e9d5ff;
+
+  --ui-select-menu-bg: rgba(12, 15, 26, 0.98);
+  --ui-select-menu-border: rgba(168, 85, 247, 0.38);
+  --ui-select-item-hover: rgba(139, 92, 246, 0.16);
+  --ui-select-item-active: rgba(168, 85, 247, 0.28);
+  --ui-select-sheet-backdrop: rgba(4, 5, 11, 0.74);
+
+  --ui-number-btn-bg: rgba(139, 92, 246, 0.12);
+  --ui-number-btn-hover: rgba(168, 85, 247, 0.28);
+  --ui-number-btn-border: rgba(168, 85, 247, 0.28);
+
+  --ui-pp-menu-bg: rgba(11, 14, 24, 0.98);
+  --ui-pp-chip-bg: rgba(139, 92, 246, 0.18);
+  --ui-pp-chip-border: rgba(192, 132, 252, 0.42);
+  --ui-pp-badge-discord-bg: rgba(88, 101, 242, 0.20);
+  --ui-pp-badge-discord-text: #c7d2fe;
+  --ui-pp-badge-site-bg: rgba(16, 185, 129, 0.18);
+  --ui-pp-badge-site-text: #a7f3d0;
 }

@@ -17151,3 +17151,2989 @@ body.is-chat-fullscreen .cookie-notice-bar {
     transition: none !important;
   }
 }
+
+
+/* ============================================================================
+ * 19. SİTE GENELİ ÖZEL FORM KONTROLLERİ (ui-number, ui-select, ui-collapse, ui-pp)
+ * (Tüm renkler yalnızca public/css/theme.css değişkenlerinden okunur)
+ * ============================================================================ */
+
+/* Tarayıcı varsayılan sayı kutusu oklarını tüm sitede gizle */
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  display: none;
+  margin: 0;
+}
+
+/* Temalı Sayı Kutusu (ui-number) */
+.ui-number-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  background: var(--control-bg);
+  border: 1px solid var(--control-border);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  overflow: hidden;
+}
+
+.ui-number-wrap:hover:not(.is-disabled) {
+  border-color: var(--control-border-hover);
+  background: var(--control-bg-hover);
+}
+
+.ui-number-wrap:focus-within:not(.is-disabled) {
+  border-color: var(--border-focus);
+  box-shadow: var(--focus-ring-shadow);
+}
+
+.ui-number-wrap.is-disabled {
+  opacity: 0.52;
+  background: var(--control-disabled-bg);
+  border-color: var(--control-disabled-border);
+}
+
+.ui-number-wrap input[type="number"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0.55rem 0.7rem;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ui-number-controls {
+  display: inline-flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border-color);
+}
+
+.ui-number-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 0 0.5rem;
+  border: none;
+  background: var(--ui-number-btn-bg);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast), color var(--transition-fast), transform 0.1s ease;
+}
+
+.ui-number-btn--dec {
+  border-right: 1px solid var(--ui-number-btn-border);
+}
+
+.ui-number-btn--inc {
+  border-right: none;
+}
+
+.ui-number-btn:hover:not(:disabled) {
+  background: var(--ui-number-btn-hover);
+  color: var(--text-primary);
+}
+
+.ui-number-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.ui-number-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.ui-number-formatted {
+  position: absolute;
+  right: 78px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Temalı Açılır Liste (ui-select) */
+.ui-select-wrap {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  min-width: 0;
+}
+
+.ui-select-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.ui-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.5rem 0.78rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ui-select-trigger:hover:not(:disabled) {
+  border-color: var(--control-border-hover);
+  background: var(--control-bg-hover);
+}
+
+.ui-select-trigger:focus-visible,
+.ui-select-wrap.is-open .ui-select-trigger {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: var(--focus-ring-shadow);
+}
+
+.ui-select-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-select-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-select-chevron {
+  flex-shrink: 0;
+  color: var(--control-chevron-color);
+  font-size: 0.78rem;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-select-wrap.is-open .ui-select-chevron {
+  transform: rotate(180deg);
+}
+
+.ui-select-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2390;
+  background: var(--ui-select-sheet-backdrop);
+  backdrop-filter: blur(4px);
+}
+
+.ui-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 180px;
+  max-height: 290px;
+  z-index: 2400;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--ui-select-menu-bg);
+  border: 1px solid var(--ui-select-menu-border);
+  box-shadow: var(--shadow-lg), 0 0 24px -8px var(--market-glow);
+  backdrop-filter: blur(18px);
+  overflow: hidden;
+  transform-origin: top center;
+  animation: uiSelectSpring 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-select-menu.is-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: bottom center;
+}
+
+@keyframes uiSelectSpring {
+  0% { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ui-select-sheet-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ui-select-sheet-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ui-select-sheet-close {
+  border: 1px solid var(--border-color);
+  background: var(--bg-table-head);
+  color: var(--text-secondary);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+.ui-select-options {
+  overflow-y: auto;
+  padding: 0.32rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.ui-select-group-label {
+  padding: 0.4rem 0.65rem 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ui-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.52rem 0.72rem;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.ui-select-option:hover,
+.ui-select-option.is-focused,
+.ui-select-option.is-highlighted {
+  background: var(--ui-select-item-hover);
+  color: var(--text-primary);
+}
+
+.ui-select-option.is-selected {
+  background: var(--ui-select-item-active);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ui-select-option:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ui-select-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-select-option-check {
+  color: var(--color-purple-badge-text);
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+
+/* Mobil alt çekmece (Bottom Sheet) */
+@media (max-width: 640px) {
+  .ui-select-menu.is-sheet,
+  .ui-select-menu.is-mobile-sheet {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 70vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: none;
+    z-index: 2410;
+  }
+
+  .ui-select-menu.is-sheet .ui-select-sheet-head,
+  .ui-select-menu.is-mobile-sheet .ui-select-sheet-head {
+    display: flex;
+  }
+
+  .ui-select-menu.is-sheet .ui-select-option,
+  .ui-select-menu.is-mobile-sheet .ui-select-option {
+    min-height: 44px;
+    font-size: 0.94rem;
+  }
+}
+
+/* Animasyonlu Açılır Bileşen (ui-collapse) */
+.ui-collapse {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--market-surface);
+  overflow: hidden;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ui-collapse.is-open {
+  border-color: var(--border-hover);
+  box-shadow: 0 0 24px -10px var(--market-glow);
+}
+
+.ui-collapse-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.ui-collapse-trigger--slim {
+  padding: 0.55rem 0.78rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ui-collapse-trigger:hover {
+  background: var(--ui-collapse-trigger-hover);
+}
+
+.ui-collapse-trigger:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus-ring-color);
+}
+
+.ui-collapse-left,
+.ui-collapse-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.ui-collapse-icon {
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.ui-collapse-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-collapse-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: var(--radius-full);
+  background: var(--ui-collapse-badge-bg);
+  border: 1px solid var(--ui-collapse-badge-border);
+  color: var(--ui-collapse-badge-text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.ui-collapse-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--bg-table-head);
+  color: var(--control-chevron-color);
+  font-size: 0.82rem;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background var(--transition-fast);
+}
+
+.ui-collapse.is-open > .ui-collapse-trigger .ui-collapse-chevron {
+  transform: rotate(180deg);
+  background: var(--color-accent-light);
+}
+
+.ui-collapse-summary {
+  padding: 0 1rem 0.85rem;
+}
+
+.ui-collapse-body {
+  padding: 0.25rem 1rem 1rem;
+  border-top: 1px solid var(--border-subtle);
+  overflow: hidden;
+  transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+/* Kişi Seçici (ui-people-picker) */
+.ui-pp-root {
+  position: relative;
+  width: 100%;
+}
+
+.ui-pp-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ui-pp-control:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: var(--focus-ring-shadow);
+}
+
+.ui-pp-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  padding: 0.3rem 0.25rem;
+  outline: none;
+}
+
+.ui-pp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.24rem 0.55rem 0.24rem 0.3rem;
+  border-radius: var(--radius-full);
+  background: var(--ui-pp-chip-bg);
+  border: 1px solid var(--ui-pp-chip-border);
+  color: var(--text-primary);
+  max-width: 100%;
+}
+
+.ui-pp-chip-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-pp-chip-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--bg-code);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.72rem;
+}
+
+.ui-pp-chip-clear:hover {
+  background: var(--color-danger-light);
+  color: var(--color-danger-text);
+}
+
+.ui-pp-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  z-index: 2300;
+  padding: 0.35rem;
+  border-radius: var(--radius-md);
+  background: var(--ui-pp-menu-bg);
+  border: 1px solid var(--ui-select-menu-border);
+  box-shadow: var(--shadow-lg), 0 0 28px -10px var(--market-glow);
+  backdrop-filter: blur(18px);
+}
+
+.ui-pp-group-title {
+  padding: 0.38rem 0.6rem 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ui-pp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  width: 100%;
+  padding: 0.48rem 0.6rem;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.ui-pp-row:hover,
+.ui-pp-row.is-active,
+.ui-pp-row.is-highlighted {
+  background: var(--ui-select-item-hover);
+}
+
+.ui-pp-avatar,
+.ui-pp-avatar-fallback {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-hover);
+  object-fit: cover;
+}
+
+.ui-pp-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-light);
+  color: var(--color-purple-badge-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ui-pp-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.ui-pp-badge {
+  flex-shrink: 0;
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-full);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.ui-pp-badge.is-discord {
+  background: var(--ui-pp-badge-discord-bg);
+  color: var(--ui-pp-badge-discord-text);
+}
+
+.ui-pp-badge.is-site {
+  background: var(--ui-pp-badge-site-bg);
+  color: var(--ui-pp-badge-site-text);
+}
+
+.ui-pp-state {
+  padding: 0.75rem 0.6rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+ * 20. BORSA PANELİ CİLASI — ÜST BAR, YAPIŞKAN SEKMELER, İKONLAR, MODAL, BANKA
+ * ============================================================================ */
+
+/* Sol Menü Özel Borsa İkonu & Bekleyen Düello Rozeti */
+.sidebar-economy-icon-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  filter: var(--eco-icon-glow);
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+
+.sidebar-link:hover .sidebar-economy-icon-img,
+.sidebar-link.active .sidebar-economy-icon-img {
+  transform: scale(1.1);
+  filter: var(--eco-icon-active-glow);
+}
+
+.sidebar-economy-icon-fallback {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.sidebar-economy-badge {
+  margin-left: auto;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-full);
+  background: var(--eco-notif-badge-bg);
+  color: var(--eco-notif-badge-text);
+  font-size: 0.68rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px var(--market-down-glow);
+}
+
+/* Özel Borsa İkonları */
+.eco-custom-icon {
+  display: inline-block;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
+  filter: var(--eco-icon-glow);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+.eco-icon-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.eco-tab-btn.is-active .eco-custom-icon,
+.eco-tab-btn:hover .eco-custom-icon {
+  transform: scale(1.1);
+  filter: var(--eco-icon-active-glow);
+}
+
+.eco-empty-icon-float {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 0.65rem;
+  display: block;
+  object-fit: contain;
+  filter: var(--eco-icon-active-glow);
+  animation: ecoIconFloat 3.6s ease-in-out infinite;
+}
+
+.eco-empty-emoji-fallback {
+  font-size: 2.5rem;
+  margin-bottom: 0.45rem;
+  display: block;
+}
+
+.eco-empty-msg {
+  margin: 0.25rem 0 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+@keyframes ecoIconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Sade Üst Başlık + 3 Kompakt Özet Çipi + Bildirim Zili */
+.eco-top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+}
+
+.eco-top-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.eco-brand-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.eco-top-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-left: auto;
+}
+
+.eco-summary-chips {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.eco-sum-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.32rem 0.68rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.eco-sum-lbl {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.eco-sum-val {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.84rem;
+}
+
+.eco-sum-val.is-up { color: var(--market-up-text); }
+.eco-sum-val.is-down { color: var(--market-down-text); }
+.eco-sum-val.is-flat { color: var(--market-flat-text); }
+
+.eco-sum-pct {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.08rem 0.38rem;
+  border-radius: var(--radius-full);
+}
+
+.eco-sum-pct.is-up {
+  background: var(--market-up-bg);
+  color: var(--market-up-text);
+}
+
+.eco-sum-pct.is-down {
+  background: var(--market-down-bg);
+  color: var(--market-down-text);
+}
+
+.eco-sum-pct.is-flat {
+  background: var(--market-flat-bg);
+  color: var(--market-flat-text);
+}
+
+.eco-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.58rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Bildirim Zili & Açılır Bildirim Paneli */
+.eco-notif-wrap {
+  position: relative;
+}
+
+.eco-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-table-head);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+
+.eco-bell-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--color-accent-light);
+  transform: translateY(-1px);
+}
+
+.eco-bell-icon {
+  font-size: 1.12rem;
+  line-height: 1;
+}
+
+.eco-bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 0.32rem;
+  border-radius: var(--radius-full);
+  background: var(--eco-notif-badge-bg);
+  color: var(--eco-notif-badge-text);
+  font-size: 0.68rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px var(--market-down-glow);
+}
+
+.eco-notif-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(370px, calc(100vw - 1.5rem));
+  max-height: 440px;
+  z-index: 2350;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--eco-notif-panel-bg);
+  border: 1px solid var(--eco-notif-panel-border);
+  box-shadow: var(--shadow-lg), 0 0 32px -12px var(--market-glow);
+  backdrop-filter: blur(18px);
+  overflow: hidden;
+}
+
+.eco-notif-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.eco-text-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-purple-badge-text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-xs);
+}
+
+.eco-text-btn:hover {
+  background: var(--color-accent-light);
+}
+
+.eco-notif-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.eco-notif-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.eco-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.eco-notif-item:hover {
+  background: var(--bg-table-row-hover);
+}
+
+.eco-notif-item.is-unread {
+  background: var(--eco-notif-unread-bg);
+}
+
+.eco-notif-icon {
+  font-size: 1.18rem;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.eco-notif-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.eco-notif-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.eco-notif-time {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.eco-notif-desc {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.eco-notif-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+/* Yapışkan 5 Sekmeli Üst Çubuk */
+.eco-tabs-bar--sticky {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 45;
+  background: var(--eco-sticky-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-md);
+}
+
+.eco-content-anchor {
+  scroll-margin-top: 5.5rem;
+}
+
+.eco-section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.eco-section-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Yükleme Ekranı (Orbital Loader + Dönen "Biliyor muydun?") */
+.eco-loading-overlay {
+  border-radius: var(--radius-lg);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+  padding: 2rem 1.25rem;
+}
+
+.eco-loading-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+}
+
+.eco-loader-fact-box {
+  width: 100%;
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-hover);
+  text-align: left;
+}
+
+.eco-loader-fact-title {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-purple-badge-text);
+  margin-bottom: 0.25rem;
+}
+
+.eco-loader-slow-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+.eco-loading-skeletons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.eco-skel-card {
+  height: 76px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--market-skeleton-a) 25%, var(--market-skeleton-b) 50%, var(--market-skeleton-a) 75%);
+  background-size: 200% 100%;
+  animation: ecoShimmer 1.4s ease-in-out infinite;
+}
+
+/* Piyasa Üst Şeridi: Mini Piyasa Havası + Düzeltilmiş Kayan Haber Bandı */
+.eco-market-top-strip {
+  display: grid;
+  grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
+  margin-bottom: 0.85rem;
+}
+
+.eco-mini-mood {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+}
+
+.eco-mini-mood-gauge {
+  width: 72px;
+  flex-shrink: 0;
+}
+
+.eco-mini-mood-gauge .eco-gauge-svg {
+  height: 44px;
+}
+
+.eco-mini-mood-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.eco-mini-mood-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.eco-mini-mood-val-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.eco-mini-mood-badge {
+  padding: 0.12rem 0.46rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-light);
+  color: var(--color-purple-badge-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+/* Haber Bandı: Sol Kesilme Düzeltildi (Kenar Maskesi + Sığarsa Sabit) */
+.eco-ticker-bar .eco-ticker-viewport {
+  padding: 0.18rem 0.6rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--text-primary) 20px, var(--text-primary) calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, var(--text-primary) 20px, var(--text-primary) calc(100% - 20px), transparent 100%);
+}
+
+.eco-ticker-track.is-static {
+  animation: none !important;
+  transform: none !important;
+}
+
+.eco-ticker-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding-right: 1.1rem;
+}
+
+.eco-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-secondary);
+}
+
+.eco-ticker-placeholder {
+  color: var(--text-muted);
+}
+
+.eco-ticker-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent-glow);
+}
+
+.eco-view-toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.eco-asset-id {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.eco-asset-name {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eco-asset-sector {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.eco-asset-price {
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.eco-asset-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.eco-badge-halted {
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-xs);
+  background: var(--market-down-bg);
+  border: 1px solid var(--market-down-border);
+  color: var(--market-down-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.eco-tier-pill {
+  padding: 0.12rem 0.46rem;
+  border-radius: var(--radius-full);
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 1px solid var(--border-color);
+  background: var(--bg-table-head);
+  color: var(--text-secondary);
+}
+
+.eco-tier-pill--1 {
+  background: var(--market-up-bg);
+  border-color: var(--market-up-border);
+  color: var(--market-up-text);
+}
+
+.eco-tier-pill--2 {
+  background: var(--color-warning-light);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning-text);
+}
+
+.eco-tier-pill--3 {
+  background: var(--market-down-bg);
+  border-color: var(--market-down-border);
+  color: var(--market-down-text);
+}
+
+.eco-heat-w1 { grid-column: span 1; }
+.eco-heat-w2 { grid-column: span 2; }
+.eco-heat-w3 { grid-column: span 2; }
+
+.eco-collapse-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.eco-news-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.eco-news-codes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.eco-news-drawer-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ============================================================================
+ * MERKEZİ VARLIK DETAY MODALI (max 980px × 90vh, yaylanarak açılır)
+ * ============================================================================ */
+body.eco-modal-open {
+  overflow: hidden;
+}
+
+.eco-center-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: var(--eco-modal-backdrop);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: ecoFadeIn 0.2s ease;
+}
+
+@keyframes ecoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.eco-center-modal {
+  width: min(980px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--eco-modal-bg);
+  border: 1px solid var(--eco-modal-border);
+  box-shadow: var(--eco-modal-shadow);
+  animation: ecoModalSpring 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ecoModalSpring {
+  0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.eco-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.eco-modal-title-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.eco-modal-code-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.eco-modal-sector-pill {
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-purple-badge-bg);
+  border: 1px solid var(--color-purple-badge-border);
+  color: var(--color-purple-badge-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.eco-modal-price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.15rem;
+}
+
+.eco-modal-price {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.eco-modal-body {
+  overflow-y: auto;
+  padding: 1.15rem 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.eco-halt-alert {
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--market-down-bg);
+  border: 1px solid var(--market-down-border);
+  color: var(--market-down-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.eco-modal-action-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.eco-trade-box,
+.eco-modal-pos-box {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eco-trade-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.eco-pct-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.eco-trade-preview {
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+}
+
+.eco-prev-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+}
+
+.eco-prev-row strong {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.eco-trade-submit {
+  width: 100%;
+  margin-top: 0.15rem;
+}
+
+.eco-modal-position {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.eco-pos-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.eco-pos-summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  padding: 0.52rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+}
+
+.eco-pos-summary-grid > div span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.eco-pos-summary-grid > div strong {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.eco-pos-summary-grid > div strong.is-up { color: var(--market-up-text); }
+.eco-pos-summary-grid > div strong.is-down { color: var(--market-down-text); }
+.eco-pos-summary-grid > div strong.is-flat { color: var(--market-flat-text); }
+
+.eco-chart-host--modal,
+.eco-chart-host--detail {
+  flex-shrink: 0;
+  min-height: 270px;
+  height: 270px;
+}
+
+.eco-bank-transfer-card,
+.eco-game-stage {
+  position: relative;
+  z-index: 25;
+  overflow: visible;
+}
+
+.eco-bank-transfer-card:focus-within,
+.eco-game-stage:focus-within {
+  z-index: 42;
+}
+
+.eco-top-header {
+  position: relative;
+  z-index: 50;
+  overflow: visible;
+}
+
+.eco-stat-cell {
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.eco-stat-cell span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.eco-stat-cell strong {
+  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.eco-modal-lore {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.eco-modal-orders-block {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.eco-modal-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.eco-order-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.eco-inline-collapse {
+  margin-top: 0.35rem;
+}
+
+/* Otomatik Emir 4 Kartlı Sihirbaz */
+.eco-wizard-intro {
+  margin: 0 0 0.75rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.eco-wizard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.eco-wizard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.78rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-table-head);
+  color: var(--text-primary);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.eco-wizard-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.eco-wizard-card.is-selected {
+  border-color: var(--border-focus);
+  background: var(--color-accent-light);
+  box-shadow: 0 0 22px -8px var(--market-glow);
+}
+
+.eco-wizard-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.eco-wizard-card-icon {
+  font-size: 1.2rem;
+}
+
+.eco-wizard-mini-svg {
+  width: 68px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.eco-wizard-card strong {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.eco-wizard-card small {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.eco-wizard-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eco-wizard-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.eco-wizard-sentence {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-purple-badge-bg);
+  border: 1px solid var(--color-purple-badge-border);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.eco-wizard-validation {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-xs);
+  background: var(--market-down-bg);
+  border: 1px solid var(--market-down-border);
+  color: var(--market-down-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ============================================================================
+ * PORTFÖY & OYUNLAR & KAZI KAZAN SAHNESİ
+ * ============================================================================ */
+.eco-portfolio-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.eco-port-chip {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--market-surface);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.eco-port-chip span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.eco-port-chip strong {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.eco-portfolio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.eco-positions-wrap {
+  overflow-x: auto;
+}
+
+.eco-donut-flex {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.eco-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.eco-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.eco-code-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.eco-table-name {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Oyunlar Sorumlu Oyun Açılır Alanı & Oyun Sahnesi */
+.eco-rg-collapse {
+  margin-bottom: 0.85rem;
+}
+
+.eco-rg-meter-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.eco-rg-banners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.eco-rg-controls-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  padding-top: 0.5rem;
+}
+
+.eco-rg-control-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.eco-rg-control-item label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.eco-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.eco-help-hint,
+.eco-cooldown-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.eco-crossplatform-banner {
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.85rem;
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-light);
+}
+
+.eco-cross-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.eco-game-stage-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eco-game-stage-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.eco-game-stage-body {
+  padding-top: 0.85rem;
+}
+
+.eco-game-result-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eco-proof-open-btn {
+  flex-shrink: 0;
+}
+
+.eco-bet-controls,
+.eco-duel-create,
+.eco-duel-offers,
+.eco-lottery-panel,
+.eco-slot-machine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.eco-choice-row,
+.eco-duel-offer-btns,
+.eco-lottery-my-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.eco-coin-face {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.eco-paytable-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.eco-bj-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.eco-bj-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.eco-rocket-cashout-btn {
+  min-width: 168px;
+}
+
+.eco-muted-pill {
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.eco-mines-grid-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.eco-wheel-last-pill {
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-purple-badge-text);
+}
+
+.eco-lottery-winners {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.eco-winner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+/* 9. Oyun: Piyade Kazı Kazan Sahnesi */
+.eco-scratch-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.85fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.eco-scratch-ticket {
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--eco-scratch-frame-bg);
+  border: 1px solid var(--eco-bank-card-border);
+  box-shadow: var(--eco-bank-card-glow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.eco-scratch-ticket-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.eco-scratch-art-thumb {
+  width: 44px;
+  height: 68px;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+  border: 1px solid var(--border-hover);
+  flex-shrink: 0;
+}
+
+.eco-scratch-head-copy {
+  min-width: 0;
+}
+
+.eco-scratch-kicker {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-purple-badge-text);
+}
+
+.eco-scratch-head-copy h4 {
+  margin: 0.1rem 0 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.eco-scratch-head-copy p {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.eco-scratch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.eco-scratch-cell {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--eco-scratch-cell-bg);
+  border: 1px solid var(--border-light);
+  user-select: none;
+}
+
+.eco-scratch-cell.is-winning {
+  background: var(--eco-scratch-win-bg);
+  border-color: var(--eco-scratch-win-border);
+  box-shadow: 0 0 18px var(--market-glow);
+}
+
+.eco-scratch-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  padding: 0.3rem;
+  text-align: center;
+}
+
+.eco-scratch-emoji {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.eco-scratch-sym-name {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.eco-scratch-sym-prize {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--color-purple-badge-text);
+}
+
+.eco-scratch-hidden-dot {
+  font-size: 1.2rem;
+  color: var(--text-dim);
+  font-weight: 800;
+}
+
+.eco-scratch-foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 2;
+}
+
+.eco-scratch-mult-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-hover);
+}
+
+.eco-scratch-mult-title {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.eco-scratch-mult-bar small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.eco-scratch-mult-box {
+  position: relative;
+  width: 96px;
+  height: 46px;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  border: 1px solid var(--border-hover);
+  background: var(--eco-scratch-cell-bg);
+  flex-shrink: 0;
+}
+
+.eco-scratch-mult-val {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--color-purple-badge-text);
+}
+
+.eco-scratch-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+}
+
+.eco-scratch-art-hero {
+  width: 108px;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hover);
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.eco-scratch-preview-copy p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.eco-scratch-actions,
+.eco-scratch-buy-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.eco-scratch-price-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.eco-scratch-paytable .eco-paytable-row.is-winning {
+  background: var(--color-accent-light);
+  border-color: var(--border-hover);
+}
+
+/* ============================================================================
+ * CÜZDAN = MODERN BANKA ARAYÜZÜ
+ * ============================================================================ */
+.eco-bank-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+  gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.eco-bank-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.3rem 1.4rem;
+  border-radius: var(--radius-lg);
+  background: var(--eco-bank-card-bg);
+  border: 1px solid var(--eco-bank-card-border);
+  box-shadow: var(--eco-bank-card-glow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.1rem;
+  min-height: 224px;
+}
+
+.eco-bank-watermark {
+  position: absolute;
+  right: -18px;
+  bottom: -18px;
+  width: 168px;
+  height: 168px;
+  object-fit: contain;
+  opacity: 0.14;
+  pointer-events: none;
+  filter: var(--eco-icon-glow);
+}
+
+.eco-bank-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.eco-bank-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.eco-bank-crown {
+  font-size: 1.12rem;
+}
+
+.eco-bank-virtual-pill {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--eco-bank-pill-bg);
+  border: 1px solid var(--eco-bank-pill-border);
+  color: var(--eco-bank-pill-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.eco-bank-card-mid {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.eco-bank-chip {
+  width: 44px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  background: var(--eco-bank-chip-bg);
+  border: 1px solid var(--eco-bank-chip-line);
+  box-shadow: inset 0 0 0 1px var(--eco-bank-chip-line);
+  flex-shrink: 0;
+}
+
+.eco-bank-balance-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.eco-bank-lbl {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.eco-bank-balance {
+  font-family: var(--font-mono);
+  font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+  font-weight: 900;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.eco-bank-card-bottom {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.eco-bank-mini-lbl {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.eco-bank-holder {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eco-bank-acct-no {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.eco-bank-nw-col {
+  text-align: right;
+}
+
+.eco-bank-nw-col strong {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--color-purple-badge-text);
+}
+
+/* 4 Büyük Hızlı İşlem Düğmesi */
+.eco-bank-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.eco-quick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.9rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--market-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.eco-quick-btn:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 0 22px -8px var(--market-glow);
+}
+
+.eco-quick-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.eco-quick-btn--daily {
+  border-color: var(--market-up-border);
+  background: var(--market-up-bg);
+}
+
+.eco-quick-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.eco-quick-btn strong {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.eco-quick-btn small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.eco-streak-pill {
+  margin-top: 0.1rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: var(--market-gold-bg);
+  border: 1px solid var(--market-gold-border);
+  color: var(--market-gold-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* Hesap Özeti + 7 Günlük Gelir/Gider Grafiği */
+.eco-bank-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.eco-bank-summary-card,
+.eco-bank-transfer-card,
+.eco-statement-card {
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 0.9rem;
+}
+
+.eco-bank-summary-grid .eco-bank-summary-card,
+.eco-bank-summary-grid .eco-bank-transfer-card {
+  margin-bottom: 0;
+}
+
+.eco-pnl-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.eco-pnl-box {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.eco-pnl-lbl {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.eco-pnl-val {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.eco-pnl-val.is-up { color: var(--market-up-text); }
+.eco-pnl-val.is-down { color: var(--market-down-text); }
+.eco-pnl-val.is-flat { color: var(--market-flat-text); }
+
+.eco-pnl-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.eco-summary-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.eco-bank-chart-box {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.eco-bank-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.eco-bank-chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.eco-dot-up,
+.eco-dot-down {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.25rem;
+}
+
+.eco-dot-up { background: var(--market-up); }
+.eco-dot-down { background: var(--market-down); }
+
+.eco-bank-bar-chart {
+  width: 100%;
+  min-height: 112px;
+}
+
+.eco-bar-svg {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+.eco-bar-day {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+/* Havale Kartı & Son Gönderilenler */
+.eco-transfer-recent-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.65rem 0 0.85rem;
+}
+
+.eco-transfer-recent-lbl {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.eco-transfer-recent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.eco-recent-person-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: var(--bg-table-head);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.eco-recent-person-chip:hover {
+  border-color: var(--border-hover);
+  background: var(--color-accent-light);
+  color: var(--text-primary);
+}
+
+.eco-transfer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eco-transfer-fields-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.eco-transfer-preview {
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* Günlere Ayrılmış Banka Ekstresi (Hesap Hareketleri) */
+.eco-statement-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.65rem 0 0.85rem;
+}
+
+.eco-extra-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.4rem;
+}
+
+.eco-statement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.eco-stmt-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.eco-stmt-day-heading {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-purple-badge-text);
+  padding: 0.2rem 0.1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.eco-stmt-row,
+.eco-hist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-subtle);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.eco-stmt-row:hover,
+.eco-hist-row:hover {
+  border-color: var(--border-light);
+  background: var(--bg-table-row-hover);
+}
+
+.eco-stmt-left,
+.eco-hist-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.eco-stmt-icon,
+.eco-hist-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-light);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.eco-stmt-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.eco-stmt-meta strong {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eco-stmt-meta small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.eco-stmt-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.12rem;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.eco-stmt-amt {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.eco-stmt-amt.is-up { color: var(--market-up-text); }
+.eco-stmt-amt.is-down { color: var(--market-down-text); }
+.eco-stmt-amt.is-flat { color: var(--market-flat-text); }
+
+.eco-stmt-bal {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.eco-history-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.85rem;
+}
+
+.eco-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  padding-top: 0.45rem;
+}
+
+.eco-setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.eco-whatis-body p {
+  margin: 0.35rem 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* Sıralama Vurgu Kartları & Tablo */
+.eco-lb-highlight {
+  padding: 1.05rem 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.eco-lb-hi-icon {
+  font-size: 1.9rem;
+  flex-shrink: 0;
+}
+
+.eco-lb-hi-lbl {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.eco-leaderboard-table-wrap {
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+}
+
+/* İlk Giriş Koşulları & Kanıt Modal İçeriği */
+.eco-terms-card {
+  width: min(560px, 100%);
+}
+
+.eco-terms-intro {
+  margin: 0.35rem 0 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.eco-proof-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.eco-proof-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.eco-proof-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.eco-proof-row span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.eco-proof-row code {
+  font-size: 0.76rem;
+  word-break: break-all;
+  color: var(--text-code);
+}
+
+/* Toast Yığını — Sağ Alt Geri Bildirim Hapının Üzerinde (Çakışma Yok!) */
+.eco-toast-stack {
+  bottom: 5.5rem;
+  right: 1.25rem;
+  z-index: 2600;
+  max-width: min(360px, calc(100vw - 1.5rem));
+}
+
+.eco-toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: var(--eco-toast-bg);
+  border: 1px solid var(--eco-toast-border);
+  box-shadow: var(--eco-toast-shadow);
+  backdrop-filter: blur(16px);
+}
+
+.eco-toast--success { border-color: var(--market-up-border); }
+.eco-toast--danger { border-color: var(--market-down-border); }
+.eco-toast--warning { border-color: var(--color-warning-border); }
+.eco-toast--info { border-color: var(--color-info-border); }
+
+.eco-toast-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.eco-toast-title {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.eco-toast-body {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.38;
+}
+
+.eco-toast-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.eco-toast-close:hover {
+  color: var(--text-primary);
+}
+
+/* Tek Satır Sade Alt Bilgi Şeridi */
+.eco-disclaimer-bar--slim {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.78rem;
+}
+
+/* Yeni [hidden] Kesin Gizleme Kuralları */
+.eco-center-modal-backdrop[hidden],
+.eco-loading-overlay[hidden],
+.eco-notif-panel[hidden],
+.eco-bell-badge[hidden],
+.sidebar-economy-badge[hidden],
+.eco-halt-alert[hidden],
+.eco-wizard-validation[hidden],
+.eco-crossplatform-banner[hidden],
+.eco-transfer-recent-wrap[hidden],
+.ui-collapse-body[hidden],
+.ui-select-menu[hidden],
+.ui-select-backdrop[hidden],
+.ui-pp-dropdown[hidden],
+.ui-pp-chip[hidden] {
+  display: none !important;
+}
+
+/* ============================================================================
+ * DUYARLI (RESPONSIVE) KURALLAR — 1024px, 768px, 640px & 390px SIFIR TAŞMA
+ * ============================================================================ */
+@media (max-width: 1024px) {
+  .eco-market-top-strip,
+  .eco-portfolio-grid,
+  .eco-bank-hero-grid,
+  .eco-bank-summary-grid,
+  .eco-modal-action-grid,
+  .eco-scratch-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .eco-top-header {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .eco-top-right {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+
+  .eco-tabs-bar--sticky {
+    top: var(--sidebar-mobile-topbar-height);
+  }
+
+  .eco-content-anchor {
+    scroll-margin-top: 8.2rem;
+  }
+
+  .eco-portfolio-chips,
+  .eco-loading-skeletons,
+  .eco-rg-controls-panel,
+  .eco-settings-grid,
+  .eco-transfer-fields-grid,
+  .eco-wizard-cards,
+  .eco-wizard-inputs-grid,
+  .eco-pnl-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eco-bank-card-bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eco-bank-nw-col {
+    grid-column: span 2;
+    text-align: left;
+  }
+
+  .eco-scratch-preview-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .eco-center-modal-backdrop {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .eco-center-modal {
+    width: 100%;
+    max-height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+
+  .eco-bank-quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eco-summary-chips {
+    width: 100%;
+  }
+
+  .eco-sum-chip {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  .eco-toast-stack {
+    right: 0.75rem;
+    left: 0.75rem;
+    bottom: 5.25rem;
+    max-width: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .eco-bank-quick-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eco-bank-card {
+    padding: 1rem;
+  }
+
+  .eco-stmt-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-empty-icon-float,
+  .eco-center-modal,
+  .eco-center-modal-backdrop,
+  .eco-skel-card,
+  .ui-select-menu {
+    animation: none !important;
+  }
+
+  .ui-collapse-body,
+  .ui-collapse-chevron,
+  .ui-select-chevron,
+  .eco-custom-icon {
+    transition: none !important;
+  }
+}

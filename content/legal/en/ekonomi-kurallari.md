@@ -1,7 +1,7 @@
 ---
 title: Pi_COİN Economy, Fictional Market & Chance Games Rules
-version: 1.0
-lastUpdated: 2026-12-07
+version: 1.1
+lastUpdated: 2026-12-08
 ---
 
 # Pi_COİN Economy, Fictional Market & Chance Games Rules
@@ -42,17 +42,18 @@ If you believe an action was taken in error, you may appeal via [Report Abuse](/
 
 ## 5. Chance Games, Target RTP & Provable Fairness
 
-- **8 Games & Target Theoretical Return-to-Player (RTP):**
-  - Coin Flip (`95%`), Piyade Slots (`93%`), Blackjack (`94–96%`), Crown Rocket (`95%`), Mines (`95%`), Crown Wheel (`92%` + free daily spin), Weekly Lottery (`85%` pool payout), Duel (`95%`, `5%` treasury fee).
+- **9 Games & Target Theoretical Return-to-Player (RTP):**
+  - Coin Flip (`95%`), Piyade Slots (`93%`), Blackjack (`94–96%`), Crown Rocket (`95%`), Mines (`95%`), Crown Wheel (`92%` + free daily spin), Weekly Lottery (`85%` pool payout), Duel (`95%`, `5%` treasury fee), Piyade Scratch (`91%`, fixed `25 / 50 / 100 / 250 Pi` tickets with Royal Multiplier).
 - **Server Authority & Provably Fair Proofs:** All outcomes are generated exclusively on the server using cryptographic **HMAC-SHA256**; the browser never generates outcomes. After each settled round, open the "Proof" modal to verify `commitHash`, `serverSeed`, and `nonce`.
 - **Crown Rocket Latency Notice:** Crown Rocket resolves strictly on the server clock with **no latency compensation**; setting an auto-cashout target is recommended to avoid network delay surprises.
 - **Platform Integrity:** Active sessions continue on the platform where they started (Site or Discord) and may be safely auto-resolved from the other platform if needed.
 
-## 6. Responsible Gaming, Age Note & Leaderboard Privacy
+## 6. Responsible Gaming, Age Eligibility & Leaderboard Privacy
 
-- **Age Note:** The platform is for users aged **13 and older** (users aged 13–17 require parental/guardian permission). Chance games may be adult-oriented, and community staff may optionally restrict game access via a dedicated role gate (`ECONOMY_GAMES_REQUIRE_ROLE_ID`). New members cannot send transfers for their first 24 hours and have a `100 Pi` maximum game bet during that window.
-- **Daily Loss Limit:** Default daily net game loss limit is `10,000 Pi`. Lowering your limit takes effect immediately; increasing your limit requires a mandatory **24-hour cooling-off delay**.
-- **Irreversible Breaks:** You may activate a `1-hour`, `24-hour`, `7-day`, or `30-day` chance-games break at any time. Active breaks **cannot be reversed or shortened** (market trading and wallet remain accessible).
-- **Leaderboard & Privacy:** Rankings are strictly by **Net Worth** — **there is NO gambling winnings leaderboard**. Management/Developer accounts are excluded from titles and rewards. Toggling "Hide me on leaderboard" under Wallet → Settings immediately replaces your name with `Anonymous #N`.
+- **Entertainment Only:** Pi_COİN and all connected market/game features exist strictly for community entertainment and carry no real-world monetary value, prize redemption, or financial return.
+- **Age Eligibility:** The platform is for users aged **13 and older**; users aged **13–17** require parental/guardian permission. Because chance games may include adult-oriented mechanics, community staff may optionally restrict game access via a dedicated role gate (`ECONOMY_GAMES_REQUIRE_ROLE_ID`). New members cannot send transfers for their first 24 hours and have a `100 Pi` maximum game bet during that window.
+- **Daily Loss Limit:** Default daily net game loss limit is `10,000 Pi`, and a single round stake cannot exceed `25%` of your wallet balance. Lowering your limit takes effect **immediately**; increasing your limit requires a mandatory **24-hour cooling-off delay**.
+- **Irreversible Breaks & 3-Round Reminder:** Playing 3 consecutive rounds of the same game surfaces a gentle break reminder. You may activate a `1-hour`, `24-hour`, `7-day`, or `30-day` chance-games break at any time. Active breaks **cannot be reversed or shortened** (market trading and bank wallet remain accessible).
+- **Leaderboard & Privacy:** Rankings are strictly by **Net Worth** — **there is NO gambling winnings leaderboard**. Management/Developer accounts are excluded from titles and rewards. Toggling "Hide me on leaderboard" under Wallet → Account Settings immediately replaces your name with `Anonymous #N`.
 
 For personal data and retention details, see our [Privacy Policy](/en/yasal/gizlilik-politikasi) and [KVKK Privacy Notice](/en/yasal/kvkk-aydinlatma).

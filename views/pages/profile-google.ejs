@@ -66,22 +66,15 @@
   <div class="glass-card profile-banner-card">
     <div class="profile-banner-inner">
       <div class="profile-banner-identity">
-        <div class="profile-avatar-wrap">
-          <% if (avatarUrl) { %>
-            <img
-              src="<%= avatarUrl %>"
-              alt="<%= member.displayName %>"
-              width="86"
-              height="86"
-              loading="lazy"
-              decoding="async"
-              class="profile-avatar-img"
-            />
-          <% } else { %>
-            <div class="profile-avatar-img profile-avatar-initial" aria-hidden="true"><%= initialChar %></div>
-          <% } %>
-          <span class="status-dot-success profile-avatar-dot"></span>
-        </div>
+        <%- include('../partials/ui-avatar', {
+          src: avatarUrl || '',
+          name: member.displayName || 'P',
+          alt: member.displayName || 'P',
+          size: 'xl',
+          ring: true,
+          glow: true,
+          statusDot: true
+        }) %>
         <div>
           <div class="profile-title-row">
             <h1 class="profile-display-name"><%= member.displayName %></h1>

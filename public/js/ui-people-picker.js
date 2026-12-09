@@ -92,12 +92,26 @@
     return next;
   }
 
-  function renderAvatarHtml(person) {
-    const initial = escapeHtml((String(person.displayName || 'Ü').trim().charAt(0) || 'Ü').toUpperCase());
-    if (person.avatarUrl) {
-      return `<span class="ui-pp-avatar"><img src="${escapeHtml(person.avatarUrl)}" alt="" width="30" height="30" loading="lazy" decoding="async" onerror="this.remove();" /><span class="ui-pp-avatar-fallback">${initial}</span></span>`;
+  function renderAvatarHtml(person, { size = 'sm', ring = true } = {}) {
+    const src = person && person.avatarUrl ? String(person.avatarUrl) : '';
+    const name = person && person.displayName ? String(person.displayName) : 'Ü';
+    if (typeof window !== 'undefined' && window.UiAvatar && typeof window.UiAvatar.renderHtml === 'function') {
+      return window.UiAvatar.renderHtml({
+        src,
+        name,
+        size,
+        ring,
+        decorative: true,
+      });
     }
-    return `<span class="ui-pp-avatar"><span class="ui-pp-avatar-fallback">${initial}</span></span>`;
+    const px = size === 'xs' ? 24 : 32;
+    const initial = escapeHtml((name.trim().charAt(0) || 'Ü').toUpperCase());
+    const ringCls = ring ? ' ui-avatar--ring' : '';
+    const safeSrc = /^(https?:\/\/|\/(?!\/))/i.test(src.trim()) ? src.trim() : '';
+    const imgPart = safeSrc
+      ? `<img class="ui-avatar-img" src="${escapeHtml(safeSrc)}" alt="" width="${px}" height="${px}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
+      : '';
+    return `<span class="ui-avatar ui-avatar--${size}${ringCls}" data-ui-avatar="1" data-avatar-size="${size}" aria-hidden="true"><span class="ui-avatar-core">${imgPart}<span class="ui-avatar-fallback" aria-hidden="true"${safeSrc ? ' hidden' : ''}>${initial}</span></span></span>`;
   }
 
   function createPeoplePicker({
@@ -238,6 +252,9 @@
       }
 
       dropdownEl.innerHTML = html;
+      if (typeof window !== 'undefined' && window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(dropdownEl);
+      }
       dropdownEl.querySelectorAll('.ui-pp-row').forEach((btn) => {
         btn.addEventListener('pointerdown', (ev) => {
           ev.preventDefault();
@@ -305,11 +322,14 @@
 
       const badgeText = selected.badge === 'site' ? labels.siteBadge : labels.discordBadge;
       chipEl.innerHTML = `
-        ${renderAvatarHtml(selected)}
+        ${renderAvatarHtml(selected, { size: 'xs', ring: false })}
         <span class="ui-pp-chip-name">${escapeHtml(selected.displayName)}</span>
         <span class="ui-pp-badge ${selected.badge === 'site' ? 'is-site' : 'is-discord'}">${escapeHtml(badgeText)}</span>
         <button type="button" class="ui-pp-chip-clear" data-fx="off" aria-label="${escapeHtml(labels.clearAria)}">✕</button>
       `;
+      if (typeof window !== 'undefined' && window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(chipEl);
+      }
       chipEl.hidden = false;
       inputEl.hidden = true;
       inputEl.value = '';

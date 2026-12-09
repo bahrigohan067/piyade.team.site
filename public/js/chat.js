@@ -575,9 +575,16 @@
     thicknessPx = 2,
     allowAnimated = true,
   }) {
+    const px = Math.max(20, Math.round(Number(sizePx) || 40));
+    const sizeKey = px <= 26 ? 'xs' : px <= 36 ? 'sm' : px <= 48 ? 'md' : px <= 72 ? 'lg' : 'xl';
+
     const wrap = document.createElement('span');
-    wrap.className = 'chat-ring';
-    wrap.style.setProperty('--ring-size', `${sizePx}px`);
+    wrap.className = `ui-avatar ui-avatar--${sizeKey} ui-avatar--ring chat-ring`;
+    wrap.dataset.uiAvatar = '1';
+    wrap.dataset.avatarSize = sizeKey;
+    wrap.style.setProperty('--ui-avatar-size', `${px}px`);
+    wrap.style.setProperty('--ui-avatar-ring-width', `${thicknessPx}px`);
+    wrap.style.setProperty('--ring-size', `${px}px`);
     wrap.style.setProperty('--ring-thickness', `${thicknessPx}px`);
     if (userId) {
       wrap.dataset.ringUserId = String(userId);
@@ -592,29 +599,37 @@
     applyRingStylesToEl(wrap, effectiveRing, { allowAnimated });
 
     const inner = document.createElement('span');
-    inner.className = 'chat-ring-inner';
+    inner.className = 'ui-avatar-core chat-ring-inner';
 
-    const initialLetter = String(displayName || '?').trim().charAt(0).toUpperCase() || '?';
-    const makeFallback = () => {
-      const fb = document.createElement('span');
-      fb.className = 'chat-avatar-fallback';
-      fb.textContent = initialLetter;
-      return fb;
-    };
+    const cleanName = String(displayName || '?').trim();
+    const initialLetter = cleanName ? cleanName.charAt(0).toLocaleUpperCase('tr-TR') : '?';
+    const fb = document.createElement('span');
+    fb.className = 'ui-avatar-fallback chat-avatar-fallback';
+    fb.setAttribute('aria-hidden', 'true');
+    fb.textContent = initialLetter;
 
-    if (avatarUrl) {
+    const safeSrc =
+      typeof avatarUrl === 'string' && /^(https?:\/\/|\/(?!\/))/i.test(avatarUrl.trim()) ? avatarUrl.trim() : '';
+
+    if (safeSrc) {
       const img = document.createElement('img');
-      img.className = 'chat-avatar-img';
-      img.src = avatarUrl;
-      img.alt = displayName;
+      img.className = 'ui-avatar-img chat-avatar-img';
+      img.src = safeSrc;
+      img.alt = cleanName;
+      img.width = px;
+      img.height = px;
       img.loading = 'lazy';
       img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      fb.hidden = true;
       img.addEventListener('error', () => {
-        inner.replaceChildren(makeFallback());
+        img.hidden = true;
+        img.classList.add('is-broken');
+        fb.hidden = false;
       });
-      inner.appendChild(img);
+      inner.append(img, fb);
     } else {
-      inner.appendChild(makeFallback());
+      inner.appendChild(fb);
     }
 
     wrap.appendChild(inner);
@@ -691,18 +706,36 @@
   // ==========================================================================
   // 6) SOHBET LİSTESİ (SABİT GRUP + BİREBİR SOHBETLER) VE REHBER ARAMASI
   // ==========================================================================
-  function createGroupBrandAvatarEl(avatarUrl, sizePx = 44) {
+  function createGroupBrandAvatarEl(avatarUrl, sizePx = 42) {
+    const px = Math.max(24, Math.round(Number(sizePx) || 42));
+    const src = avatarUrl || boot.brandIconUrl || '/img/brand/icon-192.png?v=1';
+    if (window.UiAvatar && typeof window.UiAvatar.createElement === 'function') {
+      return window.UiAvatar.createElement({
+        src,
+        name: 'Genel Sohbet',
+        alt: 'Genel Sohbet',
+        size: 'md',
+        customPx: px,
+        extraClass: 'chat-group-avatar',
+      });
+    }
     const wrap = document.createElement('span');
-    wrap.className = 'chat-group-avatar';
-    wrap.style.width = `${sizePx}px`;
-    wrap.style.height = `${sizePx}px`;
+    wrap.className = 'ui-avatar ui-avatar--md chat-group-avatar';
+    wrap.dataset.uiAvatar = '1';
+    wrap.dataset.avatarSize = 'md';
+    wrap.style.setProperty('--ui-avatar-size', `${px}px`);
+    const core = document.createElement('span');
+    core.className = 'ui-avatar-core';
     const img = document.createElement('img');
-    img.className = 'chat-avatar-img';
-    img.src = avatarUrl || boot.brandIconUrl || '/img/brand/icon-192.png?v=1';
+    img.className = 'ui-avatar-img chat-avatar-img';
+    img.src = src;
     img.alt = 'Genel Sohbet';
+    img.width = px;
+    img.height = px;
     img.loading = 'lazy';
     img.decoding = 'async';
-    wrap.appendChild(img);
+    core.appendChild(img);
+    wrap.appendChild(core);
     return wrap;
   }
 

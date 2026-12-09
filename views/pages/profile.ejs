@@ -39,18 +39,15 @@
 <div class="glass-card profile-banner-card">
   <div class="profile-banner-inner">
     <div class="profile-banner-identity">
-      <div class="profile-avatar-wrap">
-        <img
-          src="<%= safeDiscord.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png' %>"
-          alt="<%= displayTitle %>"
-          width="86"
-          height="86"
-          loading="lazy"
-          decoding="async"
-          class="profile-avatar-img"
-        />
-        <span class="status-dot-success profile-avatar-dot"></span>
-      </div>
+      <%- include('../partials/ui-avatar', {
+        src: safeDiscord.avatarUrl || '',
+        name: displayTitle,
+        alt: displayTitle,
+        size: 'xl',
+        ring: true,
+        glow: true,
+        statusDot: true
+      }) %>
       <div>
         <div class="profile-title-row">
           <h1 class="profile-display-name"><%= displayTitle %></h1>

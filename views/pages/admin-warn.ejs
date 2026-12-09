@@ -132,8 +132,13 @@
         />
         <div id="selectedMemberBadge">
           <% if (preselectedMember) { %>
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 12px; background: rgba(59, 130, 246, 0.15); border-radius: var(--radius-sm); border: 1px solid rgba(59, 130, 246, 0.3);">
-              <img src="<%= preselectedMember.discord?.avatarUrl %>" style="width: 24px; height: 24px; border-radius: 50%;" />
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px 12px; background: rgba(59, 130, 246, 0.15); border-radius: var(--radius-sm); border: 1px solid rgba(59, 130, 246, 0.3);">
+              <%- include('../partials/ui-avatar', {
+                src: (preselectedMember.discord && preselectedMember.discord.avatarUrl) || '',
+                name: (preselectedMember.discord && preselectedMember.discord.displayName) || 'Ü',
+                size: 'xs',
+                decorative: true
+              }) %>
               <span><%= t('adminWarn.selectedPrefix') %> <strong><%= preselectedMember.discord?.displayName %></strong> (<code><%= preselectedMember.discord?.id %></code>)</span>
             </div>
           <% } %>

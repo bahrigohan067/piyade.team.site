@@ -264,16 +264,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const safeId = escapeHtmlClient(m.id);
                 const safeName = escapeHtmlClient(m.displayName);
                 const safeUser = escapeHtmlClient(m.username);
-                const safeAvatar = escapeHtmlClient(
-                  m.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png'
-                );
+                const rawAvatar = m.avatarUrl || '';
+                const safeAvatar = escapeHtmlClient(rawAvatar);
                 const safeReal = m.registration?.realName
                   ? `• (${escapeHtmlClient(m.registration.realName)})`
                   : '';
+                const avHtml =
+                  window.UiAvatar && typeof window.UiAvatar.renderHtml === 'function'
+                    ? window.UiAvatar.renderHtml({ src: rawAvatar, name: m.displayName || 'Ü', size: 'sm', decorative: true })
+                    : `<span class="ui-avatar ui-avatar--sm" data-ui-avatar="1" aria-hidden="true"><span class="ui-avatar-core"><span class="ui-avatar-fallback">${escapeHtmlClient((m.displayName || 'Ü').charAt(0).toUpperCase())}</span></span></span>`;
 
                 return `
-                  <div class="member-search-item" data-id="${safeId}" data-name="${safeName}" data-avatar="${safeAvatar}" style="padding: 10px; cursor: pointer; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px;">
-                    <img src="${safeAvatar}" style="width: 28px; height: 28px; border-radius: 50%;" />
+                  <div class="member-search-item admin-warn-dropdown-item" data-id="${safeId}" data-name="${safeName}" data-avatar="${safeAvatar}" style="padding: 8px 10px; cursor: pointer; border-bottom: 1px solid var(--border-color);">
+                    ${avHtml}
                     <div>
                       <strong style="color: var(--text-primary);">${safeName}</strong>
                       <div style="font-size: 0.8rem; color: var(--text-muted);">${safeUser} • ID: ${safeId} ${safeReal}</div>
@@ -282,6 +285,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
               })
               .join('');
+            if (window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+              window.UiAvatar.bindFallbacks(memberResultsList);
+            }
           }
           memberResultsList.style.display = 'block';
         } catch (err) {
@@ -305,15 +311,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (selectedMemberBadge) {
           const safeId = escapeHtmlClient(id);
           const safeName = escapeHtmlClient(name);
-          const safeAvatar = escapeHtmlClient(
-            avatar || 'https://cdn.discordapp.com/embed/avatars/0.png'
-          );
+          const avHtml =
+            window.UiAvatar && typeof window.UiAvatar.renderHtml === 'function'
+              ? window.UiAvatar.renderHtml({ src: avatar || '', name: name || 'Ü', size: 'xs', decorative: true })
+              : `<span class="ui-avatar ui-avatar--xs" data-ui-avatar="1" aria-hidden="true"><span class="ui-avatar-core"><span class="ui-avatar-fallback">${escapeHtmlClient((name || 'Ü').charAt(0).toUpperCase())}</span></span></span>`;
           selectedMemberBadge.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 12px; background: var(--bg-card-hover); border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
-              <img src="${safeAvatar}" style="width: 24px; height: 24px; border-radius: 50%;" />
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px 12px; background: var(--bg-card-hover); border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+              ${avHtml}
               <span>${escapeHtmlClient(selectedLabel)} <strong>${safeName}</strong> (<code>${safeId}</code>)</span>
             </div>
           `;
+          if (window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+            window.UiAvatar.bindFallbacks(selectedMemberBadge);
+          }
         }
       }
     });

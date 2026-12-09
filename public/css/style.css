@@ -6802,12 +6802,17 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 }
 
 .chat-list-section-title {
-  padding: 0.35rem 0.55rem;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 0.42rem 0.6rem;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
+  background: var(--ui-avatar-sticky-bg);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .chat-items-container {
@@ -6818,9 +6823,10 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 
 .chat-conv-item {
   width: 100%;
+  min-height: 52px;
   display: flex;
   align-items: center;
-  gap: 0.58rem;
+  gap: 12px;
   padding: 0.42rem 0.56rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
@@ -6983,10 +6989,11 @@ body:has(.orbital-overlay.is-open) .feedback-pill-root {
 .chat-ring::before {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: 0;
   border-radius: var(--radius-full);
   background: var(--ring-gradient);
   z-index: 0;
+  pointer-events: none;
 }
 
 .chat-ring--spin::before {
@@ -16208,79 +16215,182 @@ body.is-chat-fullscreen .cookie-notice-bar {
   color: var(--text-secondary);
 }
 
-/* Oyunlar Sekmesi & Sorumlu Oyun */
-.eco-rg-bar {
-  padding: 1rem 1.15rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
+/* Oyunlar Sekmesi: Başlık, İflas Çipi & İflas Kartı, Kendi Limitim, Parası Kadar Bahis */
+.eco-games-title-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
 }
 
-.eco-rg-top {
+.eco-bankrupt-header-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: var(--radius-full);
+  background: var(--color-danger-light);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.eco-bankrupt-header-chip[hidden],
+.eco-game-settings-collapse[hidden],
+.eco-game-role-notice[hidden],
+.eco-bet-balance-hint[hidden],
+.eco-self-limit-status[hidden],
+.ui-collapse-badge[hidden] {
+  display: none !important;
+}
+
+.eco-game-role-notice {
+  padding: 0.7rem 0.95rem;
+  margin-bottom: 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--color-warning-light);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.eco-game-settings-collapse {
+  margin-bottom: 0.85rem;
+}
+
+.eco-self-limit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.45rem;
+}
+
+.eco-self-limit-panel label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.eco-self-limit-status {
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.eco-self-limit-status.is-reached {
+  background: var(--color-danger-light);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-text);
+  font-weight: 600;
+}
+
+.eco-bankrupt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--color-danger-border);
+  box-shadow: 0 0 24px -10px var(--color-danger-border);
+}
+
+.eco-bankrupt-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.eco-bankrupt-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.eco-bankrupt-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.eco-bankrupt-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.eco-bankrupt-desc,
+.eco-bankrupt-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.eco-bankrupt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.eco-bankrupt-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  text-align: left;
+}
+
+.eco-bankrupt-btn-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.eco-bet-label-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
-.eco-rg-badge {
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-right: 0.5rem;
-}
-
-.eco-rg-note {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.eco-rg-actions {
-  display: inline-flex;
   gap: 0.45rem;
 }
 
-.eco-rg-meter-labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
+.eco-bet-wallet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
   color: var(--text-secondary);
-  margin-bottom: 0.35rem;
 }
 
-.eco-rg-meter-track {
-  height: 10px;
-  border-radius: var(--radius-full);
-  background: var(--market-meter-track);
-  overflow: hidden;
+.eco-bet-balance-hint {
+  margin-top: 0.1rem;
+  font-size: 0.76rem;
+  color: var(--color-warning-text);
+  font-weight: 600;
 }
 
-.eco-rg-meter-fill {
-  height: 100%;
-  width: 0%;
-  border-radius: var(--radius-full);
-  transition: width 0.35s ease;
+.eco-payout-cap-note {
+  margin: 0.1rem 0 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
-
-.eco-rg-meter-fill.is-ok { background: var(--market-meter-ok); }
-.eco-rg-meter-fill.is-warn { background: var(--market-meter-warn); }
-.eco-rg-meter-fill.is-danger { background: var(--market-meter-danger); }
-
-.eco-rg-status-banners {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.eco-rg-pill {
-  padding: 0.32rem 0.65rem;
-  border-radius: var(--radius-xs);
-  font-size: 0.8rem;
-}
-
-.eco-rg-pill.is-danger { background: var(--color-danger-light); color: var(--color-danger-text); }
-.eco-rg-pill.is-warn { background: var(--color-warning-light); color: var(--color-warning-text); }
-.eco-rg-pill.is-info { background: var(--color-info-light); color: var(--color-info-text); }
 
 .eco-games-grid {
   display: grid;
@@ -16307,10 +16417,6 @@ body.is-chat-fullscreen .cookie-notice-bar {
 .eco-game-card.is-selected {
   border-color: var(--color-accent);
   box-shadow: 0 0 24px -6px var(--market-glow);
-}
-
-.eco-game-card.is-locked {
-  opacity: 0.62;
 }
 
 .eco-game-card-top {
@@ -16834,12 +16940,6 @@ body.is-chat-fullscreen .cookie-notice-bar {
   margin-top: 0.75rem;
 }
 
-.eco-break-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
 .eco-toggle-row {
   display: flex;
   align-items: flex-start;
@@ -17038,7 +17138,6 @@ body.is-chat-fullscreen .cookie-notice-bar {
 .eco-initial-loader[hidden],
 .eco-game-stage[hidden],
 .eco-cross-platform-banner[hidden],
-.eco-replay-reminder[hidden],
 .eco-halt-banner[hidden],
 .eco-member-picker-list[hidden],
 .eco-selected-recipient[hidden] {
@@ -17146,8 +17245,7 @@ body.is-chat-fullscreen .cookie-notice-bar {
 
   .eco-tab-indicator,
   .eco-wheel-disc,
-  .eco-donut-seg,
-  .eco-rg-meter-fill {
+  .eco-donut-seg {
     transition: none !important;
   }
 }
@@ -17706,20 +17804,29 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .ui-pp-group-title {
-  padding: 0.38rem 0.6rem 0.2rem;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 0.42rem 0.62rem;
+  margin-bottom: 0.15rem;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-muted);
+  background: var(--ui-pp-menu-bg);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .ui-pp-row {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 0.62rem;
+  gap: 12px;
   width: 100%;
-  padding: 0.48rem 0.6rem;
+  min-height: 44px;
+  padding: 0.42rem 0.6rem;
   border: none;
   border-radius: var(--radius-xs);
   background: transparent;
@@ -17737,24 +17844,242 @@ input[type="number"]::-webkit-outer-spin-button {
   background: var(--ui-select-item-hover);
 }
 
-.ui-pp-avatar,
-.ui-pp-avatar-fallback {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  flex-shrink: 0;
-  border: 1.5px solid var(--border-hover);
-  object-fit: cover;
-}
-
-.ui-pp-avatar-fallback {
+/* ============================================================================
+ * ORTAK AVATAR BİLEŞENİ (ui-avatar) — TEK KAYNAK, SABİT BOYUT, SIFIR TAŞMA
+ * ============================================================================ */
+.ui-avatar {
+  --ui-avatar-size: 40px;
+  --ui-avatar-ring-width: 2px;
+  --ui-avatar-font-size: 0.92rem;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-accent-light);
-  color: var(--color-purple-badge-text);
-  font-size: 0.78rem;
+  flex: 0 0 auto;
+  width: var(--ui-avatar-size);
+  height: var(--ui-avatar-size);
+  min-width: var(--ui-avatar-size);
+  min-height: var(--ui-avatar-size);
+  max-width: var(--ui-avatar-size);
+  max-height: var(--ui-avatar-size);
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  vertical-align: middle;
+  box-sizing: border-box;
+  isolation: isolate;
+  contain: layout paint;
+  border: 1.5px solid var(--ui-avatar-border);
+  background: var(--ui-avatar-bg);
+}
+
+.ui-avatar--xs {
+  --ui-avatar-size: 24px;
+  --ui-avatar-ring-width: 1.5px;
+  --ui-avatar-font-size: 0.68rem;
+}
+
+.ui-avatar--sm {
+  --ui-avatar-size: 32px;
+  --ui-avatar-ring-width: 2px;
+  --ui-avatar-font-size: 0.78rem;
+}
+
+.ui-avatar--md {
+  --ui-avatar-size: 40px;
+  --ui-avatar-ring-width: 2px;
+  --ui-avatar-font-size: 0.92rem;
+}
+
+.ui-avatar--lg {
+  --ui-avatar-size: 56px;
+  --ui-avatar-ring-width: 2.5px;
+  --ui-avatar-font-size: 1.25rem;
+}
+
+.ui-avatar--xl {
+  --ui-avatar-size: 96px;
+  --ui-avatar-ring-width: 3px;
+  --ui-avatar-font-size: 2.15rem;
+}
+
+.ui-avatar--ring {
+  border: none;
+  padding: var(--ui-avatar-ring-width);
+  background: transparent;
+}
+
+.ui-avatar--ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: var(--ring-gradient, var(--ui-avatar-ring-bg));
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ui-avatar--ring-spin::before {
+  animation: chatRingAngleSpin 4.5s linear infinite;
+}
+
+.ui-avatar--ring-spin.chat-ring--fallback-rotate::before {
+  animation: chatRingFallbackRotate 4.5s linear infinite;
+}
+
+.ui-avatar--ring-pulse::before {
+  animation: chatRingPulse 2.4s ease-in-out infinite;
+}
+
+.ui-avatar.is-offscreen::before {
+  animation-play-state: paused !important;
+}
+
+.ui-avatar--glow {
+  filter: drop-shadow(0 0 6px var(--ui-avatar-glow));
+}
+
+.ui-avatar-core {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ui-avatar-bg);
+}
+
+.ui-avatar--ring > .ui-avatar-core {
+  background: var(--ui-avatar-inner-bg);
+  border: 1.5px solid var(--ui-avatar-inner-bg);
+}
+
+.ui-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--radius-full);
+  margin: 0;
+}
+
+.ui-avatar-img[hidden],
+.ui-avatar-img.is-broken,
+.ui-avatar-fallback[hidden] {
+  display: none !important;
+}
+
+.ui-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ui-avatar-bg);
+  color: var(--ui-avatar-fallback-text);
+  font-size: var(--ui-avatar-font-size);
   font-weight: 800;
+  line-height: 1;
+  user-select: none;
+}
+
+.ui-avatar-fallback-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.ui-avatar-status-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-avatar-status-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  border: 2.5px solid var(--ui-avatar-inner-bg);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Bilinçli yatay avatar yığını (YALNIZCA .avatar-stack içinde kullanılır) */
+.avatar-stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.avatar-stack > .ui-avatar + .ui-avatar {
+  margin-left: -8px;
+  box-shadow: 0 0 0 2px var(--ui-avatar-inner-bg);
+}
+
+/* Borsa banka kartı, liderlik tablosu, düello & bildirim satırları avatar hizalaması */
+.eco-bank-holder-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.eco-lb-member-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  min-width: 0;
+}
+
+.eco-lb-member-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.eco-duel-offer-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  min-width: 0;
+}
+
+.eco-duel-offer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.admin-member-cell-flex {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.admin-warn-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-avatar--ring-spin::before,
+  .ui-avatar--ring-pulse::before {
+    animation: none !important;
+  }
 }
 
 .ui-pp-row-name {
@@ -18098,9 +18423,10 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .eco-notif-item {
   display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.72rem 0.9rem;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0.65rem 0.9rem;
   border-bottom: 1px solid var(--border-subtle);
   cursor: pointer;
   transition: background var(--transition-fast);
@@ -18115,9 +18441,16 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .eco-notif-icon {
-  font-size: 1.18rem;
-  flex-shrink: 0;
-  margin-top: 0.1rem;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--bg-table-head);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex: 0 0 auto;
 }
 
 .eco-notif-body {
@@ -18910,46 +19243,11 @@ body.eco-modal-open {
   color: var(--text-muted);
 }
 
-/* Oyunlar Sorumlu Oyun Açılır Alanı & Oyun Sahnesi */
-.eco-rg-collapse {
-  margin-bottom: 0.85rem;
-}
-
-.eco-rg-meter-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.eco-rg-banners {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.25rem;
-}
-
-.eco-rg-controls-panel {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
-  padding-top: 0.5rem;
-}
-
-.eco-rg-control-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.eco-rg-control-item label {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-
+/* Oyun Sahnesi & Satır İçi Form */
 .eco-inline-form {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -20048,13 +20346,20 @@ body.eco-modal-open {
 
   .eco-portfolio-chips,
   .eco-loading-skeletons,
-  .eco-rg-controls-panel,
   .eco-settings-grid,
   .eco-transfer-fields-grid,
   .eco-wizard-cards,
   .eco-wizard-inputs-grid,
   .eco-pnl-cols {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eco-bankrupt-actions {
+    flex-direction: column;
+  }
+
+  .eco-bankrupt-btn {
+    width: 100%;
   }
 
   .eco-bank-card-bottom {

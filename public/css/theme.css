@@ -694,6 +694,15 @@
   --ui-pp-badge-site-bg: rgba(16, 185, 129, 0.18);
   --ui-pp-badge-site-text: #a7f3d0;
 
+  /* Ortak Avatar Bileşeni (ui-avatar) */
+  --ui-avatar-bg: rgba(139, 92, 246, 0.16);
+  --ui-avatar-border: rgba(255, 255, 255, 0.18);
+  --ui-avatar-fallback-text: #d8b4fe;
+  --ui-avatar-ring-bg: linear-gradient(135deg, #a855f7, #38bdf8);
+  --ui-avatar-inner-bg: #0d0f17;
+  --ui-avatar-glow: rgba(168, 85, 247, 0.38);
+  --ui-avatar-sticky-bg: #0b0e18;
+
   /* ============================================================================
    * 20. OYUN MOTORLARI — TAÇ ROKETİ, 48 DİLİMLİ ÇARK, 3D PARA, SLOT, PİYANGO, KAZI KAZAN
    * ============================================================================ */

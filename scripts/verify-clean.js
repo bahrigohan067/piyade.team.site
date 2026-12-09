@@ -324,7 +324,7 @@ function verifyServerStartupWithFakeEnv() {
 }
 
 function verifyNativeControlsAndDialogs() {
-  logStep('6/6', 'Yerel form kontrolleri, dosya seçimi ve tarayıcı diyalogları (check-native-controls) doğrulanıyor...');
+  logStep('6/7', 'Yerel form kontrolleri, dosya seçimi ve tarayıcı diyalogları (check-native-controls) doğrulanıyor...');
   const { runCheck } = require(path.join(ROOT_DIR, 'scripts', 'check-native-controls'));
   const result = runCheck(ROOT_DIR);
   if (!result.ok) {
@@ -333,6 +333,19 @@ function verifyNativeControlsAndDialogs() {
   }
   console.log(
     `✅ Yerel kontrol denetimi geçti (${result.checkedViews} view, ${result.checkedJs} JS; 0 stilsiz kontrol, 0 alert/confirm/prompt).`
+  );
+}
+
+function verifySharedAvatars() {
+  logStep('7/7', 'Ortak avatar bileşeni ve çakışma önleme denetimi (check-avatars) doğrulanıyor...');
+  const { runAvatarCheck } = require(path.join(ROOT_DIR, 'scripts', 'check-avatars'));
+  const result = runAvatarCheck(ROOT_DIR);
+  if (!result.ok) {
+    result.issues.forEach((msg) => console.error(`  - ${msg}`));
+    throw new Error(`Avatar denetimi ${result.issues.length} sorun buldu.`);
+  }
+  console.log(
+    `✅ Avatar denetimi geçti (${result.checkedViews} view, ${result.checkedJs} JS, ${result.checkedCss} CSS; 0 bileşen dışı avatar, 0 negatif taşma kuralı).`
   );
 }
 
@@ -347,6 +360,7 @@ function verifyNativeControlsAndDialogs() {
     verifySessionStoreVolumePath();
     await verifyServerStartupWithFakeEnv();
     verifyNativeControlsAndDialogs();
+    verifySharedAvatars();
     console.log('\n================================================================');
     console.log('🎉 TÜM KONTROLLER BAŞARIYLA GEÇTİ! (verify:clean: BAŞARILI)');
     console.log('================================================================');

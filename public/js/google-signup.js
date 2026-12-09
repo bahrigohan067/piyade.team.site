@@ -282,14 +282,17 @@
     if (data && data.status === 'FOUND' && data.user) {
       const wrap = document.createElement('div');
       wrap.className = 'reg-lookup-user-row';
-      if (data.user.avatarUrl) {
-        const img = document.createElement('img');
-        img.src = data.user.avatarUrl;
-        img.alt = data.user.username || 'Roblox';
-        img.width = 48;
-        img.height = 48;
-        img.className = 'reg-lookup-avatar';
-        wrap.appendChild(img);
+      if (data.user.avatarUrl && window.UiAvatar && typeof window.UiAvatar.createElement === 'function') {
+        wrap.appendChild(
+          window.UiAvatar.createElement({
+            src: data.user.avatarUrl,
+            name: data.user.displayName || data.user.username || 'R',
+            alt: data.user.username || 'Roblox',
+            size: 'lg',
+            customPx: 48,
+            extraClass: 'reg-lookup-avatar',
+          })
+        );
       }
       const info = document.createElement('div');
       const nameEl = document.createElement('strong');

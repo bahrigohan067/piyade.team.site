@@ -545,21 +545,13 @@
       <!-- En Altta Kullanıcı Kartı (Avatar / Baş Harf, Kullanıcı Adı, Rol Rozeti ve Çıkış Yap) -->
       <div class="sidebar-footer">
         <div class="sidebar-user-card">
-          <% if (currentUser.avatarUrl) { %>
-            <img
-              src="<%= currentUser.avatarUrl %>"
-              alt="<%= currentUser.displayName %>"
-              width="38"
-              height="38"
-              loading="lazy"
-              decoding="async"
-              class="sidebar-user-avatar"
-            />
-          <% } else { %>
-            <span class="sidebar-user-avatar sidebar-user-avatar--initial" aria-hidden="true">
-              <%= currentUser.initial || String(currentUser.displayName || 'P').trim().charAt(0).toUpperCase() || 'P' %>
-            </span>
-          <% } %>
+          <%- include('../partials/ui-avatar', {
+            src: currentUser.avatarUrl || '',
+            name: currentUser.displayName || 'P',
+            size: 'md',
+            decorative: true,
+            extraClass: 'sidebar-user-avatar-slot'
+          }) %>
           <div class="sidebar-user-info">
             <div class="sidebar-user-name" title="<%= currentUser.displayName %>"><%= currentUser.displayName %></div>
             <div class="sidebar-user-role">

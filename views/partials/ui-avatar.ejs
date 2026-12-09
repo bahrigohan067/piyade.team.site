@@ -1,0 +1,61 @@
+<%
+  const avSizeMap = { xs: 24, sm: 32, md: 40, lg: 56, xl: 96 };
+  const avSizeKey = (typeof size === 'string' && avSizeMap[size]) ? size : 'md';
+  const avPx = avSizeMap[avSizeKey];
+  const avRawSrc = (typeof src === 'string') ? src.trim() : '';
+  const avSafeSrc = (/^(https?:\/\/|\/(?!\/))/i.test(avRawSrc)) ? avRawSrc : '';
+  const avName = (typeof name === 'string') ? name.trim() : '';
+  const avAlt = (typeof alt === 'string') ? alt : (avName || '');
+  const avInitial = avName ? avName.charAt(0).toLocaleUpperCase('tr-TR') : '';
+  const avRing = Boolean(typeof ring !== 'undefined' && ring);
+  const avGlow = Boolean(typeof glow !== 'undefined' && glow);
+  const avRingClass = (typeof ringClass === 'string' && ringClass.trim()) ? ringClass.trim() : '';
+  const avRingStyle = (typeof ringStyle === 'string' && ringStyle.trim()) ? ringStyle.trim() : '';
+  const avExtraClass = (typeof extraClass === 'string' && extraClass.trim()) ? extraClass.trim() : '';
+  const avStatusDot = Boolean(typeof statusDot !== 'undefined' && statusDot);
+  const avLoading = (typeof loading === 'string' && (loading === 'eager' || loading === 'lazy')) ? loading : 'lazy';
+  const avDecorative = Boolean(typeof decorative !== 'undefined' && decorative);
+  const avIconFallback = Boolean(typeof iconFallback !== 'undefined' && iconFallback) || !avInitial;
+  const avClasses = [
+    'ui-avatar',
+    'ui-avatar--' + avSizeKey,
+    avRing ? 'ui-avatar--ring' : '',
+    avGlow ? 'ui-avatar--glow' : '',
+    avRingClass,
+    avExtraClass,
+  ].filter(Boolean).join(' ');
+%>
+<% if (avStatusDot) { %><span class="ui-avatar-status-wrap" data-ui-avatar-wrap="1"><% } %>
+<span
+  class="<%= avClasses %>"
+  data-ui-avatar="1"
+  data-avatar-size="<%= avSizeKey %>"
+  <% if (avRingStyle) { %>style="<%= avRingStyle %>"<% } %>
+  <% if (avDecorative) { %>aria-hidden="true"<% } %>
+>
+  <span class="ui-avatar-core">
+    <% if (avSafeSrc) { %>
+      <img
+        class="ui-avatar-img"
+        src="<%= avSafeSrc %>"
+        alt="<%= avDecorative ? '' : avAlt %>"
+        width="<%= avPx %>"
+        height="<%= avPx %>"
+        loading="<%= avLoading %>"
+        decoding="async"
+        referrerpolicy="no-referrer"
+      />
+    <% } %>
+    <span class="ui-avatar-fallback" aria-hidden="true"<%= avSafeSrc ? ' hidden' : '' %>>
+      <% if (avIconFallback) { %>
+        <svg class="ui-avatar-fallback-icon" viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="3.5"></circle>
+          <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path>
+        </svg>
+      <% } else { %>
+        <%= avInitial %>
+      <% } %>
+    </span>
+  </span>
+</span>
+<% if (avStatusDot) { %><span class="ui-avatar-status-dot" aria-hidden="true"></span></span><% } %>

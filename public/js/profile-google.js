@@ -51,14 +51,17 @@
         if (data && data.status === 'FOUND' && data.user) {
           const row = document.createElement('div');
           row.className = 'reg-lookup-user-row';
-          if (data.user.avatarUrl) {
-            const img = document.createElement('img');
-            img.src = data.user.avatarUrl;
-            img.alt = data.user.username || 'Roblox';
-            img.width = 44;
-            img.height = 44;
-            img.className = 'reg-lookup-avatar';
-            row.appendChild(img);
+          if (data.user.avatarUrl && window.UiAvatar && typeof window.UiAvatar.createElement === 'function') {
+            row.appendChild(
+              window.UiAvatar.createElement({
+                src: data.user.avatarUrl,
+                name: data.user.displayName || data.user.username || 'R',
+                alt: data.user.username || 'Roblox',
+                size: 'md',
+                customPx: 44,
+                extraClass: 'reg-lookup-avatar',
+              })
+            );
           }
           const info = document.createElement('div');
           const strong = document.createElement('strong');

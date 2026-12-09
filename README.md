@@ -472,3 +472,22 @@ Botun sanal ekonomi motorunu (cüzdan, 24 kurgusal varlık, 9 şans oyunu) sited
 - **Özel Ekonomi İkonları (`scripts/process-economy-icons.js`):** `assets-source/economy-icons/` altındaki 5 kaynak görselin (`piyasa`, `portfoy`, `oyunlar`, `cuzdan`, `siralama`) sahte dama zeminini ek npm paketi olmadan başsız Chrome Canvas 2D ile temizleyip `public/img/economy/` içine `512/256/128/64px` şeffaf WebP olarak üretir (`node scripts/process-economy-icons.js`).
 - **Yasal:** `/yasal/ekonomi-kurallari` (**v1.1** — 9 oyun, yaş uygunluğu ve ayrıntılı sorumlu oyun kuralları dahil; alt bilgiye eklenmez, `/borsa` alt şeridinden bağlanır). KVKK v1.6, Gizlilik v1.6, Açık Rıza v1.3 (Madde F).
 - **Testler:** `node --test tests/economyPanel.test.js tests/economyPolish.test.js tests/economyGamesUpgrade.test.js`.
+
+
+## 🧑‍🤝‍🧑 Ortak Avatar Bileşeni (`ui-avatar`), Kaldırılan Mola ve İflas Arayüzü
+
+### 1. Ortak Avatar Bileşeni
+Sitedeki tüm profil fotoğrafları tek bir bileşenden çizilir; böylece fotoğraflar artık birbirine geçmez.
+
+- **Sunucu tarafı (EJS):** `<%- include('partials/ui-avatar', { src, name, size: 'md', ring: true, statusDot: false, decorative: true }) %>`
+- **İstemci tarafı (JS):** `UiAvatar.renderHtml({ src, name, size: 'sm' })` veya `UiAvatar.createElement({...})` (`public/js/ui-avatar.js`).
+- **Boyutlar:** `xs` 24, `sm` 32, `md` 40, `lg` 56, `xl` 96 px (sabit, kare, taşmaz).
+- **Yedek:** Fotoğraf yoksa veya yüklenemezse otomatik baş harf/simge gösterilir (görsel ve yedek asla birlikte görünmez).
+- **Halka:** Kapsayıcının İÇİNDE çizilir, yerleşimi etkilemez. Bilinçli üst üste dizme yalnızca `.avatar-stack` içinde yapılır.
+- **Koruma:** `node scripts/check-avatars.js` (ve `npm run verify:clean` içinde 7. adım) bileşen dışı `<img ... avatar>` ve negatif margin/inset kurallarını yakalar. `tests/avatar-overlap.test.js` gerçek başsız Chrome ile tüm yüzeylerde çakışma olmadığını ölçer.
+
+### 2. Kaldırılan Mola ve Günlük Kayıp Çubuğu
+Borsa › Oyunlar'da "Mola Ver", mola geri sayımı, 3 tur hatırlatması, varsayılan günlük kayıp çubuğu ve `%25` bahis üst sınırı tamamen kaldırıldı (`POST /borsa/api/break` artık yok). Bahis üst sınırı artık yalnızca cüzdan bakiyesidir; çipler `%25 / %50 / Hepsi` bakiyeye göre çalışır. İsteğe bağlı "Oyun Ayarlarım" (kendi günlük limitin) yalnızca bot `selfLimit.enabled` ise görünür.
+
+### 3. İflas Arayüzü
+Cüzdan, oyunun en düşük bahsinin altına düşünce oyun kartları solmaz; "Masayı Aç" masada bahis yerine **İflas Kartı** gösterir (`Günlük Maaşını Al`, `Yardım Paketi`, `Portföyüme Git`) ve başlıkta küçük "İflas" çipi çıkar. Bakiye yeterli olunca kart ve çip canlı olarak kendiliğinden kalkar. Yasal metinler (`ekonomi-kurallari` v1.2, `gizlilik-politikasi` ve `kvkk-aydinlatma` v1.7) buna göre güncellendi.

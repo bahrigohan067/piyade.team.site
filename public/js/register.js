@@ -404,14 +404,17 @@
         const inner = document.createElement('div');
         inner.className = 'reg-lookup-found-row';
 
-        if (isSafeHttpUrl(payload.user.avatarUrl)) {
-          const img = document.createElement('img');
-          img.className = 'reg-lookup-avatar';
-          img.src = payload.user.avatarUrl;
-          img.alt = payload.user.name || 'Roblox avatar';
-          img.width = 48;
-          img.height = 48;
-          inner.appendChild(img);
+        if (isSafeHttpUrl(payload.user.avatarUrl) && window.UiAvatar && typeof window.UiAvatar.createElement === 'function') {
+          inner.appendChild(
+            window.UiAvatar.createElement({
+              src: payload.user.avatarUrl,
+              name: payload.user.displayName || payload.user.name || 'R',
+              alt: payload.user.name || 'Roblox',
+              size: 'lg',
+              customPx: 48,
+              extraClass: 'reg-lookup-avatar',
+            })
+          );
         }
 
         const meta = document.createElement('div');

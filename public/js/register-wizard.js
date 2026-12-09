@@ -590,13 +590,19 @@
         inner.className = 'reg-lookup-found-row';
 
         if (isSafeHttpUrl(payload.user.avatarUrl)) {
-          const img = document.createElement('img');
-          img.className = 'reg-lookup-avatar';
-          img.src = payload.user.avatarUrl;
-          img.alt = payload.user.name || payload.user.username || 'Roblox avatar';
-          img.width = 48;
-          img.height = 48;
-          inner.appendChild(img);
+          const avName = payload.user.displayName || payload.user.name || payload.user.username || 'R';
+          if (window.UiAvatar && typeof window.UiAvatar.createElement === 'function') {
+            inner.appendChild(
+              window.UiAvatar.createElement({
+                src: payload.user.avatarUrl,
+                name: avName,
+                alt: payload.user.name || payload.user.username || 'Roblox',
+                size: 'lg',
+                customPx: 48,
+                extraClass: 'reg-lookup-avatar',
+              })
+            );
+          }
         }
 
         const meta = document.createElement('div');

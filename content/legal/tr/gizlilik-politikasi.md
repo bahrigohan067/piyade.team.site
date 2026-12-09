@@ -1,7 +1,7 @@
 ---
 title: Gizlilik Politikası
-version: 1.6
-lastUpdated: 2026-12-07
+version: 1.7
+lastUpdated: 2026-12-09
 ---
 
 # Gizlilik Politikası (Web Sitesi ve Discord Botu)
@@ -64,8 +64,8 @@ Discord sunucumuzdaki tüm kanallar, mesajlar, kayıt başvuru alt başlıkları
 
 ## 6.1. Pi_COİN Sanal Ekonomi, Kurgusal Borsa ve Şans Oyunları (`ECONOMY_ENABLED`)
 
-- **İşlenen Veriler:** Yalnızca kayıtlı Discord üyeleri (`d:<id>`) ve aktif Google site üyeleri (`g:<memberId>`) için cüzdan bakiyesi, çift taraflı hareket defteri, kurgusal borsa portföyü ve açık emirleri, şans oyunları/düello/piyango tur kayıtları ile kanıtlanabilir adillik kayıtları, sorumlu oyun ayarları (günlük kayıp limiti, 24 saatlik artırma beklemesi ve geri alınamaz mola bitiş tarihi), ilk kullanım bilgilendirme onayı ve sıralama görünürlüğü tercihi (`privacyHidden`).
-- **Amaç ve Sanal Birim Niteliği:** Veriler yalnızca kapalı devre sanal topluluk ekonomisini, kurgusal borsa simülasyonunu, sorumlu oyun sınırlarını ve kötüye kullanım önlemlerini yürütmek için işlenir. Pi_COİN’in gerçek değeri yoktur ve gerçek kripto para değildir; ayrıntılar [Pi_COİN Ekonomi ve Borsa Kuralları](/yasal/ekonomi-kurallari) sayfasındadır.
+- **İşlenen Veriler:** Yalnızca kayıtlı Discord üyeleri (`d:<id>`) ve aktif Google site üyeleri (`g:<memberId>`) için cüzdan bakiyesi, çift taraflı hareket defteri, kurgusal borsa portföyü ve açık emirleri, 9 şans oyunu/düello/piyango tur kayıtları ile kanıtlanabilir adillik kayıtları, yalnızca üyenin isteğe bağlı olarak belirlediği kendi günlük net kayıp limiti tercihi (varsayılan kapalı, anında kaldırılabilir), ilk kullanım bilgilendirme onayı ve sıralama görünürlüğü tercihi (`privacyHidden`).
+- **Amaç ve Sanal Birim Niteliği:** Veriler yalnızca kapalı devre sanal topluluk ekonomisini, kurgusal borsa simülasyonunu, isteğe bağlı kişisel limit tercihini ve kötüye kullanım önlemlerini yürütmek için işlenir. Pi_COİN’in gerçek değeri yoktur ve gerçek kripto para değildir; ayrıntılar [Pi_COİN Ekonomi ve Borsa Kuralları](/yasal/ekonomi-kurallari) sayfasındadır.
 - **Saklama ve Anonimleştirme:** Aylık hareket defterleri **12 ay** sonra kimliksiz özet satırlarına sıkıştırılır; hesap başına günlük kâr/zarar özetleri en fazla **400 gün**, saatlik net servet eğrisi en fazla **90 gün** saklanır. Hesabınızı sildiğinizde kalan sanal bakiye yakılır, kişisel ekonomi kaydınız silinir ve defterdeki geçmiş satırlar anonimleştirilir.
 - **Erişim ve İtiraz:** Ekonomi yönetim işlemleri yalnızca yetkili **Developer** rolüne açıktır ve her işlem denetim kaydına yazılır. Sorularınız ve silme/itiraz talepleriniz için [KVKK Başvuru Formu](/yasal/kvkk-basvuru) veya `{{LEGAL_EMAIL}}` kanalını kullanabilirsiniz.
 

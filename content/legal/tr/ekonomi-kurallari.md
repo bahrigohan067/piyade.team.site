@@ -1,7 +1,7 @@
 ---
 title: Pi_COİN Ekonomi, Kurgusal Borsa ve Şans Oyunları Kuralları
-version: 1.1
-lastUpdated: 2026-12-08
+version: 1.2
+lastUpdated: 2026-12-09
 ---
 
 # Pi_COİN Ekonomi, Kurgusal Borsa ve Şans Oyunları Kuralları
@@ -48,12 +48,14 @@ Bir kararın hatalı olduğunu düşünüyorsanız [İhlal Bildir](/bildir) veya
 - **Taç Roketi Ağ Gecikmesi Notu:** Taç Roketi tamamen sunucu saatine göre işler ve **gecikme telafisi yoktur**; ağ gecikmesinden etkilenmemek için otomatik çekme hedefi kullanmanız önerilir.
 - **Platform Bütünlüğü:** Başlatılan bir oyun başladığı platformda (Site veya Discord) devam eder; diğer platformdan dilerseniz otomatik sonlandırılabilir.
 
-## 6. Sorumlu Oyun, Yaş Uygunluğu ve Sıralama Gizliliği
+## 6. Parası Kadar Bahis, İflas Kuralı, Yaş Uygunluğu ve Sıralama Gizliliği
 
 - **Yalnızca Eğlence Amaçlıdır:** Pi_COİN ve bağlı tüm borsa/oyun modülleri yalnızca topluluk içi eğlence içindir; hiçbir gerçek para, ödül, ticari kazanç veya finansal getiri vadetmez.
-- **Yaş Uygunluğu:** Platform **13 yaş ve üzeri** üyeler içindir; **13–17 yaş** arasındaki üyelerin veli/vasi izniyle katılımı gerekir. Şans oyunları yetişkinlere yönelik mekanikler içerebileceğinden, topluluk yönetimi oyun erişimini belirli bir sunucu rolüne (`ECONOMY_GAMES_REQUIRE_ROLE_ID`) bağlayabilir. Yeni üyeler ilk 24 saat boyunca havale/transfer yapamaz ve oyun başına en çok `100 Pi` bahis oynayabilir.
-- **Günlük Kayıp Limiti:** Varsayılan günlük net kayıp limiti `10.000 Pi`’dir ve cüzdandaki bakiyenizin en fazla `%25`’i tek turda bahis yapılabilir. Limiti düşürmek **anında** geçerli olur; limiti artırma talepleri sorumlu oyun gereği **24 saat bekleme süresi** sonunda yürürlüğe girer.
-- **Geri Alınamaz Mola ve 3 Tur Hatırlatması:** Aynı oyunda arka arkaya 3 tur oynandığında kısa mola hatırlatması gösterilir. İstediğiniz an `1 saat`, `24 saat`, `7 gün` veya `30 gün` şans oyunları molası başlatabilirsiniz. Başlatılan mola **geri alınamaz ve kısaltılamaz** (borsa ve banka cüzdanı kullanıma açık kalır).
+- **Yaş Uygunluğu ve Rol Kısıtı:** Platform **13 yaş ve üzeri** üyeler içindir; **13–17 yaş** arasındaki üyelerin veli/vasi izniyle katılımı gerekir. Şans oyunları yetişkinlere yönelik mekanikler içerebileceğinden, topluluk yönetimi oyun erişimini belirli bir sunucu rolüne (`ECONOMY_GAMES_REQUIRE_ROLE_ID`) bağlayabilir. Yeni üyeler ilk 24 saat boyunca üye-üye havale/transfer yapamaz.
+- **Parası Kadar Bahis ve İflas Kuralı:** Şans oyunlarında varsayılan mola, zorunlu bekleme süresi veya `%25` bahis kısıtı yoktur; her oyunda cüzdanındaki kullanılabilir bakiyen kadar bahis oynayabilirsin (Kazı Kazan biletleri `25 / 50 / 100 / 250 Pi`, Piyango bileti `100 Pi` sabit tutarlıdır). Cüzdan bakiyen bir oyunun en düşük bahis eşiğinin (genel olarak `10 Pi`, Kazı Kazan için `25 Pi`, Piyango için `100 Pi`) altına düştüğünde **iflas** durumuna geçersin ve ek bakiye edinene kadar yeni ücretli bahis açamazsın.
+- **İflastan Kurtulma Yolları:** Bakiyen bittiğinde **Günlük Maaş** (`1.000 Pi` taban + seri bonusu), net servetin `200 Pi` altındaysa 24 saatte bir **Yardım Paketi** (`500 Pi`), günde bir **Ücretsiz Taç Çarkı** (`50–500 Pi`) alabilir veya **Portföyündeki kurgusal hisseleri satarak** yeniden bakiye oluşturabilirsin.
+- **İsteğe Bağlı Kendi Günlük Limitin:** Sunucu yapılandırmasında açıksa (`ECONOMY_SELF_LIMIT_ENABLED`), dilersen Oyunlar → **Oyun Ayarlarım** menüsünden (veya Discord'da `/pi limit`) tamamen isteğe bağlı kendi günlük net kayıp limitini belirleyebilir, değiştirebilir veya **anında kaldırabilirsin** (varsayılan olarak kapalıdır ve bekleme süresi yoktur).
+- **Ödeme Tavanı ve Düello Hile Koruması:** Sanal para arzını korumak amacıyla tek turda kazanılabilecek en yüksek ödeme tavanı genel oyunlarda `5.000.000 Pi`, Piyade Kazı Kazan biletlerinde `100.000 Pi` ile sınırlıdır. Hesap sızdırma ve anlaşmalı aktarımı önlemek için üye başına günde en fazla `30` düello ve aynı iki hesap arasında günlük en fazla `100.000 Pi` net akış sınırı uygulanır.
 - **Sıralama ve Gizlilik:** Sıralama yalnızca **Net Servet** üzerinden yapılır; **kumar kazancı sıralaması yoktur**. Yönetim (yetkili/Developer) hesapları ünvan ve ödül dışıdır. Cüzdan → Hesap Ayarları bölümünden "Sıralamada gizle" seçeneğini açtığınızda adınız anında `Anonim #N` olarak gizlenir.
 
 Veri işleme ve saklama ayrıntıları için [Gizlilik Politikası](/yasal/gizlilik-politikasi) ve [KVKK Aydınlatma Metni](/yasal/kvkk-aydinlatma) sayfalarını inceleyebilirsiniz.

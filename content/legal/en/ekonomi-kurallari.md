@@ -1,7 +1,7 @@
 ---
 title: Pi_COİN Economy, Fictional Market & Chance Games Rules
-version: 1.1
-lastUpdated: 2026-12-08
+version: 1.2
+lastUpdated: 2026-12-09
 ---
 
 # Pi_COİN Economy, Fictional Market & Chance Games Rules
@@ -48,12 +48,14 @@ If you believe an action was taken in error, you may appeal via [Report Abuse](/
 - **Crown Rocket Latency Notice:** Crown Rocket resolves strictly on the server clock with **no latency compensation**; setting an auto-cashout target is recommended to avoid network delay surprises.
 - **Platform Integrity:** Active sessions continue on the platform where they started (Site or Discord) and may be safely auto-resolved from the other platform if needed.
 
-## 6. Responsible Gaming, Age Eligibility & Leaderboard Privacy
+## 6. Bet-Up-To-Balance, Bankruptcy Rule, Age Eligibility & Leaderboard Privacy
 
 - **Entertainment Only:** Pi_COİN and all connected market/game features exist strictly for community entertainment and carry no real-world monetary value, prize redemption, or financial return.
-- **Age Eligibility:** The platform is for users aged **13 and older**; users aged **13–17** require parental/guardian permission. Because chance games may include adult-oriented mechanics, community staff may optionally restrict game access via a dedicated role gate (`ECONOMY_GAMES_REQUIRE_ROLE_ID`). New members cannot send transfers for their first 24 hours and have a `100 Pi` maximum game bet during that window.
-- **Daily Loss Limit:** Default daily net game loss limit is `10,000 Pi`, and a single round stake cannot exceed `25%` of your wallet balance. Lowering your limit takes effect **immediately**; increasing your limit requires a mandatory **24-hour cooling-off delay**.
-- **Irreversible Breaks & 3-Round Reminder:** Playing 3 consecutive rounds of the same game surfaces a gentle break reminder. You may activate a `1-hour`, `24-hour`, `7-day`, or `30-day` chance-games break at any time. Active breaks **cannot be reversed or shortened** (market trading and bank wallet remain accessible).
+- **Age Eligibility & Role Gate:** The platform is for users aged **13 and older**; users aged **13–17** require parental/guardian permission. Because chance games may include adult-oriented mechanics, community staff may optionally restrict game access via a dedicated role gate (`ECONOMY_GAMES_REQUIRE_ROLE_ID`). New members cannot send member-to-member transfers during their first 24 hours.
+- **Bet-Up-To-Balance & Bankruptcy Rule:** Chance games have no mandatory break, cooling-off lock, or `25%` stake cap — you may wager up to your available wallet balance (Scratch tickets use fixed `25 / 50 / 100 / 250 Pi` tiers and Weekly Lottery tickets cost `100 Pi`). When your wallet balance falls below a game's minimum stake (`10 Pi` generally, `25 Pi` for Scratch, `100 Pi` for Lottery), your account enters **bankruptcy** and cannot place new paid wagers until you rebuild balance.
+- **Ways to Recover From Bankruptcy:** You can rebuild virtual balance anytime via **Daily Salary** (`1,000 Pi` base + streak bonus), the **Help Package** (`500 Pi` every 24h when net worth is below `200 Pi`), the **Free Daily Wheel** (`50–500 Pi`), or by **selling fictional holdings in your Portfolio**.
+- **Optional Personal Daily Limit:** When enabled in server configuration (`ECONOMY_SELF_LIMIT_ENABLED`), you may optionally set, adjust, or **immediately remove** a personal daily net loss limit under Games → **My Game Settings** (or `/pi limit` on Discord). It is disabled by default with zero waiting period.
+- **Payout Cap & Duel Anti-Abuse:** To protect virtual supply integrity, maximum single-round payouts are capped at `5,000,000 Pi` generally and `100,000 Pi` for Piyade Scratch. To prevent account draining and collusion, duels are limited to `30` per user per day and a `100,000 Pi` daily net flow cap between any pair of accounts.
 - **Leaderboard & Privacy:** Rankings are strictly by **Net Worth** — **there is NO gambling winnings leaderboard**. Management/Developer accounts are excluded from titles and rewards. Toggling "Hide me on leaderboard" under Wallet → Account Settings immediately replaces your name with `Anonymous #N`.
 
 For personal data and retention details, see our [Privacy Policy](/en/yasal/gizlilik-politikasi) and [KVKK Privacy Notice](/en/yasal/kvkk-aydinlatma).

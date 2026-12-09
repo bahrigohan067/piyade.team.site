@@ -1,7 +1,7 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.6
-lastUpdated: 2026-12-07
+version: 1.7
+lastUpdated: 2026-12-09
 ---
 
 # Kişisel Verilerin Korunması Kanunu (KVKK) Aydınlatma Metni
@@ -39,7 +39,7 @@ Web sitesi Discord üyeleri için bağlı Discord botunun dahili REST API’sini
 - **İşlem Güvenliği ve Hata Kayıtları:** Hız sınırlayıcı (rate limiter) için yalnızca geçici bellek (RAM) üzerinde tutulan IP sayaçları (diske yazılmaz) ve teknik arıza takibi için gizli anahtarları maskelenmiş hata kodları.
 - **KVKK Başvuruları ve İhlal Bildirimleri:** [KVKK Başvuru Formu](/yasal/kvkk-basvuru) veya [İhlal Bildirim Sistemi](/bildir) üzerinden gönderdiğiniz ad/iletişim bilgileri, açıklamalar, kanıt görselleri ve takip kodları.
 - **Anılarımız Bölümü (Anasayfa Medya Şeridi):** Anasayfada herkese açık olarak gösterilen ve yalnızca yetkili yönetim (Developer/Yönetmenlik) tarafından yüklenen oyun içi veya izinli fotoğraf/kısa videolar (`gallery/files/`, JPEG EXIF üstverisi temizlenir). Gerçek kişi yüzü veya reşit olmayan birey içeren görüntüler yalnızca açık izinle yayınlanır; bu bölümdeki bir görüntünün kaldırılmasını [KVKK Başvuru Formu](/yasal/kvkk-basvuru) ile her zaman talep edebilirsiniz.
-- **Pi_COİN Sanal Ekonomi, Kurgusal Borsa ve Şans Oyunları Verileri (Bot + Site `/borsa`, `ECONOMY_ENABLED` açıkken):** Gerçek para değeri bulunmayan sanal puan (**Pi_COİN**) cüzdan bakiyesi, kurgusal 24 varlık alım-satım/emir/portföy hareketleri, sanal puanlı 8 şans oyunu oturumu ve doğrulanabilir rastgelelik (Provably Fair) kayıtları, sorumlu oyun günlük kayıp limiti / kendi kendine mola kayıtları, sıralama gizlilik tercihi (Madde F) ve web paneli ilk kullanım kuralları onay kaydı (`economy-ui/terms-acceptance.json`). **Gerçek para, banka/kart bilgisi veya ödeme işlemi ASLA işlenmez.** Ayrıntılar [Sanal Ekonomi ve Borsa Kuralları](/yasal/ekonomi-kurallari) sayfasındadır.
+- **Pi_COİN Sanal Ekonomi, Kurgusal Borsa ve Şans Oyunları Verileri (Bot + Site `/borsa`, `ECONOMY_ENABLED` açıkken):** Gerçek para değeri bulunmayan sanal puan (**Pi_COİN**) cüzdan bakiyesi, kurgusal 24 varlık alım-satım/emir/portföy hareketleri, sanal puanlı 9 şans oyunu oturumu ve doğrulanabilir rastgelelik (Provably Fair) kayıtları, yalnızca üyenin isteğe bağlı olarak belirlediği kendi günlük net kayıp limiti tercihi (varsayılan kapalı), sıralama gizlilik tercihi (Madde F) ve web paneli ilk kullanım kuralları onay kaydı (`economy-ui/terms-acceptance.json`). **Gerçek para, banka/kart bilgisi veya ödeme işlemi ASLA işlenmez.** Ayrıntılar [Sanal Ekonomi ve Borsa Kuralları](/yasal/ekonomi-kurallari) sayfasındadır.
 
 ## 3. Kişisel Verilerin İşlenme Amaçları
 
@@ -48,7 +48,7 @@ Web sitesi Discord üyeleri için bağlı Discord botunun dahili REST API’sini
 - Oyun etkinliği aktiflik rollerinin, aylık oyun/ses istatistiklerinin, otomatik ses kanalı aktarımının ve günlük özel ses odalarının işletilmesi,
 - İsteğe bağlı Piyade AI yapay zeka sohbet yardımcısının (ilk kullanım onayı ve güvenlik sınırları içinde) sunulması,
 - Site içi Genel Sohbet ve birebir özel sohbet hizmetinin, dosya paylaşımının ve güvenlik önlemlerinin (yeni üye 24 saatlik dosya/bağlantı sınırı dahil) yürütülmesi,
-- Gerçek para değeri olmayan Pi_COİN sanal topluluk ekonomisinin, kurgusal borsa simülasyonunun, sorumlu oyun sınırlarının ve isteğe bağlı sıralama görünürlüğünün yürütülmesi,
+- Gerçek para değeri olmayan Pi_COİN sanal topluluk ekonomisinin, kurgusal borsa simülasyonunun, isteğe bağlı kişisel limit tercihinin ve isteğe bağlı sıralama görünürlüğünün yürütülmesi,
 - Oturum güvenliğinin, CSRF korumasının, çalınma tespitli hatırlama çerezinin ve kötü niyetli trafik/spam engellemesinin sağlanması,
 - KVKK kapsamındaki bilgi, erişim, düzeltme ve silme başvurularının yasal süresi içinde yanıtlanması ve yetkili kamu kurumlarından gelebilecek yasal yükümlülüklerin yerine getirilmesi.
 
@@ -61,7 +61,7 @@ Web sitesi Discord üyeleri için bağlı Discord botunun dahili REST API’sini
 | Discord/Google OAuth girişi, oturum ve `pw_remember` yönetimi, zorunlu çerezler | KVKK m.5/2-(c) Sözleşmenin kurulması veya ifası / m.5/2-(f) Meşru menfaat | *Hukuki doğrulama gerekli* |
 | Oyun bazlı kayıt, Roblox doğrulama, dil tercihi ve topluluk profili yönetimi | KVKK m.5/2-(c) Hizmetin ifası | *Hukuki doğrulama gerekli* |
 | Discord oyun etkinliği, ses süreleri, otomatik ses aktarma ve günlük özel odalar | KVKK m.5/2-(c) Hizmetin ifası / m.5/2-(f) Meşru menfaat (takip isteğe bağlı kapatılabilir) | *Hukuki doğrulama gerekli* |
-| Pi_COİN sanal cüzdan, kurgusal borsa işlemleri, şans oyunu oturumları ve sorumlu oyun limitleri (`ECONOMY_ENABLED` açıkken) | KVKK m.5/2-(c) Topluluk eğlence hizmetinin ifası / m.5/2-(f) Oyun bütünlüğü ve kötüye kullanım önleme meşru menfaati | *Hukuki doğrulama gerekli* |
+| Pi_COİN sanal cüzdan, kurgusal borsa işlemleri, şans oyunu oturumları ve isteğe bağlı kişisel limit tercihi (`ECONOMY_ENABLED` açıkken) | KVKK m.5/2-(c) Topluluk eğlence hizmetinin ifası / m.5/2-(f) Oyun bütünlüğü ve kötüye kullanım önleme meşru menfaati | *Hukuki doğrulama gerekli* |
 | Küfür/argo yerel ve YZ algılayıcı, uyarı/disiplin kayıtları ve yönetim denetim logları | KVKK m.5/2-(f) Topluluk güvenliği meşru menfaati / yurt dışı YZ katmanı için KVKK m.9 değerlendirmesi | *Hukuki doğrulama gerekli* |
 | Hız sınırlama (RAM IP), CSRF ve güvenlik günlükleri | KVKK m.5/2-(ç) Hukuki yükümlülük ve m.5/2-(f) Meşru menfaat | *Hukuki doğrulama gerekli* |
 | KVKK başvuruları ve yasal ihlal/telif bildirimlerinin işlenmesi | KVKK m.5/2-(ç) Hukuki yükümlülük ve m.5/2-(e) Hakkın tesisi/korunması | *Hukuki doğrulama gerekli* |

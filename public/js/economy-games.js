@@ -76,8 +76,9 @@
 
   /**
    * Tek bir katalog oyun kaydını kart görünüm modeline dönüştürür (sabit oyun listesi YOK).
+   * - İflas durumunda oyun kartları ASLA soluklaşmaz veya kilitlenmez; "Masayı Aç" normal açılır.
    */
-  function buildCatalogCardModel(g, { lang = 'tr', tr, walletPi = 0, maxBetPct = 25, lockReason = null, runtimeEnv } = {}) {
+  function buildCatalogCardModel(g, { lang = 'tr', tr, lockReason = null, runtimeEnv } = {}) {
     const t = typeof tr === 'function' ? tr : (_k, fb) => fb;
     const id = String((g && g.id) || '').trim();
     const title =
@@ -90,13 +91,17 @@
     const hasRtp = g && g.targetRtpPct !== undefined && g.targetRtpPct !== null && Number.isFinite(Number(g.targetRtpPct));
     const rtpLabel = hasRtp ? `RTP %${Number(g.targetRtpPct).toFixed(0)}` : '';
     const minBetNum = g && Number.isFinite(Number(g.minBet)) && Number(g.minBet) > 0 ? Number(g.minBet) : null;
-    const effMax = computeEffectiveMaxBet(g && g.maxBet, walletPi, maxBetPct);
-    const maxBetNum = g && Number.isFinite(Number(g.maxBet)) && Number(g.maxBet) > 0 ? Number(g.maxBet) : (effMax > 0 ? effMax : null);
     let betRangeText = '';
-    if (minBetNum !== null && maxBetNum !== null) {
-      betRangeText = `${formatPi(minBetNum, lang)} – ${formatPi(maxBetNum, lang)}`;
+    if (id === 'kazikazan' && g && Array.isArray(g.prices) && g.prices.length > 0) {
+      const nums = g.prices.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+      if (nums.length > 0) {
+        betRangeText = `${formatPi(Math.min(...nums), lang)} – ${formatPi(Math.max(...nums), lang)}`;
+      }
+    } else if (id === 'piyango') {
+      const price = Number(g && (g.ticketPrice || g.minBet)) || 100;
+      betRangeText = formatPi(price, lang);
     } else if (minBetNum !== null) {
-      betRangeText = `${formatPi(minBetNum, lang)}+`;
+      betRangeText = `${formatPi(minBetNum, lang)} • ${t('games.betUpToBalance', lang === 'en' ? 'Up to balance' : 'Bakiye kadar')}`;
     }
     const uiAvailable = isGameUiAvailable(id, runtimeEnv);
     return {
@@ -136,13 +141,46 @@
   }
 
   /**
-   * Efektif bahis üst sınırını hesaplar: min(oyunMax, cüzdan * %25).
+   * Bahis üst sınırı artık doğrudan cüzdan bakiyesidir ("parası kadar").
    */
-  function computeEffectiveMaxBet(gameMaxBet, walletPi, walletMaxPct = 25) {
-    const w = Math.max(0, Math.floor(Number(walletPi) || 0));
-    const pctCap = Math.floor((w * Number(walletMaxPct || 25)) / 100);
-    const gCap = Number.isFinite(Number(gameMaxBet)) && Number(gameMaxBet) > 0 ? Math.floor(Number(gameMaxBet)) : pctCap;
-    return Math.max(0, Math.min(gCap, pctCap));
+  function computeWalletBetCap(walletPi) {
+    return Math.max(0, Math.floor(Number(walletPi) || 0));
+  }
+
+  /**
+   * %25 / %50 / Hepsi (%100) hızlı bahis çipi değerini doğrudan cüzdan bakiyesinden hesaplar.
+   */
+  function computeChipBetValue(walletPi, pct, minBet = 10) {
+    const w = computeWalletBetCap(walletPi);
+    const min = Math.max(1, Math.floor(Number(minBet) || 10));
+    if (w < min) return 0;
+    const p = Number(pct);
+    if (p >= 100) return w;
+    const raw = Math.floor((w * p) / 100);
+    return Math.max(min, Math.min(w, raw));
+  }
+
+  /**
+   * Girilen bahsi cüzdan bakiyesinde kıstırır; aşıldıysa nazik ipucu bayrağını döndürür.
+   */
+  function clampBetToWallet(rawBet, walletPi, minBet = 10) {
+    const w = computeWalletBetCap(walletPi);
+    const min = Math.max(1, Math.floor(Number(minBet) || 10));
+    const n = Math.floor(Number(rawBet) || 0);
+    if (n > w) {
+      return { value: w, exceededBalance: true };
+    }
+    return { value: Math.max(min, n), exceededBalance: false };
+  }
+
+  /**
+   * Verilen oyun veya genel durum için iflas kontrolü.
+   */
+  function isAccountBankrupt({ walletPi = 0, minBet = 10, meBankrupt = false, forceBankrupt = false } = {}) {
+    if (forceBankrupt || meBankrupt) return true;
+    const w = computeWalletBetCap(walletPi);
+    const min = Math.max(1, Math.floor(Number(minBet) || 10));
+    return w < min;
   }
 
   /**
@@ -286,6 +324,10 @@
     onShowProof,
     onToast,
     getWalletPi,
+    getMe,
+    onClaimDaily,
+    onClaimHelp,
+    onGoPortfolio,
     isBotOnline,
     playSound,
   }) {
@@ -302,6 +344,14 @@
 
     const gridEl = document.getElementById('ecoGamesGrid');
     const subtitleEl = document.getElementById('ecoGamesSubtitle');
+    const bankruptHeaderChipEl = document.getElementById('ecoGamesBankruptChip');
+    const settingsCollapseEl = document.getElementById('ecoGameSettingsCollapse');
+    const selfLimitBadgeEl = document.getElementById('ecoSelfLimitBadge');
+    const selfLimitInputEl = document.getElementById('ecoSelfLimitInput');
+    const saveSelfLimitBtn = document.getElementById('ecoSaveSelfLimitBtn');
+    const removeSelfLimitBtn = document.getElementById('ecoRemoveSelfLimitBtn');
+    const selfLimitActiveNoteEl = document.getElementById('ecoSelfLimitActiveNote');
+    const roleNoticeEl = document.getElementById('ecoGameRoleNotice');
     const stageEl = document.getElementById('ecoGameStage');
     const stageBodyEl = document.getElementById('ecoGameStageBody');
     const stageEmojiEl = document.getElementById('ecoStageEmoji');
@@ -309,13 +359,7 @@
     const stageMetaEl = document.getElementById('ecoStageMeta');
     const stageCloseBtn = document.getElementById('ecoStageCloseBtn');
     const stageHelpBtn = document.getElementById('ecoStageHelpBtn');
-    const rgLossValueEl = document.getElementById('ecoRgLossValue');
-    const rgLossBadgeEl = document.getElementById('ecoRgLossBadge');
-    const rgMeterFillEl = document.getElementById('ecoRgMeterFill');
-    const rgMeterTrackEl = document.getElementById('ecoRgMeterTrack');
-    const rgBannersEl = document.getElementById('ecoRgStatusBanners');
     const crossBannerEl = document.getElementById('ecoCrossPlatformBanner');
-    const replayReminderEl = document.getElementById('ecoReplayReminder');
 
     let catalog = null;
     let lotteryState = null;
@@ -327,8 +371,9 @@
     let initialLoadedSessionIds = new Set();
     let hasCompletedInitialLoad = false;
     let lastResultByGame = {};
-    let consecutiveByGame = {};
     let selectedScratchPrice = 50;
+    let forcedBankruptGameId = null;
+    let lastRenderedBankruptState = null;
 
     // Kalıcı oyun durumları (ekran yenilenmedikçe korunur)
     let coinChoice = 'yazi';
@@ -412,59 +457,109 @@
       }
     }
 
+    function getGeneralMinBet() {
+      const meObj = typeof getMe === 'function' ? getMe() : null;
+      return Math.max(1, Number(meObj?.minBet || catalog?.minBet || catalog?.general?.minBet || 10));
+    }
+
+    function getGameMinBet(def) {
+      if (!def) return getGeneralMinBet();
+      if (def.id === 'kazikazan' && Array.isArray(def.prices) && def.prices.length > 0) {
+        const mins = def.prices.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+        if (mins.length > 0) return Math.min(...mins);
+      }
+      if (def.id === 'piyango') {
+        return Math.max(1, Number(lotteryState?.ticketPrice || def.ticketPrice || def.minBet || 100));
+      }
+      return Math.max(1, Number(def.minBet || getGeneralMinBet()));
+    }
+
+    function isGloballyBankrupt() {
+      const meObj = typeof getMe === 'function' ? getMe() : null;
+      const wallet = computeWalletBetCap(getWalletPi());
+      const minBet = getGeneralMinBet();
+      const meFlag = meObj && typeof meObj.bankrupt === 'boolean' ? meObj.bankrupt : Boolean(catalog?.bankrupt);
+      return Boolean(meFlag) || wallet < minBet;
+    }
+
+    function isGameBankrupt(def) {
+      const wallet = computeWalletBetCap(getWalletPi());
+      const minBet = getGameMinBet(def);
+      const meObj = typeof getMe === 'function' ? getMe() : null;
+      const meFlag = meObj && typeof meObj.bankrupt === 'boolean' ? meObj.bankrupt : Boolean(catalog?.bankrupt);
+      return isAccountBankrupt({
+        walletPi: wallet,
+        minBet,
+        meBankrupt: Boolean(meFlag),
+        forceBankrupt: Boolean(def && forcedBankruptGameId === def.id && wallet < minBet),
+      });
+    }
+
     function getLockReasonForCard(gameDef) {
       if (!isBotOnline()) return tr('offline.title', 'Piyasa kapalı');
       if (gameDef && gameDef.enabled === false) return tr('games.lockedDisabled', 'Geçici olarak kapalı');
       const cp = catalog && catalog.canPlay;
-      if (cp && cp.ok === false) {
-        if (cp.reason === 'ON_BREAK') return tr('games.lockedBreak', 'Aktif oyun molandasın');
-        if (cp.reason === 'LOSS_LIMIT_REACHED') return tr('games.lockedLossLimit', 'Günlük kayıp limitine ulaşıldı');
+      // İflas durumunda oyun kartları ASLA soluklaşmaz veya kilitlenmez!
+      if (cp && cp.ok === false && cp.reason !== 'BANKRUPT' && cp.reason !== 'SELF_LIMIT_REACHED') {
         if (cp.reason === 'ROLE_REQUIRED' || cp.reason === 'GAMES_ROLE_REQUIRED') {
           return tr('games.lockedRole', 'Oyun rolü gerekiyor');
         }
         if (cp.reason === 'ACCOUNT_FROZEN') return tr('err.ACCOUNT_FROZEN', 'Hesap dondurulmuş');
-        return tr('games.lockedGeneric', 'Şu an kilitli');
       }
       return null;
     }
 
-    function renderResponsibleBar() {
-      if (!catalog) return;
-      const resp = catalog.responsible || {};
-      const loss = resp.lossStatus || resp;
-      const limit = Math.max(1, Number(loss.dailyLossLimit || 10000));
-      const used = Math.max(0, Number(loss.netLossToday || 0));
-      const pct = Math.min(100, Math.round((used / limit) * 100));
+    function renderBankruptHeaderChip() {
+      if (!bankruptHeaderChipEl) return;
+      bankruptHeaderChipEl.hidden = !isGloballyBankrupt();
+    }
 
-      if (rgLossValueEl) {
-        rgLossValueEl.textContent = `${formatPi(used, lang)} / ${formatPi(limit, lang)} (${pct}%)`;
-      }
-      if (rgLossBadgeEl) {
-        rgLossBadgeEl.textContent = `${formatPi(used, lang)} / ${formatPi(limit, lang)}`;
-      }
-      if (rgMeterFillEl) {
-        rgMeterFillEl.style.width = `${pct}%`;
-        rgMeterFillEl.className = `eco-rg-meter-fill ${pct >= 90 ? 'is-danger' : pct >= 60 ? 'is-warn' : 'is-ok'}`;
-      }
-      if (rgMeterTrackEl) {
-        rgMeterTrackEl.setAttribute('aria-valuenow', String(pct));
+    function renderGameSettingsBar() {
+      renderBankruptHeaderChip();
+      const meObj = typeof getMe === 'function' ? getMe() : null;
+      const selfLimit = catalog?.selfLimit || meObj?.selfLimit || null;
+
+      if (settingsCollapseEl) {
+        if (!selfLimit || selfLimit.enabled === false) {
+          settingsCollapseEl.hidden = true;
+        } else {
+          settingsCollapseEl.hidden = false;
+          const activeAmt = selfLimit.amount !== null && selfLimit.amount !== undefined && Number(selfLimit.amount) > 0
+            ? Number(selfLimit.amount)
+            : null;
+          if (selfLimitInputEl && document.activeElement !== selfLimitInputEl) {
+            selfLimitInputEl.value = activeAmt !== null ? String(activeAmt) : '';
+          }
+          if (removeSelfLimitBtn) removeSelfLimitBtn.hidden = activeAmt === null;
+          if (selfLimitBadgeEl) {
+            selfLimitBadgeEl.textContent = activeAmt !== null ? formatPi(activeAmt, lang) : '';
+            selfLimitBadgeEl.hidden = activeAmt === null;
+          }
+          if (selfLimitActiveNoteEl) {
+            if (activeAmt !== null) {
+              const used = Number(selfLimit.usedToday || 0);
+              const tpl = tr('games.selfLimitActiveNote', 'Aktif limitin: {limit} • Bugün net kayıp: {used}');
+              selfLimitActiveNoteEl.textContent = String(tpl)
+                .replace(/\{limit\}/g, formatPi(activeAmt, lang))
+                .replace(/\{used\}/g, formatPi(used, lang));
+              selfLimitActiveNoteEl.hidden = false;
+            } else {
+              selfLimitActiveNoteEl.textContent = '';
+              selfLimitActiveNoteEl.hidden = true;
+            }
+          }
+        }
       }
 
-      if (rgBannersEl) {
-        const notes = [];
-        const breakUntil = Number(resp.breakUntil || 0);
-        if (breakUntil > Date.now()) {
-          notes.push(
-            `<div class="eco-rg-pill is-danger">⏸️ ${escapeHtml(tr('games.activeBreakLabel', 'Aktif mola'))}: <strong data-countdown="${breakUntil}">${escapeHtml(formatCountdown(breakUntil, lang))}</strong></div>`
-          );
+      if (roleNoticeEl) {
+        const cp = catalog && catalog.canPlay;
+        if (cp && cp.ok === false && (cp.reason === 'ROLE_REQUIRED' || cp.reason === 'GAMES_ROLE_REQUIRED')) {
+          roleNoticeEl.textContent = `🔒 ${tr('games.roleGateHint', 'Şans oyunları için ilgili topluluk rolü gerekir.')}`;
+          roleNoticeEl.hidden = false;
+        } else {
+          roleNoticeEl.innerHTML = '';
+          roleNoticeEl.hidden = true;
         }
-        if (catalog.canPlay && catalog.canPlay.ok === false && (catalog.canPlay.reason === 'ROLE_REQUIRED' || catalog.canPlay.reason === 'GAMES_ROLE_REQUIRED')) {
-          notes.push(`<div class="eco-rg-pill is-warn">🔒 ${escapeHtml(tr('games.roleGateHint', 'Şans oyunları için ilgili topluluk rolü gerekir.'))}</div>`);
-        }
-        if (resp.isNewMember) {
-          notes.push(`<div class="eco-rg-pill is-info">🌱 ${escapeHtml(tr('games.newMemberHint', 'Yeni üyeler ilk 24 saat oyun başına en çok 100 Pi bahis yapabilir.'))}</div>`);
-        }
-        rgBannersEl.innerHTML = notes.join('');
       }
     }
 
@@ -510,8 +605,6 @@
     function renderGamesGrid() {
       if (!gridEl || !catalog) return;
       const games = Array.isArray(catalog.games) ? catalog.games : [];
-      const wallet = getWalletPi();
-      const maxPct = catalog.general?.walletMaxBetPct || 25;
 
       // Başlıktaki oyun sayısı HER ZAMAN görünen katalog kart sayısıyla birebir aynı kaynaktan hesaplanır
       if (subtitleEl) {
@@ -524,8 +617,6 @@
           const model = buildCatalogCardModel(g, {
             lang,
             tr,
-            walletPi: wallet,
-            maxBetPct: maxPct,
             lockReason,
           });
           const isSelected = selectedGameId === model.id;
@@ -557,7 +648,7 @@
               <p class="eco-game-desc">${escapeHtml(model.desc)}</p>
               ${model.betRangeText ? `
                 <div class="eco-game-meta-row">
-                  <span>${escapeHtml(tr('games.betRangeLabel', 'Bahis'))}: ${escapeHtml(model.betRangeText)}</span>
+                  <span>${escapeHtml(tr('games.betRangeLabel', 'En az bahis'))}: ${escapeHtml(model.betRangeText)}</span>
                 </div>
               ` : ''}
               ${footerHtml}
@@ -578,14 +669,100 @@
       return catalog.games.find((g) => g.id === gameId) || null;
     }
 
-    function updateReplayReminder(gameId, replayObj) {
-      if (!replayReminderEl) return;
-      const count = replayObj && Number(replayObj.count) ? Number(replayObj.count) : (consecutiveByGame[gameId] || 0);
-      if (count >= 3 || (replayObj && replayObj.suggestBreak)) {
-        replayReminderEl.hidden = false;
-        replayReminderEl.textContent = `⏸️ ${tr('games.replay3Reminder', 'Aynı oyunda 3 ardışık tur oynadın. Kısa bir mola vermek ister misin?')}`;
-      } else {
-        replayReminderEl.hidden = true;
+    function handleStartFailure(def, res) {
+      if (res && res.code === 'BANKRUPT') {
+        forcedBankruptGameId = def ? def.id : selectedGameId;
+        if (typeof onRefreshSummary === 'function') onRefreshSummary();
+        rerenderCurrentGameStage();
+        return true;
+      }
+      return false;
+    }
+
+    function buildBankruptcyCardHtml(def) {
+      const minBet = getGameMinBet(def);
+      const meObj = typeof getMe === 'function' ? getMe() : null;
+      const daily = meObj?.daily || {};
+      const claimedToday = Boolean(daily.claimedToday);
+      const nextDailyAt = Number(daily.nextDailyAt || 0);
+      const titleTpl = tr('games.bankruptTitle', 'İflas ettin: oynamak için en az {minBet} gerekir.');
+      const titleTxt = String(titleTpl).replace(/\{minBet\}/g, formatPi(minBet, lang));
+      const dailyLabel = claimedToday && nextDailyAt > Date.now()
+        ? `${escapeHtml(tr('games.bankruptDailyNext', 'Sonraki maaş'))}: <strong data-countdown="${nextDailyAt}">${escapeHtml(formatCountdown(nextDailyAt, lang))}</strong>`
+        : escapeHtml(tr('games.bankruptDailyBtn', 'Günlük Maaşını Al'));
+
+      return `
+        <div class="eco-bankrupt-card" id="ecoBankruptCard" role="region" aria-live="polite" data-min-bet="${minBet}">
+          <div class="eco-bankrupt-head">
+            <span class="eco-bankrupt-icon" aria-hidden="true">💸</span>
+            <div class="eco-bankrupt-copy">
+              <strong class="eco-bankrupt-title">${escapeHtml(titleTxt)}</strong>
+              <p class="eco-bankrupt-sub">${escapeHtml(tr('games.bankruptSub', 'Bakiyen tekrar yeterli olduğunda masa kendiliğinden açılır.'))}</p>
+            </div>
+          </div>
+          <div class="eco-bankrupt-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="ecoBankruptDailyBtn" data-fx="confirm" ${claimedToday || !isBotOnline() ? 'disabled' : ''}>
+              🎁 ${dailyLabel}
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ecoBankruptHelpBtn" data-fx="confirm" ${!isBotOnline() ? 'disabled' : ''}>
+              🛟 ${escapeHtml(tr('games.bankruptHelpBtn', 'Yardım Paketi'))}
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ecoBankruptPortfolioBtn" data-fx="off">
+              💼 ${escapeHtml(tr('games.bankruptPortfolioBtn', 'Portföyüme Git'))}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function wireBankruptcyCard(rootEl = stageBodyEl) {
+      if (!rootEl) return;
+      const dailyBtn = rootEl.querySelector('#ecoBankruptDailyBtn');
+      const helpBtn = rootEl.querySelector('#ecoBankruptHelpBtn');
+      const portBtn = rootEl.querySelector('#ecoBankruptPortfolioBtn');
+
+      if (dailyBtn) {
+        dailyBtn.addEventListener('click', async () => {
+          dailyBtn.disabled = true;
+          if (typeof onClaimDaily === 'function') {
+            await onClaimDaily();
+          } else {
+            const r = await apiFetch('/daily', { method: 'POST', body: {} });
+            if (r && r.ok) {
+              playSound('confirm');
+              onToast(`+${formatPi(r.amount || r.totalReward || 0, lang)}`, 'success');
+              if (typeof onRefreshSummary === 'function') await onRefreshSummary();
+            } else {
+              onToast(r?.error || tr('err.COOLDOWN', 'Bugünkü maaşını zaten aldın.'), 'danger');
+              dailyBtn.disabled = false;
+            }
+          }
+        });
+      }
+
+      if (helpBtn) {
+        helpBtn.addEventListener('click', async () => {
+          helpBtn.disabled = true;
+          if (typeof onClaimHelp === 'function') {
+            await onClaimHelp();
+          } else {
+            const r = await apiFetch('/help', { method: 'POST', body: {} });
+            if (r && r.ok) {
+              playSound('confirm');
+              onToast(`+${formatPi(r.amount || 0, lang)}`, 'success');
+              if (typeof onRefreshSummary === 'function') await onRefreshSummary();
+            } else {
+              onToast(r?.error || tr('err.GENERIC', 'Yardım paketi şu an alınamıyor.'), 'danger');
+              helpBtn.disabled = false;
+            }
+          }
+        });
+      }
+
+      if (portBtn) {
+        portBtn.addEventListener('click', () => {
+          if (typeof onGoPortfolio === 'function') onGoPortfolio();
+        });
       }
     }
 
@@ -615,23 +792,44 @@
       });
     }
 
+    function resolvePayoutCap(gameDef) {
+      const raw =
+        (gameDef && gameDef.payoutCap !== undefined && gameDef.payoutCap !== null ? gameDef.payoutCap : null) ??
+        (catalog && catalog.payoutCap !== undefined && catalog.payoutCap !== null ? catalog.payoutCap : null) ??
+        (catalog && catalog.general && catalog.general.payoutCap !== undefined ? catalog.general.payoutCap : null);
+      const n = Number(raw);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+
     function buildBetControlsHtml(gameDef, defaultBet = 50) {
-      const wallet = getWalletPi();
-      const maxPct = catalog?.general?.walletMaxBetPct || 25;
-      const effMax = Math.max(gameDef.minBet || 10, computeEffectiveMaxBet(gameDef.maxBet, wallet, maxPct));
-      const clampedDefault = Math.max(gameDef.minBet || 10, Math.min(effMax, defaultBet));
+      const wallet = computeWalletBetCap(getWalletPi());
+      const minBet = getGameMinBet(gameDef);
+      const clampedDefault = wallet >= minBet ? Math.max(minBet, Math.min(wallet, defaultBet)) : minBet;
       const locked = Boolean(getLockReasonForCard(gameDef));
+      const payoutCap = resolvePayoutCap(gameDef);
+      const capTpl = tr('games.payoutCapHint', 'Bu turda en fazla {cap} kazanabilirsin.');
+      const payoutCapHtml = payoutCap
+        ? `<div class="eco-payout-cap-note" id="ecoGamePayoutCapNote">${escapeHtml(String(capTpl).replace(/\{cap\}/g, formatPi(payoutCap, lang)))}</div>`
+        : '';
+
       return `
         <div class="eco-bet-controls">
           <div class="eco-field">
-            <label for="ecoGameBetInput">${escapeHtml(tr('games.betAmountLabel', 'Bahis Tutarı (Pi)'))} <small>(${escapeHtml(tr('games.maxAllowedShort', 'Üst sınır'))}: ${escapeHtml(formatPi(effMax, lang))})</small></label>
-            <input type="number" id="ecoGameBetInput" class="form-control" min="${gameDef.minBet || 10}" max="${effMax}" step="1" value="${clampedDefault}" ${locked ? 'disabled' : ''} />
+            <div class="eco-bet-label-row">
+              <label for="ecoGameBetInput">${escapeHtml(tr('games.betAmountLabel', 'Bahis (Pi_COİN)'))}</label>
+              <span class="eco-bet-wallet-pill" data-live-wallet-balance>
+                ${escapeHtml(tr('games.yourBalanceShort', 'Bakiyen'))}: <strong>${escapeHtml(formatPi(wallet, lang))}</strong>
+              </span>
+            </div>
+            <input type="number" id="ecoGameBetInput" class="form-control" min="${minBet}" max="${Math.max(minBet, wallet)}" step="1" value="${clampedDefault}" ${locked ? 'disabled' : ''} />
           </div>
           <div class="eco-quick-pcts">
             <button type="button" class="eco-chip-btn" data-bet-pct="25" data-fx="off" ${locked ? 'disabled' : ''}>%25</button>
             <button type="button" class="eco-chip-btn" data-bet-pct="50" data-fx="off" ${locked ? 'disabled' : ''}>%50</button>
             <button type="button" class="eco-chip-btn" data-bet-pct="100" data-fx="off" ${locked ? 'disabled' : ''}>${escapeHtml(tr('games.betMaxBtn', 'Hepsi'))}</button>
           </div>
+          <div class="eco-bet-balance-hint" id="ecoBetBalanceHint" role="status" hidden>${escapeHtml(tr('games.balanceCapHint', 'Bakiyen bu kadar'))}</div>
+          ${payoutCapHtml}
           <div class="eco-cooldown-note" id="ecoGameCooldownNote" hidden></div>
         </div>
       `;
@@ -639,20 +837,50 @@
 
     function wireBetQuickButtons(gameDef, rootEl = stageBodyEl) {
       upgradeDynamicControls(rootEl);
-      const input = document.getElementById('ecoGameBetInput');
+      const input = rootEl ? rootEl.querySelector('#ecoGameBetInput') : document.getElementById('ecoGameBetInput');
+      const hintEl = rootEl ? rootEl.querySelector('#ecoBetBalanceHint') : document.getElementById('ecoBetBalanceHint');
       if (!input) return;
-      const wallet = getWalletPi();
-      const maxPct = catalog?.general?.walletMaxBetPct || 25;
-      const effMax = computeEffectiveMaxBet(gameDef.maxBet, wallet, maxPct);
+      const minBet = getGameMinBet(gameDef);
+
+      const clampInputToLiveWallet = () => {
+        const wallet = computeWalletBetCap(getWalletPi());
+        input.max = String(Math.max(minBet, wallet));
+        if (input.value === '') {
+          if (hintEl) hintEl.hidden = true;
+          return;
+        }
+        const raw = Number(input.value);
+        if (Number.isFinite(raw) && raw > wallet && wallet >= minBet) {
+          input.value = String(wallet);
+          if (hintEl) hintEl.hidden = false;
+        } else if (hintEl) {
+          hintEl.hidden = true;
+        }
+      };
+
+      input.addEventListener('input', clampInputToLiveWallet);
+      input.addEventListener('change', clampInputToLiveWallet);
+
       rootEl.querySelectorAll('[data-bet-pct]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          const wallet = computeWalletBetCap(getWalletPi());
           const pct = Number(btn.getAttribute('data-bet-pct'));
-          const raw = Math.floor((wallet * pct) / 100);
-          const clamped = Math.max(gameDef.minBet || 10, Math.min(effMax, raw));
-          input.value = String(clamped);
-          input.dispatchEvent(new Event('input', { bubbles: true }));
+          const val = computeChipBetValue(wallet, pct, minBet);
+          if (val > 0) {
+            input.max = String(Math.max(minBet, wallet));
+            input.value = String(val);
+            if (hintEl) hintEl.hidden = true;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
         });
       });
+    }
+
+    function rerenderCurrentGameStage() {
+      if (!selectedGameId || !stageEl || stageEl.hidden) return;
+      const def = getGameDef(selectedGameId);
+      if (!def) return;
+      openGame(selectedGameId, { skipScroll: true });
     }
 
     function renderUpdatingGameStage(def) {
@@ -667,24 +895,23 @@
       `;
     }
 
-    function openGame(gameId) {
+    function openGame(gameId, { skipScroll = false } = {}) {
       cleanupStageHelpers();
       const def = getGameDef(gameId);
       if (!def || !stageEl || !stageBodyEl) return;
       selectedGameId = gameId;
+      lastRenderedBankruptState = isGameBankrupt(def);
       renderGamesGrid();
 
       const model = buildCatalogCardModel(def, {
         lang,
         tr,
-        walletPi: getWalletPi(),
-        maxBetPct: catalog?.general?.walletMaxBetPct || 25,
       });
       stageEmojiEl.textContent = model.emoji;
       stageTitleEl.textContent = model.title;
       const metaParts = [];
       if (model.rtpLabel) metaParts.push(model.rtpLabel);
-      if (model.betRangeText) metaParts.push(`${tr('games.betRangeLabel', 'Bahis')}: ${model.betRangeText}`);
+      if (model.betRangeText) metaParts.push(`${tr('games.betRangeLabel', 'En az bahis')}: ${model.betRangeText}`);
       stageMetaEl.textContent = metaParts.join(' • ');
       stageEl.hidden = false;
 
@@ -712,7 +939,7 @@
         renderUpdatingGameStage(def);
       }
 
-      if (typeof stageEl.scrollIntoView === 'function') {
+      if (!skipScroll && typeof stageEl.scrollIntoView === 'function') {
         stageEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
@@ -751,6 +978,7 @@
 
     function renderCoinFlipStage(def) {
       const locked = Boolean(getLockReasonForCard(def));
+      const bankrupt = isGameBankrupt(def);
       const last = lastResultByGame.yazitura || null;
       const currentFace = last ? resolveCoinLandingFace(last) : (coinCumAngleDeg % 360 >= 90 && coinCumAngleDeg % 360 < 270 ? 'tura' : 'yazi');
       const faceRestDeg = currentFace === 'tura' ? 180 : 0;
@@ -783,24 +1011,33 @@
           </div>
 
           <div class="eco-game-controls-col">
-            <div class="eco-choice-row eco-coin-choices" role="radiogroup" aria-label="${escapeHtml(tr('games.coinChoiceAria', 'Para Yüzü Seçimi'))}">
-              <button type="button" class="eco-chip-btn eco-coin-choice-btn${coinChoice === 'yazi' ? ' is-active' : ''}" data-coin-choice="yazi" data-fx="confirm" aria-pressed="${coinChoice === 'yazi'}">
-                <span class="eco-coin-choice-badge">π</span> ${escapeHtml(tr('games.coinHeads', 'Yazı'))}
+            ${bankrupt ? buildBankruptcyCardHtml(def) : `
+              <div class="eco-choice-row eco-coin-choices" role="radiogroup" aria-label="${escapeHtml(tr('games.coinChoiceAria', 'Para Yüzü Seçimi'))}">
+                <button type="button" class="eco-chip-btn eco-coin-choice-btn${coinChoice === 'yazi' ? ' is-active' : ''}" data-coin-choice="yazi" data-fx="confirm" aria-pressed="${coinChoice === 'yazi'}">
+                  <span class="eco-coin-choice-badge">π</span> ${escapeHtml(tr('games.coinHeads', 'Yazı'))}
+                </button>
+                <button type="button" class="eco-chip-btn eco-coin-choice-btn${coinChoice === 'tura' ? ' is-active' : ''}" data-coin-choice="tura" data-fx="confirm" aria-pressed="${coinChoice === 'tura'}">
+                  <span class="eco-coin-choice-badge">👑</span> ${escapeHtml(tr('games.coinTails', 'Tura'))}
+                </button>
+              </div>
+              ${buildBetControlsHtml(def)}
+              <button type="button" class="btn btn-primary" id="ecoCoinPlayBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
+                🪙 ${escapeHtml(tr('games.coinFlipBtn', 'Parayı At'))} (2x)
               </button>
-              <button type="button" class="eco-chip-btn eco-coin-choice-btn${coinChoice === 'tura' ? ' is-active' : ''}" data-coin-choice="tura" data-fx="confirm" aria-pressed="${coinChoice === 'tura'}">
-                <span class="eco-coin-choice-badge">👑</span> ${escapeHtml(tr('games.coinTails', 'Tura'))}
-              </button>
-            </div>
-            ${buildBetControlsHtml(def)}
-            <button type="button" class="btn btn-primary" id="ecoCoinPlayBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
-              🪙 ${escapeHtml(tr('games.coinFlipBtn', 'Parayı At'))} (2x)
-            </button>
+            `}
             <div id="ecoCoinResult">${buildResultHtml(last, last ? buildCoinResultLead(last) : '')}</div>
           </div>
         </div>
       `;
 
-      wireBetQuickButtons(def);
+      if (bankrupt) {
+        wireBankruptcyCard(stageBodyEl);
+      } else {
+        wireBetQuickButtons(def);
+      }
+      if (window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(stageBodyEl);
+      }
       wireProofButtons(stageBodyEl);
 
       stageBodyEl.querySelectorAll('[data-coin-choice]').forEach((b) => {
@@ -834,6 +1071,7 @@
           });
 
           if (!res.ok) {
+            if (handleStartFailure(def, res)) return;
             playBtn.disabled = Boolean(getLockReasonForCard(def));
             if (captionEl) captionEl.textContent = tr('games.coinPickHint', 'Yazı veya Tura seçip parayı at');
             onToast(res.error || tr('err.GENERIC', 'Oyun başlatılamadı'), 'danger');
@@ -864,12 +1102,10 @@
             if (stage3d) stage3d.classList.remove('is-tossing');
             playBtn.disabled = Boolean(getLockReasonForCard(def));
             lastResultByGame.yazitura = res;
-            consecutiveByGame.yazitura = (consecutiveByGame.yazitura || 0) + 1;
             const net = Number(res.netDelta ?? Number(res.winAmount || 0) - Number(res.betAmount || 0));
             const won = net > 0 || res.win === true || res.outcome?.won === true;
             coinHistory = [{ face: landedFace, won }, ...coinHistory].slice(0, 10);
 
-            updateReplayReminder('yazitura', res.replay);
             playSound('coinLand');
             setTimeout(() => playSound(won ? 'win' : 'lose'), 110);
 
@@ -893,6 +1129,7 @@
     function renderSlotStage(def) {
       stopSlotTimers();
       const locked = Boolean(getLockReasonForCard(def));
+      const bankrupt = isGameBankrupt(def);
       const last = lastResultByGame.slot || null;
       const lastReels =
         last && last.outcome && Array.isArray(last.outcome.reels)
@@ -923,10 +1160,12 @@
                   .join('')}
               </div>
             </div>
-            ${buildBetControlsHtml(def)}
-            <button type="button" class="btn btn-primary" id="ecoSlotSpinBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
-              🎰 ${escapeHtml(tr('games.slotSpinBtn', 'Makaraları Çevir'))}
-            </button>
+            ${bankrupt ? buildBankruptcyCardHtml(def) : `
+              ${buildBetControlsHtml(def)}
+              <button type="button" class="btn btn-primary" id="ecoSlotSpinBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
+                🎰 ${escapeHtml(tr('games.slotSpinBtn', 'Makaraları Çevir'))}
+              </button>
+            `}
             <div id="ecoSlotResult">${buildResultHtml(last)}</div>
           </div>
 
@@ -947,7 +1186,14 @@
           </div>
         </div>
       `;
-      wireBetQuickButtons(def);
+      if (bankrupt) {
+        wireBankruptcyCard(stageBodyEl);
+      } else {
+        wireBetQuickButtons(def);
+      }
+      if (window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(stageBodyEl);
+      }
       wireProofButtons(stageBodyEl);
 
       const spinBtn = document.getElementById('ecoSlotSpinBtn');
@@ -972,6 +1218,7 @@
           });
 
           if (!res.ok) {
+            if (handleStartFailure(def, res)) return;
             spinBtn.disabled = Boolean(getLockReasonForCard(def));
             onToast(res.error || tr('err.GENERIC', 'Hata'), 'danger');
             return;
@@ -1050,8 +1297,6 @@
 
     function finishSlotSpin(res, finalEmojis, cabinetEl, windows, resultEl, spinBtn, def) {
       lastResultByGame.slot = res;
-      consecutiveByGame.slot = (consecutiveByGame.slot || 0) + 1;
-      updateReplayReminder('slot', res.replay);
       spinBtn.disabled = Boolean(getLockReasonForCard(def));
 
       const winAmt = Number(res.winAmount || 0);
@@ -1134,8 +1379,6 @@
             } else {
               activeSessions = activeSessions.filter((s) => s.sessionId !== active.sessionId);
               lastResultByGame.blackjack = res;
-              consecutiveByGame.blackjack = (consecutiveByGame.blackjack || 0) + 1;
-              updateReplayReminder('blackjack', res.replay);
               playSound(Number(res.netDelta) > 0 ? 'win' : 'lose');
               onRefreshSummary();
             }
@@ -1145,6 +1388,7 @@
         return;
       }
 
+      const bankrupt = isGameBankrupt(def);
       const lastDealer = (last?.outcome?.dealerHand || []).map(renderCardChip).join('');
       const lastPlayer = (last?.outcome?.playerHand || []).map(renderCardChip).join('');
       stageBodyEl.innerHTML = `
@@ -1154,13 +1398,22 @@
             <div class="eco-bj-row"><span class="eco-bj-label">${escapeHtml(tr('games.bjPlayer', 'Elin'))} (${escapeHtml(last.outcome?.playerTotal ?? '')})</span><div class="eco-bj-hand">${lastPlayer}</div></div>
           ` : `<p class="eco-bj-empty">${escapeHtml(tr('games.bjReadyHint', 'Bahsini seç ve kartları dağıt.'))}</p>`}
         </div>
-        ${buildBetControlsHtml(def)}
-        <button type="button" class="btn btn-primary" id="ecoBjDealBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
-          🃏 ${escapeHtml(tr('games.bjDealBtn', 'Kartları Dağıt'))}
-        </button>
+        ${bankrupt ? buildBankruptcyCardHtml(def) : `
+          ${buildBetControlsHtml(def)}
+          <button type="button" class="btn btn-primary" id="ecoBjDealBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
+            🃏 ${escapeHtml(tr('games.bjDealBtn', 'Kartları Dağıt'))}
+          </button>
+        `}
         <div>${buildResultHtml(last)}</div>
       `;
-      wireBetQuickButtons(def);
+      if (bankrupt) {
+        wireBankruptcyCard(stageBodyEl);
+      } else {
+        wireBetQuickButtons(def);
+      }
+      if (window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(stageBodyEl);
+      }
       wireProofButtons(stageBodyEl);
 
       const dealBtn = document.getElementById('ecoBjDealBtn');
@@ -1173,6 +1426,7 @@
             body: { bet: String(Math.floor(bet)), options: {} },
           });
           if (!res.ok) {
+            if (handleStartFailure(def, res)) return;
             dealBtn.disabled = Boolean(getLockReasonForCard(def));
             onToast(res.error || tr('err.GENERIC', 'Başlatılamadı'), 'danger');
             return;
@@ -1181,8 +1435,6 @@
             activeSessions = [...activeSessions.filter((s) => s.game !== 'blackjack'), res.publicState];
           } else {
             lastResultByGame.blackjack = res;
-            consecutiveByGame.blackjack = (consecutiveByGame.blackjack || 0) + 1;
-            updateReplayReminder('blackjack', res.replay);
             playSound(Number(res.netDelta) > 0 ? 'win' : 'lose');
             onRefreshSummary();
           }
@@ -1283,6 +1535,17 @@
           return;
         }
 
+        const bankrupt = isGameBankrupt(def);
+        if (bankrupt) {
+          host.innerHTML = `
+            ${buildBankruptcyCardHtml(def)}
+            <div id="ecoRocketResult">${buildResultHtml(lastRes)}</div>
+          `;
+          wireBankruptcyCard(host);
+          wireProofButtons(host);
+          return;
+        }
+
         host.innerHTML = `
           <div class="eco-two-col-fields">
             ${buildBetControlsHtml(def)}
@@ -1314,6 +1577,7 @@
               body: { bet: String(Math.floor(bet)), options },
             });
             if (!res.ok) {
+              if (handleStartFailure(def, res)) return;
               launchBtn.disabled = Boolean(getLockReasonForCard(def));
               onToast(res.error || tr('err.GENERIC', 'Fırlatılamadı'), 'danger');
               return;
@@ -1332,8 +1596,6 @@
       function handleRocketSettled(res) {
         stopRocketLoops();
         lastResultByGame.roket = res;
-        consecutiveByGame.roket = (consecutiveByGame.roket || 0) + 1;
-        updateReplayReminder('roket', res.replay);
 
         const winAmt = Number(res.winAmount || 0);
         const crashed = Boolean(res.outcome?.crashed || (winAmt <= 0 && Number(res.netDelta || 0) < 0));
@@ -1455,6 +1717,8 @@
         return `<button type="button" class="${cls}" data-mine-idx="${idx}" data-fx="off" ${!active || isRev ? 'disabled' : ''} aria-label="Tile ${idx + 1}">${icon}</button>`;
       }).join('');
 
+      const bankrupt = !active && isGameBankrupt(def);
+
       stageBodyEl.innerHTML = `
         <div class="eco-game-split">
           <div class="eco-mines-grid-wrap">
@@ -1470,6 +1734,9 @@
               <button type="button" class="btn btn-primary" id="ecoMinesCashoutBtn" data-fx="confirm" ${!active.canCashout ? 'disabled' : ''}>
                 💎 ${escapeHtml(tr('games.minesCashoutBtn', 'Kazancı Çek'))} (${escapeHtml(formatPi(active.currentPayout || 0, lang))})
               </button>
+            ` : bankrupt ? `
+              ${buildBankruptcyCardHtml(def)}
+              <div>${buildResultHtml(last)}</div>
             ` : `
               <div class="eco-field">
                 <label for="ecoMinesCountSelect">${escapeHtml(tr('games.minesCountLabel', 'Mayın Sayısı (2–8)'))}</label>
@@ -1486,7 +1753,14 @@
           </div>
         </div>
       `;
-      wireBetQuickButtons(def);
+      if (bankrupt) {
+        wireBankruptcyCard(stageBodyEl);
+      } else {
+        wireBetQuickButtons(def);
+      }
+      if (window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(stageBodyEl);
+      }
       wireProofButtons(stageBodyEl);
 
       if (active) {
@@ -1508,8 +1782,6 @@
             } else {
               activeSessions = activeSessions.filter((s) => s.sessionId !== active.sessionId);
               lastResultByGame.mayin = res;
-              consecutiveByGame.mayin = (consecutiveByGame.mayin || 0) + 1;
-              updateReplayReminder('mayin', res.replay);
               playSound(Number(res.netDelta) > 0 ? 'win' : 'lose');
               onRefreshSummary();
             }
@@ -1528,8 +1800,6 @@
             if (res.ok) {
               activeSessions = activeSessions.filter((s) => s.sessionId !== active.sessionId);
               lastResultByGame.mayin = res;
-              consecutiveByGame.mayin = (consecutiveByGame.mayin || 0) + 1;
-              updateReplayReminder('mayin', res.replay);
               playSound('win');
               onRefreshSummary();
             } else {
@@ -1550,6 +1820,7 @@
               body: { bet: String(Math.floor(bet)), options: { mines } },
             });
             if (!res.ok) {
+              if (handleStartFailure(def, res)) return;
               startBtn.disabled = Boolean(getLockReasonForCard(def));
               onToast(res.error || tr('err.GENERIC', 'Başlatılamadı'), 'danger');
               return;
@@ -1574,6 +1845,7 @@
       }
 
       const locked = Boolean(getLockReasonForCard(def));
+      const bankrupt = isGameBankrupt(def);
       const last = lastResultByGame.cark || null;
       const paidLayout =
         (def.wheel && Array.isArray(def.wheel.layout) && def.wheel.layout) ||
@@ -1658,17 +1930,24 @@
               </button>
             </div>
 
-            ${buildBetControlsHtml(def)}
+            ${bankrupt ? buildBankruptcyCardHtml(def) : `
+              ${buildBetControlsHtml(def)}
 
-            <button type="button" class="btn btn-primary" id="ecoWheelSpinBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
-              🎡 ${escapeHtml(tr('games.wheelSpinBtn', 'Bahisli Çarkı Çevir'))}
-            </button>
+              <button type="button" class="btn btn-primary" id="ecoWheelSpinBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
+                🎡 ${escapeHtml(tr('games.wheelSpinBtn', 'Bahisli Çarkı Çevir'))}
+              </button>
+            `}
 
             <div id="ecoWheelResult">${buildResultHtml(last)}</div>
           </div>
         </div>
       `;
-      wireBetQuickButtons(def);
+      if (bankrupt) {
+        upgradeDynamicControls(stageBodyEl);
+        wireBankruptcyCard(stageBodyEl);
+      } else {
+        wireBetQuickButtons(def);
+      }
       wireProofButtons(stageBodyEl);
 
       const canvasEl = document.getElementById('ecoWheelCanvas');
@@ -1763,6 +2042,7 @@
 
           if (!res.ok) {
             if (wheelInstance) await wheelInstance.decelerateOnError();
+            if (handleStartFailure(def, res)) return;
             setWheelButtonsBusy(false);
             if (pillEl) pillEl.innerHTML = buildWheelResultPill(lastResultByGame.cark || null);
             onToast(res.error || tr('err.GENERIC', 'Hata'), 'danger');
@@ -1776,8 +2056,6 @@
           }
 
           lastResultByGame.cark = res;
-          consecutiveByGame.cark = (consecutiveByGame.cark || 0) + 1;
-          updateReplayReminder('cark', res.replay);
           setWheelButtonsBusy(false);
 
           const isWin = Number(res.netDelta || 0) > 0;
@@ -1952,7 +2230,8 @@
           ${minTicketsNote}
           ${singleParticipantNote}
 
-          <!-- Bilet Satın Alma Satırı -->
+          <!-- Bilet Satın Alma Satırı (İflas durumunda İflas Kartı görünür) -->
+          ${isGameBankrupt(def) ? buildBankruptcyCardHtml(def) : `
           <div class="eco-lottery-buy-row">
             <div class="eco-lottery-my-stats">
               <span>${escapeHtml(tr('games.lotteryMyTickets', 'Bu Haftaki Biletlerim'))}: <strong>${userTickets} / ${maxPerWeek}</strong></span>
@@ -1979,6 +2258,7 @@
               </button>
             </div>
           </div>
+          `}
 
           <!-- Bu Haftaki Biletlerim Listesi -->
           <div class="eco-lottery-my-tickets-box">
@@ -2015,6 +2295,7 @@
         </div>
       `;
       upgradeDynamicControls();
+      wireBankruptcyCard(stageBodyEl);
 
       const countInput = document.getElementById('ecoLotteryCountInput');
       const costLabel = document.getElementById('ecoLotteryCostLabel');
@@ -2048,6 +2329,7 @@
             if (card) triggerBurst(card, 'confirm');
             onRefreshSummary();
           } else {
+            if (handleStartFailure(def, res)) return;
             buyBtn.disabled = false;
             onToast(res.error || tr('err.GENERIC', 'Bilet alınamadı'), 'danger');
           }
@@ -2061,6 +2343,7 @@
     function renderDuelStage(def) {
       cleanupStageHelpers();
       const locked = Boolean(getLockReasonForCard(def));
+      const bankrupt = isGameBankrupt(def);
       const selfAcct = config.acct;
       const pending = (duelsList || []).filter((d) => d.status === 'pending');
 
@@ -2068,15 +2351,17 @@
         <div class="eco-game-split">
           <div class="eco-duel-create">
             <h4>⚔️ ${escapeHtml(tr('games.duelNewTitle', 'Düello Teklif Et'))}</h4>
-            <div class="eco-field">
-              <label>${escapeHtml(tr('games.duelOpponentLabel', 'Rakip Üye Seç'))}</label>
-              <div id="ecoDuelPeoplePickerHost"></div>
-              <input type="hidden" id="ecoDuelToAcct" value="" />
-            </div>
-            ${buildBetControlsHtml(def, 100)}
-            <button type="button" class="btn btn-primary" id="ecoDuelSendBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
-              ⚔️ ${escapeHtml(tr('games.duelSendBtn', 'Düello Gönder'))}
-            </button>
+            ${bankrupt ? buildBankruptcyCardHtml(def) : `
+              <div class="eco-field">
+                <label>${escapeHtml(tr('games.duelOpponentLabel', 'Rakip Üye Seç'))}</label>
+                <div id="ecoDuelPeoplePickerHost"></div>
+                <input type="hidden" id="ecoDuelToAcct" value="" />
+              </div>
+              ${buildBetControlsHtml(def, 100)}
+              <button type="button" class="btn btn-primary" id="ecoDuelSendBtn" data-fx="confirm" ${locked ? 'disabled' : ''}>
+                ⚔️ ${escapeHtml(tr('games.duelSendBtn', 'Düello Gönder'))}
+              </button>
+            `}
           </div>
           <div class="eco-duel-offers">
             <h4>📨 ${escapeHtml(tr('games.duelPendingTitle', 'Bekleyen Teklifler'))}</h4>
@@ -2085,11 +2370,19 @@
               const otherLabel = isIncoming
                 ? (d.challengerName || d.challengerDisplayName || d.challengerAcct)
                 : (d.opponentName || d.opponentDisplayName || d.opponentAcct);
+              const otherAvatar = isIncoming ? (d.challengerAvatarUrl || null) : (d.opponentAvatarUrl || null);
+              const avatarHtml =
+                window.UiAvatar && typeof window.UiAvatar.renderHtml === 'function'
+                  ? window.UiAvatar.renderHtml({ src: otherAvatar, name: otherLabel, size: 'sm', ring: isIncoming, decorative: true })
+                  : '';
               return `
                 <div class="eco-duel-offer-row">
-                  <div>
-                    <strong>${isIncoming ? escapeHtml(tr('games.duelIncoming', 'Gelen')) : escapeHtml(tr('games.duelOutgoing', 'Giden'))} • ${escapeHtml(formatPi(d.betAmount, lang))}</strong>
-                    <small>${escapeHtml(otherLabel)}</small>
+                  <div class="eco-duel-offer-who">
+                    ${avatarHtml}
+                    <div class="eco-duel-offer-meta">
+                      <strong>${isIncoming ? escapeHtml(tr('games.duelIncoming', 'Gelen')) : escapeHtml(tr('games.duelOutgoing', 'Giden'))} • ${escapeHtml(formatPi(d.betAmount, lang))}</strong>
+                      <small>${escapeHtml(otherLabel)}</small>
+                    </div>
                   </div>
                   <div class="eco-duel-offer-btns">
                     ${isIncoming ? `
@@ -2106,7 +2399,14 @@
           </div>
         </div>
       `;
-      wireBetQuickButtons(def);
+      if (bankrupt) {
+        wireBankruptcyCard(stageBodyEl);
+      } else {
+        wireBetQuickButtons(def);
+      }
+      if (window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(stageBodyEl);
+      }
       wireProofButtons(stageBodyEl);
 
       const pickerHost = document.getElementById('ecoDuelPeoplePickerHost');
@@ -2151,6 +2451,7 @@
             renderDuelStage(def);
             onRefreshSummary();
           } else {
+            if (handleStartFailure(def, res)) return;
             sendBtn.disabled = false;
             onToast(res.error || tr('err.GENERIC', 'Gönderilemedi'), 'danger');
           }
@@ -2199,6 +2500,16 @@
         return;
       }
 
+      if (!active && isGameBankrupt(def)) {
+        stageBodyEl.innerHTML = `
+          ${buildBankruptcyCardHtml(def)}
+          <div>${buildResultHtml(last)}</div>
+        `;
+        wireBankruptcyCard(stageBodyEl);
+        wireProofButtons(stageBodyEl);
+        return;
+      }
+
       scratchTicketCtrl = window.ScratchTicket.createScratchTicketController({
         hostEl: stageBodyEl,
         gameDef: def,
@@ -2220,6 +2531,7 @@
             body: { bet: String(price), options: { price } },
           });
           if (!res.ok) {
+            if (handleStartFailure(def, res)) return res;
             onToast(res.error || tr('err.GENERIC', 'Bilet alınamadı'), 'danger');
             return res;
           }
@@ -2249,14 +2561,90 @@
             activeSessions = activeSessions.filter((s) => s.sessionId !== sessionId);
             initialLoadedSessionIds.delete(sessionId);
             lastResultByGame.kazikazan = res;
-            consecutiveByGame.kazikazan = (consecutiveByGame.kazikazan || 0) + 1;
-            updateReplayReminder('kazikazan', res.replay);
             onRefreshSummary();
           }
           return res;
         },
         onShowProof,
       });
+    }
+
+    // İsteğe Bağlı Kişisel Günlük Limit (Kaydet / Kaldır — Gecikmesiz!)
+    if (saveSelfLimitBtn) {
+      saveSelfLimitBtn.addEventListener('click', async () => {
+        const val = Math.floor(Number(selfLimitInputEl?.value || 0));
+        if (!Number.isFinite(val) || val < 100) {
+          onToast(tr('games.selfLimitInvalidErr', 'Lütfen geçerli bir limit tutarı gir (en az 100 Pi).'), 'danger');
+          return;
+        }
+        saveSelfLimitBtn.disabled = true;
+        const r = await apiFetch('/settings', { method: 'POST', body: { limit: String(val) } });
+        saveSelfLimitBtn.disabled = false;
+        if (r && r.ok) {
+          playSound('confirm');
+          onToast(tr('games.selfLimitSavedToast', 'Kişisel günlük limitin kaydedildi.'), 'success');
+          if (typeof onRefreshSummary === 'function') await onRefreshSummary();
+          await loadAll();
+        } else {
+          onToast(r?.error || tr('err.GENERIC', 'Limit kaydedilemedi.'), 'danger');
+        }
+      });
+    }
+
+    if (removeSelfLimitBtn) {
+      removeSelfLimitBtn.addEventListener('click', async () => {
+        removeSelfLimitBtn.disabled = true;
+        const r = await apiFetch('/settings', { method: 'POST', body: { removeLimit: true } });
+        removeSelfLimitBtn.disabled = false;
+        if (r && r.ok) {
+          playSound('confirm');
+          if (selfLimitInputEl) selfLimitInputEl.value = '';
+          onToast(tr('games.selfLimitRemovedToast', 'Kişisel günlük limitin kaldırıldı.'), 'success');
+          if (typeof onRefreshSummary === 'function') await onRefreshSummary();
+          await loadAll();
+        } else {
+          onToast(r?.error || tr('err.GENERIC', 'Limit kaldırılamadı.'), 'danger');
+        }
+      });
+    }
+
+    function syncLiveBalanceUi() {
+      const wallet = computeWalletBetCap(getWalletPi());
+      const minGeneral = getGeneralMinBet();
+      if (wallet >= minGeneral) {
+        forcedBankruptGameId = null;
+        if (catalog) catalog.bankrupt = false;
+      } else if (catalog) {
+        catalog.bankrupt = true;
+      }
+      renderGameSettingsBar();
+
+      // Açık oyundaki canlı "Bakiyen: X Pi" ve sayı kutusu üst sınırını güncelle
+      if (stageBodyEl) {
+        stageBodyEl.querySelectorAll('[data-live-wallet-balance] strong').forEach((el) => {
+          el.textContent = formatPi(wallet, lang);
+        });
+        const betInp = stageBodyEl.querySelector('#ecoGameBetInput');
+        if (betInp && selectedGameId) {
+          const def = getGameDef(selectedGameId);
+          const minBet = getGameMinBet(def);
+          betInp.max = String(Math.max(minBet, wallet));
+        }
+      }
+
+      // İflas <-> Yeterli Bakiye geçişi olduysa sahneyi otomatik yenile (SSE ile iflas kartı kendiliğinden kalkar!)
+      if (selectedGameId && stageEl && !stageEl.hidden) {
+        const def = getGameDef(selectedGameId);
+        if (def) {
+          const nowBankrupt = isGameBankrupt(def);
+          const hasActiveInGame = activeSessions.some((s) => s.game === selectedGameId && s.platform === 'site');
+          if (nowBankrupt !== lastRenderedBankruptState && !hasActiveInGame) {
+            if (!wheelInstance || !wheelInstance.isSpinning()) {
+              openGame(selectedGameId, { skipScroll: true });
+            }
+          }
+        }
+      }
     }
 
     async function loadLottery() {
@@ -2291,7 +2679,7 @@
       if (lotMeRes && lotMeRes.ok) lotteryMeState = lotMeRes;
       if (duelRes && duelRes.ok) duelsList = Array.isArray(duelRes.items) ? duelRes.items : [];
 
-      renderResponsibleBar();
+      renderGameSettingsBar();
       renderCrossPlatformBanner();
       renderGamesGrid();
       if (selectedGameId) {
@@ -2340,6 +2728,7 @@
     return {
       loadAll,
       openGame,
+      onBalanceUpdate: syncLiveBalanceUi,
       onSseLottery(data) {
         if (!data) return;
         if (lotteryState) {
@@ -2396,7 +2785,10 @@
     formatGamesSubtitle,
     buildCatalogCardModel,
     computeRocketDisplayMultiplier,
-    computeEffectiveMaxBet,
+    computeWalletBetCap,
+    computeChipBetValue,
+    clampBetToWallet,
+    isAccountBankrupt,
     resolveCoinLandingFace,
     buildSlotReelStrip,
     formatTicketNo,

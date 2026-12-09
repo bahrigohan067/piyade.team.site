@@ -81,7 +81,6 @@
     game_duel: { icon: '⚔️', key: 'game_duel', tr: 'Düello', en: 'Duel', withDashRef: true },
     game_other: { icon: '🎲', key: 'game_other', tr: 'Şans Oyunu', en: 'Chance Game' },
     admin_adjust: { icon: '⚖️', key: 'admin_adjust', tr: 'Hesap Düzeltmesi', en: 'Account Adjustment' },
-    admin_break_reset: { icon: '🔓', key: 'admin_break_reset', tr: 'Mola Sıfırlama', en: 'Break Reset' },
     account_delete: { icon: '🗑️', key: 'account_delete', tr: 'Hesap Kapanışı', en: 'Account Closure' },
     other: { icon: '📌', key: 'other', tr: 'Diğer İşlem', en: 'Other Transaction' },
   });
@@ -1844,12 +1843,7 @@
           .join('');
       }
 
-      // Ayarlar (Hem Cüzdan hem Oyunlar senkron)
-      const lossVal = me.responsible?.dailyLossLimit || '';
-      const lossInput = document.getElementById('ecoDailyLossInput');
-      const gamesLossInput = document.getElementById('ecoGamesLimitInput');
-      if (lossInput && document.activeElement !== lossInput) lossInput.value = lossVal;
-      if (gamesLossInput && document.activeElement !== gamesLossInput) gamesLossInput.value = lossVal;
+      // Ayarlar (Sıralama gizliliği & ses)
       const privToggle = document.getElementById('ecoPrivacyToggle');
       if (privToggle) privToggle.checked = Boolean(me.privacyHidden);
       const sndToggle = document.getElementById('ecoSoundsToggle');
@@ -2027,12 +2021,29 @@
                 .map((row) => {
                   const medal = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `#${row.rank}`;
                   const isMe = row.acct && row.acct === config.acct;
+                  const isAnon = Boolean(row.anonymous || row.isAnonymous || /^Anonim|^Anonymous/i.test(String(row.label || '')));
+                  const avHtml =
+                    window.UiAvatar && typeof window.UiAvatar.renderHtml === 'function'
+                      ? window.UiAvatar.renderHtml({
+                          src: isAnon ? '' : row.avatarUrl || '',
+                          name: isAnon ? '' : row.label || 'Ü',
+                          size: 'sm',
+                          ring: row.rank <= 3 && !isAnon,
+                          iconFallback: isAnon,
+                          decorative: true,
+                        })
+                      : '';
                   return `
                     <tr class="${isMe ? 'is-me' : ''}">
                       <td><strong>${medal}</strong></td>
                       <td>
-                        <span>${escapeHtml(row.label)}</span>
-                        ${row.isStaff ? `<span class="eco-mini-badge">${escapeHtml(tr('leaderboard.staffTag', 'Yetkili'))}</span>` : ''}
+                        <div class="eco-lb-member-cell">
+                          ${avHtml}
+                          <div class="eco-lb-member-text">
+                            <span>${escapeHtml(row.label)}</span>
+                            ${row.isStaff ? `<span class="eco-mini-badge">${escapeHtml(tr('leaderboard.staffTag', 'Yetkili'))}</span>` : ''}
+                          </div>
+                        </div>
                       </td>
                       <td><strong>${escapeHtml(formatPi(row.netWorth, lang))}</strong></td>
                     </tr>
@@ -2043,6 +2054,9 @@
           </table>
         </div>
       `;
+      if (window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(wrapEl);
+      }
     }
 
     // -------------------------------------------------------------------------
@@ -2073,6 +2087,32 @@
       `;
     }
 
+    async function claimDailyAction() {
+      const r = await apiFetch('/daily', { method: 'POST', body: {} });
+      if (r && r.ok) {
+        playSound('confirm');
+        showToast(`+${formatPi(r.amount || r.totalReward || 0, lang)} ${tr('bank.dailyClaimedToast', 'Günlük maaşın yattı!')}`, 'success');
+        await refreshUserData();
+        if (state.activeTab === 'cuzdan') loadHistory({ reset: true });
+      } else {
+        showToast(r?.error || tr('err.COOLDOWN', 'Bugünkü maaşını zaten aldın.'), 'error');
+      }
+      return r;
+    }
+
+    async function claimHelpAction() {
+      const r = await apiFetch('/help', { method: 'POST', body: {} });
+      if (r && r.ok) {
+        playSound('confirm');
+        showToast(`+${formatPi(r.amount || 0, lang)} ${tr('bank.helpClaimedToast', 'Yardım paketi hesabına yattı!')}`, 'success');
+        await refreshUserData();
+        if (state.activeTab === 'cuzdan') loadHistory({ reset: true });
+      } else {
+        showToast(r?.error || tr('err.GENERIC', 'Yardım paketi şu an alınamıyor.'), 'error');
+      }
+      return r;
+    }
+
     // -------------------------------------------------------------------------
     // OYUNLAR DENETLEYİCİSİ
     // -------------------------------------------------------------------------
@@ -2086,6 +2126,10 @@
         onShowProof: (roundId) => showProofModal(roundId),
         onToast: (msg, tone) => showToast(msg, tone),
         getWalletPi: () => Number(state.me?.wallet ?? 0),
+        getMe: () => state.me,
+        onClaimDaily: () => claimDailyAction(),
+        onClaimHelp: () => claimHelpAction(),
+        onGoPortfolio: () => switchTab('portfoy'),
         isBotOnline: () => state.botOnline,
         playSound,
       });
@@ -2103,6 +2147,7 @@
       if (state.selectedAssetCode) renderAssetModalContent();
       if (state.activeTab === 'portfoy') renderPortfolioTab();
       if (state.activeTab === 'cuzdan') renderWalletTab();
+      if (gamesCtrl && typeof gamesCtrl.onBalanceUpdate === 'function') gamesCtrl.onBalanceUpdate();
     }
 
     async function loadEquityForPeriod(periodKey) {
@@ -2141,6 +2186,7 @@
         if (r.fact) state.factId = r.fact.id;
 
         renderHeaderSummaryAndMood();
+        if (gamesCtrl && typeof gamesCtrl.onBalanceUpdate === 'function') gamesCtrl.onBalanceUpdate();
         renderNewsTickerAndLists();
         renderMarketTab();
 
@@ -2462,29 +2508,9 @@
       document.getElementById('ecoBankSummarySection')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
     });
 
-    document.getElementById('ecoClaimDailyBtn')?.addEventListener('click', async () => {
-      const r = await apiFetch('/daily', { method: 'POST', body: {} });
-      if (r && r.ok) {
-        playSound('confirm');
-        showToast(`+${formatPi(r.amount || r.totalReward || 0, lang)} ${tr('bank.dailyClaimedToast', 'Günlük maaşın yattı!')}`, 'success');
-        await refreshUserData();
-        loadHistory({ reset: true });
-      } else {
-        showToast(r?.error || tr('err.COOLDOWN', 'Bugünkü maaşını zaten aldın.'), 'error');
-      }
-    });
+    document.getElementById('ecoClaimDailyBtn')?.addEventListener('click', () => claimDailyAction());
 
-    document.getElementById('ecoClaimHelpBtn')?.addEventListener('click', async () => {
-      const r = await apiFetch('/help', { method: 'POST', body: {} });
-      if (r && r.ok) {
-        playSound('confirm');
-        showToast(`+${formatPi(r.amount || 0, lang)} ${tr('bank.helpClaimedToast', 'Yardım paketi hesabına yattı!')}`, 'success');
-        await refreshUserData();
-        loadHistory({ reset: true });
-      } else {
-        showToast(r?.error || tr('err.GENERIC', 'Yardım paketi şu an alınamıyor.'), 'error');
-      }
-    });
+    document.getElementById('ecoClaimHelpBtn')?.addEventListener('click', () => claimHelpAction());
 
     // Havale Formu
     document.getElementById('ecoTransferAmount')?.addEventListener('input', () => updateTransferPreview());
@@ -2525,50 +2551,6 @@
       });
     });
     document.getElementById('ecoHistoryMoreBtn')?.addEventListener('click', () => loadHistory({ reset: false }));
-
-    // Limit kaydetme & Mola başlatma (Hem Cüzdan hem Oyunlar ortak işleyici!)
-    async function saveDailyLossLimit(inputId) {
-      const limit = Math.floor(Number(document.getElementById(inputId)?.value || 0));
-      if (!limit || limit < 100) return;
-      const r = await apiFetch('/settings', { method: 'POST', body: { limit: String(limit) } });
-      if (r && r.ok) {
-        playSound('confirm');
-        showToast(
-          r.pendingIncrease
-            ? tr('wallet.limitDelayedToast', 'Limit artırma 24 saat sonra yürürlüğe girecek.')
-            : tr('wallet.limitSavedToast', 'Günlük kayıp limiti güncellendi.'),
-          'success'
-        );
-        await refreshUserData();
-        if (gamesCtrl && state.activeTab === 'oyunlar') gamesCtrl.loadAll();
-      } else {
-        showToast(r?.error || tr('err.GENERIC', 'Limit kaydedilemedi.'), 'error');
-      }
-    }
-    document.getElementById('ecoSaveLimitBtn')?.addEventListener('click', () => saveDailyLossLimit('ecoDailyLossInput'));
-    document.getElementById('ecoGamesSaveLimitBtn')?.addEventListener('click', () => saveDailyLossLimit('ecoGamesLimitInput'));
-
-    document.querySelectorAll('#ecoWalletBreakBtns [data-break-hours], #ecoGamesBreakBtns [data-break-hours]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const hours = Number(btn.getAttribute('data-break-hours'));
-        if (window.UiDialog) {
-          const ok = await window.UiDialog.confirmDialog({
-            title: tr('games.breakConfirmTitle', 'Oyun Molası Başlat'),
-            message: `${hours} ${tr('wallet.hoursWord', 'saat')} — ${tr('games.breakConfirmMsg', 'Bu mola geri alınamaz ve kısaltılamaz. Onaylıyor musun?')}`,
-            danger: true,
-          });
-          if (!ok) return;
-        }
-        const r = await apiFetch('/break', { method: 'POST', body: { hours } });
-        if (r && r.ok) {
-          showToast(tr('games.breakStartedToast', 'Oyun molası başlatıldı.'), 'success');
-          await refreshUserData();
-          if (gamesCtrl && state.activeTab === 'oyunlar') gamesCtrl.loadAll();
-        } else {
-          showToast(r?.error || tr('err.GENERIC', 'Mola başlatılamadı.'), 'error');
-        }
-      });
-    });
 
     document.getElementById('ecoPrivacyToggle')?.addEventListener('change', async (ev) => {
       const privacyHidden = Boolean(ev.target.checked);
@@ -2645,7 +2627,17 @@
         renderNewsTickerAndLists();
         if (state.selectedAssetCode) renderAssetModalContent();
       });
-      realtime.on('wallet', () => refreshUserData());
+      realtime.on('wallet', (d) => {
+        if (d && state.me && (d.wallet !== undefined || d.balance !== undefined)) {
+          const nextW = d.wallet !== undefined ? d.wallet : d.balance;
+          state.me.wallet = String(nextW);
+          const minBet = Number(state.me.minBet || 10);
+          state.me.bankrupt = Number(nextW) < minBet;
+          renderHeaderSummaryAndMood();
+          if (gamesCtrl && typeof gamesCtrl.onBalanceUpdate === 'function') gamesCtrl.onBalanceUpdate();
+        }
+        refreshUserData();
+      });
       realtime.on('fill', (d) => {
         if (notifCtrl) notifCtrl.handleSseEvent('fill', d);
         refreshUserData();

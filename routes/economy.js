@@ -42,7 +42,6 @@ const {
   ALLOWED_GAME_IDS,
   ALLOWED_SESSION_ACTIONS,
   ALLOWED_DUEL_ACTIONS,
-  ALLOWED_BREAK_HOURS,
   ALLOWED_LEADERBOARD_PERIODS,
   PROXY_RATE_LIMITS,
 } = economyConfig;
@@ -328,7 +327,7 @@ router.get('/', (req, res) => {
     transferFeePct: economyConfig.TRADE_MATH.TRANSFER_FEE_PCT,
     transferMinFee: economyConfig.TRADE_MATH.TRANSFER_MIN_FEE,
     transferMin: economyConfig.TRADE_MATH.TRANSFER_MIN,
-    breakHours: economyConfig.ALLOWED_BREAK_HOURS,
+    avatarUrl: sessionUser.avatarUrl || null,
     factCardsPreview: economyConfig.LORE_FACT_CARDS_PREVIEW,
     scratchTicketLayout: economyConfig.SCRATCH_TICKET_LAYOUT,
     chartTimeframes: economyConfig.CHART_TIMEFRAME_MAP,
@@ -417,7 +416,7 @@ router.get('/api/bootstrap', economyReadLimiter, async (req, res) => {
 });
 
 // ============================================================================
-// 7) ÇEKİRDEK CÜZDAN, GEÇMİŞ, AYARLAR, MOLA, SIRALAMA VE BİLGİ KARTI
+// 7) ÇEKİRDEK CÜZDAN, GEÇMİŞ, AYARLAR, SIRALAMA VE BİLGİ KARTI
 // ============================================================================
 router.get('/api/me', economyReadLimiter, async (req, res) => {
   const lang = req.lang === 'en' ? 'en' : 'tr';
@@ -549,6 +548,16 @@ router.get('/api/leaderboard', economyReadLimiter, async (req, res) => {
     t: req.t,
     lang,
   });
+  if (r.ok && r.data && Array.isArray(r.data.items)) {
+    try {
+      const avatarMap = await getDirectoryAvatarMap({ t: req.t, lang });
+      r.data.items = r.data.items.map((row) => {
+        if (!row || row.anonymous || row.isAnonymous || !row.acct) return row;
+        const av = row.avatarUrl || avatarMap.get(String(row.acct)) || null;
+        return av ? { ...row, avatarUrl: av } : row;
+      });
+    } catch (_) {}
+  }
   return sendProxyResult(res, r);
 });
 
@@ -568,8 +577,8 @@ router.post('/api/settings', economyWriteLimiter, async (req, res) => {
     payload.limit = String(req.body.limit).trim();
     hasField = true;
   }
-  if (req.body && req.body.resetLimit === true) {
-    payload.resetLimit = true;
+  if (req.body && (req.body.removeLimit === true || req.body.resetLimit === true)) {
+    payload.removeLimit = true;
     hasField = true;
   }
   if (req.body && typeof req.body.privacyHidden === 'boolean') {
@@ -612,29 +621,6 @@ router.post('/api/settings', economyWriteLimiter, async (req, res) => {
     }
   }
 
-  return sendProxyResult(res, r);
-});
-
-router.post('/api/break', economyWriteLimiter, async (req, res) => {
-  const lang = req.lang === 'en' ? 'en' : 'tr';
-  const hours = Number(req.body?.hours);
-  if (!Number.isInteger(hours) || !ALLOWED_BREAK_HOURS.includes(hours)) {
-    return res.status(400).json({
-      ok: false,
-      code: 'VALIDATION_ERROR',
-      error: getEconomyProxy().localizeBotError('VALIDATION_ERROR', req.t, lang),
-    });
-  }
-
-  const r = await getEconomyProxy().request({
-    method: 'POST',
-    subPath: '/break',
-    body: { hours, lang },
-    actingAcct: req.economyAcct,
-    idempotencyKey: deriveWriteIdempotencyKey(req),
-    t: req.t,
-    lang,
-  });
   return sendProxyResult(res, r);
 });
 
@@ -1268,6 +1254,19 @@ router.get('/api/duels', economyReadLimiter, async (req, res) => {
     t: req.t,
     lang,
   });
+  if (r.ok && r.data && Array.isArray(r.data.items) && r.data.items.length > 0) {
+    try {
+      const avatarMap = await getDirectoryAvatarMap({ t: req.t, lang });
+      r.data.items = r.data.items.map((d) => {
+        if (!d) return d;
+        return {
+          ...d,
+          challengerAvatarUrl: d.challengerAvatarUrl || (d.challengerAcct ? avatarMap.get(String(d.challengerAcct)) || null : null),
+          opponentAvatarUrl: d.opponentAvatarUrl || (d.opponentAcct ? avatarMap.get(String(d.opponentAcct)) || null : null),
+        };
+      });
+    } catch (_) {}
+  }
   return sendProxyResult(res, r);
 });
 
@@ -1386,6 +1385,22 @@ function listActiveGoogleDirectory() {
     }
   } catch (_) {}
   return out;
+}
+
+async function getDirectoryAvatarMap({ t, lang }) {
+  const map = new Map();
+  try {
+    const [discordList, googleList] = await Promise.all([
+      fetchCachedDiscordDirectory({ t, lang }),
+      Promise.resolve(listActiveGoogleDirectory()),
+    ]);
+    for (const row of [...discordList, ...googleList]) {
+      if (row && row.acct && row.avatarUrl) {
+        map.set(String(row.acct), String(row.avatarUrl));
+      }
+    }
+  } catch (_) {}
+  return map;
 }
 
 async function queryUnifiedDirectory({ q = '', selfAcct = '', limit = 25, offset = 0, t, lang }) {
@@ -1557,7 +1572,7 @@ router.get('/api/notifications/init', economyReadLimiter, async (req, res) => {
   });
 
   const allPendingDuels = duelsRes.ok && Array.isArray(duelsRes.data?.items) ? duelsRes.data.items : [];
-  const incomingPendingDuels = allPendingDuels.filter(
+  let incomingPendingDuels = allPendingDuels.filter(
     (d) => d && d.status === 'pending' && d.opponentAcct === acct
   );
 
@@ -1567,6 +1582,16 @@ router.get('/api/notifications/init', economyReadLimiter, async (req, res) => {
       pendingDuelCount: incomingPendingDuels.length,
     });
   }
+
+  try {
+    if (incomingPendingDuels.length > 0) {
+      const avatarMap = await getDirectoryAvatarMap({ t: req.t, lang });
+      incomingPendingDuels = incomingPendingDuels.map((d) => ({
+        ...d,
+        challengerAvatarUrl: d.challengerAvatarUrl || (d.challengerAcct ? avatarMap.get(String(d.challengerAcct)) || null : null),
+      }));
+    }
+  } catch (_) {}
 
   const [histRes, lotMeRes] = await Promise.all([
     proxy.request({

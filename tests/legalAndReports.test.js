@@ -354,7 +354,7 @@ test('Uçtan uca: Yasal sayfalar, alt bilgi, çerez çubuğu, KVKK formu, /bildi
   assert.ok(!acikRizaEnHtml.includes('UPCOMING'));
 
   const privTrHtml = await (await fetch(`${webSrv.url}/yasal/gizlilik-politikasi`)).text();
-  assert.ok(privTrHtml.includes('v1.6'));
+  assert.ok(privTrHtml.includes('v1.7'));
   assert.ok(privTrHtml.includes('Piyade AI'));
   assert.ok(privTrHtml.includes('Pi_COİN'));
   assert.ok(privTrHtml.includes('Google Gemini'));
@@ -362,21 +362,21 @@ test('Uçtan uca: Yasal sayfalar, alt bilgi, çerez çubuğu, KVKK formu, /bildi
   assert.ok(!privTrHtml.includes('GELECEK ÖZELLİK'));
 
   const privEnHtml = await (await fetch(`${webSrv.url}/en/yasal/gizlilik-politikasi`)).text();
-  assert.ok(privEnHtml.includes('v1.6'));
+  assert.ok(privEnHtml.includes('v1.7'));
   assert.ok(privEnHtml.includes('Piyade AI'));
   assert.ok(privEnHtml.includes('Pi_COİN'));
   assert.ok(privEnHtml.includes('Google Gemini'));
   assert.ok(privEnHtml.includes('03:00'));
   assert.ok(!privEnHtml.includes('UPCOMING'));
 
-  assert.ok(kvkkDraftHtml.includes('v1.6'));
+  assert.ok(kvkkDraftHtml.includes('v1.7'));
   assert.ok(kvkkDraftHtml.includes('Piyade AI'));
   assert.ok(kvkkDraftHtml.includes('Pi_COİN'));
   assert.ok(kvkkDraftHtml.includes('Google Gemini'));
   assert.ok(!kvkkDraftHtml.includes('GELECEK ÖZELLİK'));
 
   const kvkkEnHtml = await (await fetch(`${webSrv.url}/en/yasal/kvkk-aydinlatma`)).text();
-  assert.ok(kvkkEnHtml.includes('v1.6'));
+  assert.ok(kvkkEnHtml.includes('v1.7'));
   assert.ok(kvkkEnHtml.includes('Piyade AI'));
   assert.ok(kvkkEnHtml.includes('Pi_COİN'));
   assert.ok(kvkkEnHtml.includes('Google Gemini'));

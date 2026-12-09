@@ -56,7 +56,6 @@ const ALLOWED_SESSION_ACTIONS = Object.freeze([
   'auto_resolve',
 ]);
 const ALLOWED_DUEL_ACTIONS = Object.freeze(['accept', 'decline', 'cancel']);
-const ALLOWED_BREAK_HOURS = Object.freeze([1, 24, 168, 720]);
 const ALLOWED_LEADERBOARD_PERIODS = Object.freeze(['week', 'month']);
 
 const ASSET_CODE_RE = /^[A-Z0-9]{2,8}$/;
@@ -277,7 +276,6 @@ module.exports = {
   ALLOWED_GAME_IDS,
   ALLOWED_SESSION_ACTIONS,
   ALLOWED_DUEL_ACTIONS,
-  ALLOWED_BREAK_HOURS,
   ALLOWED_LEADERBOARD_PERIODS,
   ASSET_CODE_RE,
   ENTITY_ID_RE,

@@ -16,15 +16,15 @@ const appConfig = require('../config/app.config');
 const economyConfig = require('../config/economy.config');
 
 const BOT_ERROR_LOCALE_MAP = Object.freeze({
+  BANKRUPT: 'economy.err.BANKRUPT',
   INSUFFICIENT_FUNDS: 'economy.err.INSUFFICIENT_FUNDS',
   OPPONENT_INSUFFICIENT_FUNDS: 'economy.err.OPPONENT_INSUFFICIENT_FUNDS',
   MARKET_HALTED: 'economy.err.MARKET_HALTED',
   COOLDOWN: 'economy.err.COOLDOWN',
   LIMIT_REACHED: 'economy.err.LIMIT_REACHED',
-  LOSS_LIMIT_REACHED: 'economy.err.LOSS_LIMIT_REACHED',
-  ON_BREAK: 'economy.err.ON_BREAK',
+  SELF_LIMIT_REACHED: 'economy.err.SELF_LIMIT_REACHED',
+  SELF_LIMIT_DISABLED: 'economy.err.SELF_LIMIT_DISABLED',
   NEW_MEMBER: 'economy.err.NEW_MEMBER',
-  NEW_MEMBER_MAX_BET: 'economy.err.NEW_MEMBER_MAX_BET',
   ROLE_REQUIRED: 'economy.err.ROLE_REQUIRED',
   GAMES_ROLE_REQUIRED: 'economy.err.ROLE_REQUIRED',
   ACCOUNT_FROZEN: 'economy.err.ACCOUNT_FROZEN',
@@ -34,7 +34,6 @@ const BOT_ERROR_LOCALE_MAP = Object.freeze({
   WRONG_PLATFORM: 'economy.err.WRONG_PLATFORM',
   SESSION_EXPIRED: 'economy.err.SESSION_EXPIRED',
   OFFER_EXPIRED: 'economy.err.OFFER_EXPIRED',
-  BET_TOO_HIGH: 'economy.err.BET_TOO_HIGH',
   BET_TOO_LOW: 'economy.err.BET_TOO_LOW',
   NO_TILES_REVEALED: 'economy.err.NO_TILES_REVEALED',
   TILE_ALREADY_REVEALED: 'economy.err.TILE_ALREADY_REVEALED',
@@ -54,8 +53,7 @@ const BOT_ERROR_LOCALE_MAP = Object.freeze({
 const SAFE_ERROR_META_KEYS = Object.freeze([
   'nextDailyAt',
   'nextAvailableAt',
-  'breakUntil',
-  'maxBet',
+  'minBet',
   'maxPositionPi',
   'required',
   'balance',

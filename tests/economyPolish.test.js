@@ -676,11 +676,11 @@ test('9) 5 Özel İkon (20 şeffaf WebP) + Kazı Kazan görseli + Yasal v1.1 + S
   }
   assert.ok(fs.existsSync(path.join(imgDir, 'kazikazan-card.webp')), 'kazikazan-card.webp bulunmalı');
 
-  // Yasal ekonomi kuralları v1.1 (TR & EN)
+  // Yasal ekonomi kuralları v1.2 (TR & EN)
   const legalTr = fs.readFileSync(path.join(ROOT, 'content', 'legal', 'tr', 'ekonomi-kurallari.md'), 'utf8');
   const legalEn = fs.readFileSync(path.join(ROOT, 'content', 'legal', 'en', 'ekonomi-kurallari.md'), 'utf8');
-  assert.ok(legalTr.includes('version: 1.1') && legalTr.includes('Kazı Kazan'), 'TR ekonomi-kurallari v1.1 + Kazı Kazan içermeli');
-  assert.ok(legalEn.includes('version: 1.1') && legalEn.includes('Piyade Scratch'), 'EN ekonomi-kurallari v1.1 + Piyade Scratch içermeli');
+  assert.ok(legalTr.includes('version: 1.2') && legalTr.includes('Kazı Kazan'), 'TR ekonomi-kurallari v1.2 + Kazı Kazan içermeli');
+  assert.ok(legalEn.includes('version: 1.2') && legalEn.includes('Piyade Scratch'), 'EN ekonomi-kurallari v1.2 + Piyade Scratch içermeli');
 
   // Yeni JS dosyalarında native alert/confirm/prompt ve sabit #hex renk YOK
   const newJsFiles = [

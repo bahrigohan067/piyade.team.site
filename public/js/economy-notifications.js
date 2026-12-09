@@ -183,9 +183,20 @@
           };
           const icon = iconMap[n.kind] || '🔔';
           const showDuelActions = n.kind === 'duel_offer' && n.duelId && n.duelStatus === 'pending';
+          const hasActor = Boolean(n.avatarUrl || n.actorName);
+          const leadingHtml =
+            hasActor && typeof window !== 'undefined' && window.UiAvatar && typeof window.UiAvatar.renderHtml === 'function'
+              ? window.UiAvatar.renderHtml({
+                  src: n.avatarUrl || '',
+                  name: n.actorName || n.title || 'Ü',
+                  size: 'sm',
+                  ring: n.kind === 'duel_offer',
+                  decorative: true,
+                })
+              : `<div class="eco-notif-icon" aria-hidden="true">${icon}</div>`;
           return `
             <div class="eco-notif-item${n.read ? '' : ' is-unread'}" data-notif-id="${escapeHtml(n.id)}">
-              <div class="eco-notif-icon" aria-hidden="true">${icon}</div>
+              ${leadingHtml}
               <div class="eco-notif-body">
                 <div class="eco-notif-top">
                   <strong>${escapeHtml(n.title)}</strong>
@@ -205,6 +216,10 @@
           `;
         })
         .join('');
+
+      if (typeof window !== 'undefined' && window.UiAvatar && typeof window.UiAvatar.bindFallbacks === 'function') {
+        window.UiAvatar.bindFallbacks(listEl);
+      }
 
       listEl.querySelectorAll('.eco-notif-item').forEach((row) => {
         row.addEventListener('click', (ev) => {
@@ -318,6 +333,8 @@
             targetTab: 'oyunlar',
             duelId,
             duelStatus: 'pending',
+            actorName: sender,
+            avatarUrl: payload.challengerAvatarUrl || payload.duel?.challengerAvatarUrl || null,
           },
           { showToast: true, toastTone: 'info' }
         );
@@ -363,6 +380,8 @@
             ts,
             read: false,
             targetTab: 'cuzdan',
+            actorName: sender,
+            avatarUrl: payload.fromAvatarUrl || payload.senderAvatarUrl || null,
           },
           { showToast: true, toastTone: 'success' }
         );
@@ -433,6 +452,8 @@
           targetTab: 'oyunlar',
           duelId: d.duelId,
           duelStatus: 'pending',
+          actorName: d.challengerName || '',
+          avatarUrl: d.challengerAvatarUrl || null,
         });
       }
 
@@ -449,6 +470,8 @@
           ts,
           read: ts <= lastSeenAt,
           targetTab: 'cuzdan',
+          actorName: tx.counterpartyName || tx.ref || '',
+          avatarUrl: tx.counterpartyAvatarUrl || null,
         });
       }
 

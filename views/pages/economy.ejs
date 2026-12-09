@@ -353,64 +353,53 @@
       <div class="eco-section-title-wrap">
         <%- ecoIconHtml('oyunlar', 48, '🎲', 'eco-section-hero-icon') %>
         <div>
-          <h2 class="eco-section-title"><%= t('economy.tabs.games') %></h2>
+          <div class="eco-games-title-row">
+            <h2 class="eco-section-title"><%= t('economy.tabs.games') %></h2>
+            <span class="eco-bankrupt-header-chip" id="ecoGamesBankruptChip" hidden>💸 <%= t('economy.games.bankruptChip') %></span>
+          </div>
           <p class="eco-section-sub" id="ecoGamesSubtitle"><%= t('economy.games.subtitleLoading') %></p>
         </div>
       </div>
     </div>
 
-    <!-- Açılır "Oyun Limitim ve Mola" (Kapalıyken günlük kayıp çubuğu görünür kalır; büyük uyarı kutusu YOK) -->
-    <div class="ui-collapse glass-card eco-rg-collapse" data-ui-collapse data-collapse-key="oyunlar:limits" id="ecoRgCollapse">
-      <button type="button" class="ui-collapse-trigger" data-fx="off">
+    <!-- İsteğe Bağlı "Oyun Ayarlarım" (Varsayılan kapalı; bot selfLimit.enabled false ise HİÇ görünmez) -->
+    <div class="ui-collapse glass-card eco-game-settings-collapse" data-ui-collapse data-collapse-key="oyunlar:settings" id="ecoGameSettingsCollapse" hidden>
+      <button type="button" class="ui-collapse-trigger ui-collapse-trigger--slim" data-fx="off">
         <span class="ui-collapse-left">
-          <span class="ui-collapse-icon" aria-hidden="true">🛡️</span>
-          <span class="ui-collapse-title"><%= t('economy.games.limitsCollapseTitle') %></span>
+          <span class="ui-collapse-icon" aria-hidden="true">⚙️</span>
+          <span class="ui-collapse-title"><%= t('economy.games.settingsCollapseTitle') %></span>
         </span>
         <span class="ui-collapse-right">
-          <span class="ui-collapse-badge" id="ecoRgLossBadge">0 Pi</span>
+          <span class="ui-collapse-badge" id="ecoSelfLimitBadge" hidden></span>
           <span class="ui-collapse-chevron" aria-hidden="true">▾</span>
         </span>
       </button>
-      <!-- Kapalıyken dahi görünür kalan ince günlük kayıp çubuğu -->
-      <div class="ui-collapse-summary eco-rg-meter-wrap">
-        <div class="eco-rg-meter-labels">
-          <span><%= t('economy.games.lossLimitLabel') %></span>
-          <strong id="ecoRgLossValue">—</strong>
-        </div>
-        <div class="eco-rg-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ecoRgMeterTrack">
-          <div class="eco-rg-meter-fill" id="ecoRgMeterFill" style="width:0%"></div>
-        </div>
-        <div id="ecoRgStatusBanners" class="eco-rg-banners"></div>
-      </div>
       <div class="ui-collapse-body" hidden>
-        <div class="eco-rg-controls-panel">
-          <div class="eco-rg-control-item">
-            <label for="ecoGamesLimitInput"><%= t('economy.wallet.dailyLimitLabel') %></label>
-            <div class="eco-inline-form">
-              <input type="number" id="ecoGamesLimitInput" class="form-control" min="100" max="1000000" step="100" />
-              <button type="button" class="btn btn-primary btn-xs" id="ecoGamesSaveLimitBtn" data-fx="confirm"><%= t('economy.common.save') %></button>
-            </div>
-            <small class="eco-help-hint"><%= t('economy.wallet.limitDelayNote') %></small>
+        <div class="eco-self-limit-panel">
+          <label for="ecoSelfLimitInput"><%= t('economy.games.selfLimitLabel') %></label>
+          <div class="eco-inline-form">
+            <input
+              type="number"
+              id="ecoSelfLimitInput"
+              class="form-control"
+              min="100"
+              max="100000000"
+              step="100"
+              placeholder="<%= t('economy.games.selfLimitPlaceholder') %>"
+            />
+            <button type="button" class="btn btn-primary btn-xs" id="ecoSaveSelfLimitBtn" data-fx="confirm"><%= t('economy.common.save') %></button>
+            <button type="button" class="btn btn-secondary btn-xs" id="ecoRemoveSelfLimitBtn" data-fx="off" hidden><%= t('economy.games.selfLimitRemoveBtn') %></button>
           </div>
-          <div class="eco-rg-control-item">
-            <label><%= t('economy.wallet.breakLabel') %></label>
-            <div class="eco-break-buttons" id="ecoGamesBreakBtns">
-              <button type="button" class="btn btn-secondary btn-xs" data-break-hours="1" data-fx="danger">1s</button>
-              <button type="button" class="btn btn-secondary btn-xs" data-break-hours="24" data-fx="danger">24s</button>
-              <button type="button" class="btn btn-secondary btn-xs" data-break-hours="168" data-fx="danger">7g</button>
-              <button type="button" class="btn btn-secondary btn-xs" data-break-hours="720" data-fx="danger">30g</button>
-            </div>
-            <small class="eco-help-hint"><%= t('economy.wallet.breakIrreversibleNote') %></small>
-          </div>
+          <small class="eco-help-hint" id="ecoSelfLimitHint"><%= t('economy.games.selfLimitHint') %></small>
+          <small class="eco-self-limit-active-note" id="ecoSelfLimitActiveNote" hidden></small>
         </div>
       </div>
     </div>
 
+    <div id="ecoGameRoleNotice" class="eco-game-role-notice" hidden></div>
+
     <!-- Discord'da Devam Eden Oyun Uyarısı (yalnızca çapraz platform aktifse görünür) -->
     <div class="glass-card eco-crossplatform-banner" id="ecoCrossPlatformBanner" hidden></div>
-
-    <!-- 3 Ardışık Tur Hatırlatma Şeridi -->
-    <div class="eco-replay-reminder" id="ecoReplayReminder" hidden></div>
 
     <!-- Aktif Oyun Sahnesi -->
     <div class="glass-card eco-game-stage" id="ecoGameStage" hidden>
@@ -477,7 +466,16 @@
         <div class="eco-bank-card-bottom">
           <div>
             <span class="eco-bank-mini-lbl"><%= t('economy.bank.accountHolder') %></span>
-            <strong class="eco-bank-holder" id="ecoBankHolderName"><%= ecoCfg.displayName || 'Üye' %></strong>
+            <div class="eco-bank-holder-row">
+              <%- include('../partials/ui-avatar', {
+                src: ecoCfg.avatarUrl || '',
+                name: ecoCfg.displayName || 'Üye',
+                size: 'sm',
+                ring: true,
+                decorative: true
+              }) %>
+              <strong class="eco-bank-holder" id="ecoBankHolderName"><%= ecoCfg.displayName || 'Üye' %></strong>
+            </div>
           </div>
           <div>
             <span class="eco-bank-mini-lbl"><%= t('economy.bank.accountNoLabel') %></span>
@@ -636,26 +634,6 @@
         </button>
         <div class="ui-collapse-body" hidden>
           <div class="eco-settings-grid">
-            <div class="eco-setting-group">
-              <label for="ecoDailyLossInput"><%= t('economy.wallet.dailyLimitLabel') %></label>
-              <div class="eco-inline-form">
-                <input type="number" id="ecoDailyLossInput" class="form-control" min="100" max="1000000" step="100" />
-                <button type="button" class="btn btn-primary btn-xs" id="ecoSaveLimitBtn" data-fx="confirm"><%= t('economy.common.save') %></button>
-              </div>
-              <small class="eco-help-hint"><%= t('economy.wallet.limitDelayNote') %></small>
-            </div>
-
-            <div class="eco-setting-group">
-              <label><%= t('economy.wallet.breakLabel') %></label>
-              <div class="eco-break-buttons" id="ecoWalletBreakBtns">
-                <button type="button" class="btn btn-secondary btn-xs" data-break-hours="1" data-fx="danger">1s</button>
-                <button type="button" class="btn btn-secondary btn-xs" data-break-hours="24" data-fx="danger">24s</button>
-                <button type="button" class="btn btn-secondary btn-xs" data-break-hours="168" data-fx="danger">7g</button>
-                <button type="button" class="btn btn-secondary btn-xs" data-break-hours="720" data-fx="danger">30g</button>
-              </div>
-              <small class="eco-help-hint"><%= t('economy.wallet.breakIrreversibleNote') %></small>
-            </div>
-
             <label class="eco-toggle-row">
               <input type="checkbox" id="ecoPrivacyToggle" />
               <span>

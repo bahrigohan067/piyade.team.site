@@ -603,7 +603,7 @@ test('Borsa paneli: özellik bayrağı, erişim kapısı, vekil beyaz listesi, s
   const errTrText = await errTrRes.text();
   assert.ok(!errTrText.includes('INTERNAL_SECRET_STACK_TRACE'), 'Botun iç hata metni kullanıcıya ASLA sızmamalı');
   assert.ok(!errTrText.includes('/srv/bot/db.sqlite'));
-  assert.ok(errTrText.includes('Yetersiz Pi_COİN bakiyesi'), `TR yerelleştirilmiş hata mesajı dönmeli: ${errTrText}`);
+  assert.ok(errTrText.includes('Bakiyen bu bahis için yeterli değil'), `TR yerelleştirilmiş hata mesajı dönmeli: ${errTrText}`);
   botSrv.setInternalError(null);
 
   // H) Bot çevrimdışıyken son bilinen piyasa görüntüsü stale:true olarak döner
@@ -988,13 +988,16 @@ test('İşlem önizlemesi (BigInt): site sunucusu, istemci ve gerçek bot math.j
     }
   }
 
-  // Taç Roketi çarpan & efektif maksimum bahis yardımcıları
+  // Taç Roketi çarpan & cüzdan tabanlı bahis yardımcıları (parası kadar bahis; %25 sınırı kaldırıldı)
   const r0 = EconomyGames.computeRocketDisplayMultiplier(1000, 1000, 0.065);
   const r10 = EconomyGames.computeRocketDisplayMultiplier(1000, 11000, 0.065);
   assert.equal(r0, 1);
   assert.ok(r10 > 1.8 && r10 < 2.0);
-  assert.equal(EconomyGames.computeEffectiveMaxBet(5000, 10000, 25), 2500);
-  assert.equal(EconomyGames.computeEffectiveMaxBet(1000, 10000, 25), 1000);
+  assert.equal(EconomyGames.computeWalletBetCap(5000), 5000);
+  assert.equal(EconomyGames.computeChipBetValue(5000, 100, 10), 5000);
+  assert.equal(EconomyGames.computeChipBetValue(5000, 25, 10), 1250);
+  assert.equal(EconomyGames.clampBetToWallet(9000, 5000).value, 5000);
+  assert.equal(EconomyGames.clampBetToWallet(9000, 5000).exceededBalance, true);
 });
 
 // ============================================================================

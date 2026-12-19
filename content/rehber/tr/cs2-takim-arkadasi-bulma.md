@@ -36,7 +36,7 @@ Piyade World (Piyade Dünyası) içinde CS2, desteklenen dört ana oyundan birid
 
 1. **CS2 rolünü alın:** [Kayıt Ol](/kayit) sayfasından veya Discord kayıt panelinden CS2'yi seçip kullanıcı adınızı girin. Onay sonrası CS2 oyun rolünüz otomatik tanımlanır.
 2. **Aktif CS2 oyuncularını görün:** Bot, Discord'da canlı oyun durumunu paylaşan üyelerin CS2 oynadığını algıladığında 15 saniye sonra aktiflik rolü verir. Böylece o an oyunda olanları seçmek kolaylaşır.
-3. **Ses kanallarına geçin:** Bir ses kanalındayken CS2 açarsanız bot, 10 saniyelik iptal edilebilir geri sayımla sizi CS2 ses kanalına taşıyabilir. İsterseniz `/ses-aktarma` komutuyla bu özelliği kapatabilirsiniz. Oyun bittiğinde bot sizi sessizce genel salona geri alır.
+3. **Ses kanallarına geçin:** Bir ses kanalındayken CS2 açarsanız bot, 10 saniyelik iptal edilebilir geri sayımla sizi CS2 ses kanalına taşıyabilir. İstemezseniz geri sayımı iptal edebilir veya `/aktivitem` üzerinden takibi/tercihinizi kapatabilirsiniz (genel sunucu anahtarı Developer tarafından `/ses-aktarma` ile yönetilir). Oyun bittiğinde bot sizi sessizce genel salona geri alır.
 4. **Özel oda isteyin:** Kendi beşlinizle sakin bir maç oynamak isterseniz yetkililerin açtığı günlük özel odalardan yararlanabilirsiniz. Bu odalar TSİ 03:00'te otomatik kapatılır.
 5. **Profil ve sohbetten ulaşın:** Onaylı üyeler Discord'da `/profilim` komutuyla kayıtlı oyun kullanıcı adlarını paylaşabilir; web sitesindeki sohbet üzerinden de önceden maç saati ayarlayabilir.
 
@@ -58,7 +58,7 @@ Evet. Piyade World'de kayıt için belirli bir rütbe veya saat şartı aranmaz;
 
 ### Otomatik ses kanalına taşınmak istemiyorsam kapatabilir miyim?
 
-Evet. Discord'da `/ses-aktarma` komutunu kullanarak otomatik ses aktarımını kapatabilir, ayrıca taşınma sırasında çıkan 10 saniyelik geri sayımı da iptal edebilirsiniz.
+Evet. Taşınma sırasında çıkan 10 saniyelik geri sayımı iptal edebilir veya `/aktivitem` üzerinden kişisel takip/aktarım ayarlarınızı kapatabilirsiniz. (Sunucu genelindeki `/ses-aktarma` anahtarı yalnızca Developer yetkisiyle yönetilir.)
 
 ### Takım arkadaşımla oyun içi Steam hesabımı paylaşmak zorunda mıyım?
 

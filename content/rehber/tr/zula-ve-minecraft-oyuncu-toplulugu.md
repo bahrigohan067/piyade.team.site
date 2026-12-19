@@ -29,7 +29,7 @@ Piyade World'de Zula ve Minecraft'ı aynı anda seçebilirsiniz; hatta dilerseni
 
 Arkadaş grubunuzla birlikte oyun oynarken kanal kanal dolaşmanız gerekmez:
 
-- **Oyun bazlı ses kanalları:** Bir ses kanalındayken Zula veya Minecraft açtığınızda bot, oyunu 15 saniye kesintisiz gördükten sonra 10 saniyelik iptal edilebilir geri sayımla sizi o oyunun ses odasına taşıyabilir. İsterseniz `/ses-aktarma` ile bunu tamamen kapatabilirsiniz.
+- **Oyun bazlı ses kanalları:** Bir ses kanalındayken Zula veya Minecraft açtığınızda bot, oyunu 15 saniye kesintisiz gördükten sonra 10 saniyelik iptal edilebilir geri sayımla sizi o oyunun ses odasına taşıyabilir. İstemezseniz geri sayımı iptal edebilir veya `/aktivitem` üzerinden ayarınızı kapatabilirsiniz.
 - **Günlük özel odalar:** Sadece kendi küçük ekibinizle Minecraft dünyasında sakin bir akşam geçirmek ya da Zula dostluk maçı yapmak istiyorsanız yetkililerin açtığı günlük özel odalar kullanılabilir. Özel odalar her gün TSİ 02:50 uyarısının ardından TSİ 03:00'te otomatik silinir.
 - **Site sohbeti:** Discord'u açamadığınız anlarda web sitesindeki sohbet üzerinden Genel Sohbet grubunda veya birebir mesajlaşmada arkadaşlarınızla saat kararlaştırabilirsiniz.
 

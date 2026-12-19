@@ -125,7 +125,7 @@
     "faq4Q": "Is joining free, and what is the age requirement?",
     "faq4A": "Yes, joining Piyade World (Piyade Dünyası), registering, and using community features is completely free. Membership is strictly for ages 13 and up; users aged 13–17 must join with parent or guardian permission.",
     "faq5Q": "How does the gaming bot detect my game, and can I turn it off?",
-    "faq5A": "The bot never scans your computer; it only reads the live Playing activity you choose to share via Discord Presence. Turning off tracking with /aktivitem immediately deletes your current-month game/voice durations and activity roles, and /ses-aktarma toggles automatic voice-channel moves.",
+    "faq5A": "The bot never scans your computer; it only reads the live Playing activity you choose to share via Discord Presence. Turning off tracking with /aktivitem immediately deletes your current-month game/voice durations and activity roles, and you can cancel the 10-second countdown before any automatic voice-channel move (the server-wide toggle is managed by Developers via /ses-aktarma).",
     "faq6Q": "Can I join if I do not have a Discord account?",
     "faq6A": "Yes. You can sign in to the website with a Google account and submit a registration application. Once approved by staff (your Google email and name are never shown to staff), you can use website chat and profile features; Discord voice channels and server game roles still require a Discord account.",
     "topGamesBadge": "🏆 Live Server Activity",

@@ -125,7 +125,7 @@
     "faq4Q": "Katılım ücretsiz mi, kaç yaş?",
     "faq4A": "Evet, Piyade World (Piyade Dünyası) topluluğuna katılmak, kayıt olmak ve topluluk özelliklerini kullanmak tamamen ücretsizdir. Katılım yalnızca 13 yaş ve üzeri içindir; 13–17 yaş aralığındaki kullanıcıların veli veya vasi izniyle katılması gerekir.",
     "faq5Q": "Oyun botu beni nasıl algılıyor, kapatabilir miyim?",
-    "faq5A": "Bot bilgisayarınızı taramaz; yalnızca Discord'un kendi etkinlik durumu (Presence) üzerinden paylaştığınız canlı Playing bilgisini okur. /aktivitem komutuyla takibi kapattığınızda o aya ait oyun ve ses süreleriniz ile aktiflik rolleriniz derhal silinir; /ses-aktarma ile de otomatik ses kanalı taşınmasını kapatabilirsiniz.",
+    "faq5A": "Bot bilgisayarınızı taramaz; yalnızca Discord'un kendi etkinlik durumu (Presence) üzerinden paylaştığınız canlı Playing bilgisini okur. /aktivitem komutuyla takibi kapattığınızda o aya ait oyun ve ses süreleriniz ile aktiflik rolleriniz derhal silinir; otomatik ses kanalı taşınmasında ise 10 saniyelik geri sayımı iptal edebilirsiniz (sunucu genel anahtarı Developer tarafından /ses-aktarma ile yönetilir).",
     "faq6Q": "Discord hesabım yoksa katılabilir miyim?",
     "faq6A": "Evet. Web sitesine Google hesabınızla giriş yapıp kayıt başvurusu gönderebilirsiniz. Başvurunuz yetkililerce incelenip onaylandığında (Google e-postanız ve hesap adınız yetkililere gösterilmez) site sohbeti ve profil özelliklerini kullanabilirsiniz; Discord ses kanalları ve oyun rolleri için ise Discord hesabı gerekir.",
     "topGamesBadge": "🏆 Canlı Sunucu Aktivitesi",

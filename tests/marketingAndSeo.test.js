@@ -323,4 +323,31 @@ test('Pazarlama, içerik ve SEO özellikleri', async (t) => {
       else process.env.LEGAL_REVIEWED = prevRev;
     }
   });
+
+  await t.test('ADIM 8: Yeni CSS/EJS/JS dosyalarında sabit #hex renk yok ve TR/EN locale anahtarları %100 eşit', () => {
+    const styleCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'style.css'), 'utf8');
+    const markerIdx = styleCss.indexOf('DAVET SAYFASI (/davet)');
+    assert.ok(markerIdx > 0);
+    const addedCss = styleCss.slice(markerIdx);
+    assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(addedCss), 'Yeni CSS bloğunda sabit #hex renk bulunmamalı');
+
+    const newViews = ['invite.ejs', 'admin-invite-stats.ejs', 'guides-index.ejs', 'guide-article.ejs', 'media-kit.ejs'];
+    for (const v of newViews) {
+      const content = fs.readFileSync(path.join(__dirname, '..', 'views', 'pages', v), 'utf8');
+      assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(content), `${v} içinde sabit #hex renk bulunmamalı`);
+    }
+
+    const flatten = (obj, prefix = '') => {
+      const out = [];
+      for (const [k, val] of Object.entries(obj || {})) {
+        const key = prefix ? `${prefix}.${k}` : k;
+        if (val && typeof val === 'object' && !Array.isArray(val)) out.push(...flatten(val, key));
+        else out.push(key);
+      }
+      return out.sort();
+    };
+    const tr = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', 'tr.json'), 'utf8'));
+    const en = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', 'en.json'), 'utf8'));
+    assert.deepEqual(flatten(tr), flatten(en), 'TR ve EN locale anahtarları birebir eşit olmalı');
+  });
 });

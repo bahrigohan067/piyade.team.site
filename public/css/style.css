@@ -21932,8 +21932,15 @@ body.eco-modal-open {
   border-top: 1px solid var(--border-subtle);
   font-size: 0.8rem;
   color: var(--text-muted);
-  line-height: 1.6;
-  word-break: break-word;
+  line-height: 1.75;
+}
+
+.admin-invite-source-chip {
+  white-space: nowrap;
+}
+
+.admin-invite-page .chat-mod-principle-banner svg {
+  flex: 0 0 auto;
 }
 
 @media (max-width: 640px) {

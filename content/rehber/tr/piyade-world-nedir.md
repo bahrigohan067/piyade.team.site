@@ -25,7 +25,7 @@ Piyade World'ün kendine ait Discord botu, sunucudaki günlük işleri kolaylaş
 
 ### Gizlilik ve Kapatma Seçenekleri
 
-Oyun takibi ve otomatik ses aktarımı zorunlu değildir. `/aktivitem` komutuyla takibi kapattığınızda o aya ait kişisel oyun ve ses süreleriniz ile aktiflik rolleriniz silinir. `/ses-aktarma` komutuyla otomatik taşımayı durdurabilirsiniz. Aylık kişisel süreler her ayın ilk günü sıfırlanır.
+Oyun takibi ve otomatik ses aktarımı zorunlu değildir. `/aktivitem` komutuyla takibi kapattığınızda o aya ait kişisel oyun ve ses süreleriniz ile aktiflik rolleriniz silinir; taşınma öncesinde çıkan 10 saniyelik geri sayımı iptal edebilir veya kişisel aktarım tercihinizi kapatabilirsiniz (genel sunucu anahtarı yöneticilerce `/ses-aktarma` ile yönetilir). Aylık kişisel süreler her ayın ilk günü sıfırlanır.
 
 Sunucuda standart ses kanallarının yanında yetkililerin açtığı **günlük özel odalar** da bulunur. Bu odalar ertesi günün erken saatlerinde (TSİ 03:00, öncesinde 02:50 uyarısıyla) otomatik temizlenir. Ayrıca bağlı sunucular arasında mesajlaşmaya imkân tanıyan **Global Chat** özelliği de mevcuttur.
 

@@ -92,7 +92,7 @@
 
     <p class="admin-invite-sources-hint">
       <strong><%= t('adminInviteStats.validSourcesLabel') %></strong>
-      <%= supportedSources.map((s) => `?k=${s}`).join(', ') %>
+      <% supportedSources.forEach(function (s, idx) { %><span class="admin-invite-source-chip">?k=<%= s %></span><%= idx < supportedSources.length - 1 ? ', ' : '' %><% }); %>
     </p>
   </div>
 </section>

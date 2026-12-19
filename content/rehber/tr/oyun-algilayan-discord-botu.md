@@ -50,7 +50,7 @@ Telefondan bağlanıyorsanız veya Discord'da oyun durumunuz görünmüyorsa `/o
 
 Bu özelliklerin hiçbiri zorunlu değildir; kontrol tamamen sizdedir:
 
-- **Sadece otomatik ses taşımayı kapatmak için:** Discord'da `/ses-aktarma` komutunu kullanabilirsiniz.
+- **Taşınmayı tek seferlik durdurmak için:** Bot komut kanalında çıkan 10 saniyelik geri sayımı iptal edebilirsiniz (sunucu genelindeki otomatik aktarma anahtarı Developer rolü tarafından `/ses-aktarma` ile açılıp kapatılır).
 - **Oyun ve ses takibini tamamen kapatmak için:** `/aktivitem` üzerinden takibi kapatabilirsiniz. Kapattığınız anda **o aya ait tüm oyun ve ses süreleriniz, bellek durumunuz ve aktiflik rolleriniz derhal silinir.**
 - **Sunucudan ayrılırsanız:** Tüm kişisel etkinlik verileriniz otomatik olarak silinir.
 - **Daha fazla ayrıntı:** Tüm teknik saklama sürelerini [Gizlilik Politikası](/yasal/gizlilik-politikasi) sayfasından okuyabilirsiniz.
@@ -65,10 +65,10 @@ Hayır. Takibi kapattığınızda yalnızca geçici aktiflik rolleriniz ve o aya
 
 ### Oyunu açtığımda hemen başka odaya taşınmak istemiyorum, ne yapabilirim?
 
-Taşınmadan önce çıkan 10 saniyelik geri sayımı tek seferlik iptal edebilir veya `/ses-aktarma` komutuyla otomatik taşımayı kalıcı olarak kapatabilirsiniz.
+Taşınmadan önce çıkan 10 saniyelik geri sayımı tek seferlik iptal edebilir veya `/aktivitem` üzerinden kişisel takibi/aktarım tercihinizi kapatabilirsiniz.
 
 ### Anasayfadaki "En Çok Oynanan Oyunlar" listesinde benim adım görünür mü?
 
 Hayır. Anasayfadaki liste yalnızca sunucu genelindeki anonim toplam süreleri ve oyuncu sayılarını gösterir; hiçbir üyenin adı veya kimliği yayınlanmaz.
 
-<!-- doğrulanacak: Otomatik ses aktarımının genel sunucu ayarı mı yoksa üye bazlı `/ses-aktarma` ayarı mı olduğu ve Salon 1 dışındaki lobilerden taşıma yapılıp yapılmadığı. -->
+<!-- doğrulanacak: Salon 1 dışındaki ses lobilerinden otomatik taşıma yapılıp yapılmadığı ve `/aktivitem` içinde ayrı bir kişisel aktarım kapatma düğmesi olup olmadığı. -->

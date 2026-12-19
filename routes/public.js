@@ -13,6 +13,7 @@ const { getGroupedRules } = require('../rules');
 const botApiClient = require('../services/botApiClient');
 const { getGalleryStore } = require('../services/galleryStore');
 const videosStore = require('../services/videosStore');
+const guideStore = require('../services/guideStore');
 const { getMemberStore } = require('../services/memberStore');
 const { requireDiscordMember, isGoogleSession } = require('../middlewares/auth');
 const { verifyCsrfToken, verifyCsrfRequest } = require('../middlewares/csrf');
@@ -47,6 +48,7 @@ router.get('/robots.txt', (req, res) => {
     'Allow: /tr',
     'Allow: /en',
     'Allow: /kurallar',
+    'Allow: /rehber',
     'Allow: /kayit',
     'Allow: /yasal',
     'Allow: /bildir',
@@ -107,6 +109,7 @@ router.get('/sitemap.xml', (req, res) => {
   const routeConfigs = [
     { path: '/', priority: '1.0', changefreq: 'daily' },
     { path: '/kurallar', priority: '0.9', changefreq: 'weekly' },
+    { path: '/rehber', priority: '0.8', changefreq: 'weekly' },
     { path: '/kayit', priority: '0.9', changefreq: 'weekly' },
     { path: '/bildir', priority: '0.6', changefreq: 'monthly' },
     ...legalConfig.LEGAL_DOCS.map((doc) => ({
@@ -141,6 +144,22 @@ router.get('/sitemap.xml', (req, res) => {
         ].join('\n')
       );
     }
+  }
+
+  const guides = guideStore.listGuides();
+  for (const guide of guides) {
+    const loc = `${baseUrl}/rehber/${guide.slug}`;
+    const lastmod = guide.updated || guide.date || today;
+    urlEntries.push(
+      [
+        '  <url>',
+        `    <loc>${loc}</loc>`,
+        `    <lastmod>${lastmod}</lastmod>`,
+        '    <changefreq>monthly</changefreq>',
+        '    <priority>0.7</priority>',
+        '  </url>',
+      ].join('\n')
+    );
   }
 
   const xml = [

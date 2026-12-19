@@ -22055,3 +22055,210 @@ body.eco-modal-open {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+ * REHBERLER (/rehber ve /rehber/:slug)
+ * ============================================================================ */
+.guides-header-desc,
+.guide-article-lead {
+  margin: 0.7rem 0 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 68ch;
+}
+
+.guides-lang-note {
+  margin: 0.9rem 0 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--color-info-light);
+  border: 1px solid var(--color-info-border);
+  color: var(--color-info-text);
+  font-size: 0.88rem;
+}
+
+.guides-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.4rem;
+  gap: 0.65rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.guide-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.guide-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.guide-card-title {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+
+.guide-card-link {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.guide-card-link:hover {
+  color: var(--color-purple-badge-text);
+}
+
+.guide-card-desc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  flex: 1 1 auto;
+}
+
+.guide-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-purple-badge-text);
+  text-decoration: none;
+  min-height: 36px;
+}
+
+.guide-card-cta:hover {
+  color: var(--text-primary);
+}
+
+.guides-empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.guides-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.guides-breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.guides-breadcrumb a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.guide-cta-box {
+  margin-top: 2.25rem;
+  padding: 1.4rem 1.5rem;
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg-glass);
+  border: 1px solid var(--color-purple-badge-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.guide-cta-copy {
+  flex: 1 1 260px;
+}
+
+.guide-cta-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.guide-cta-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.guide-related {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.guide-related-heading {
+  margin: 0 0 0.95rem;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.guide-related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.guide-related-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-color);
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.guide-related-card:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-subtle-hover);
+}
+
+.guide-related-title {
+  font-size: 0.92rem;
+  line-height: 1.38;
+  color: var(--text-primary);
+}
+
+.guide-related-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1024px) {
+  .guides-grid,
+  .guide-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .guides-grid,
+  .guide-related-grid {
+    grid-template-columns: 1fr;
+  }
+}

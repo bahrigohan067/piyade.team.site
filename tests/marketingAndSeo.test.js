@@ -13,6 +13,7 @@ process.env.RAILWAY_VOLUME_MOUNT_PATH = tmpDir;
 const appConfig = require('../config/app.config');
 const botApiClient = require('../services/botApiClient');
 const videosStore = require('../services/videosStore');
+const guideStore = require('../services/guideStore');
 const { createServerApp } = require('../server');
 
 async function reqSite(baseUrl, reqPath, headers = {}) {
@@ -138,5 +139,73 @@ test('Pazarlama, içerik ve SEO özellikleri', async (t) => {
     } finally {
       videosStore.setVideosFilePathForTests(null);
     }
+  });
+
+  await t.test('ADIM 4: /rehber 6 makale (600-900 kelime, desc<=160), geçersiz slug 404, JSON-LD ve sitemap', async () => {
+    const guides = guideStore.listGuides();
+    const expectedSlugs = [
+      'piyade-world-nedir',
+      'turkce-roblox-discord-sunucusu',
+      'cs2-takim-arkadasi-bulma',
+      'zula-ve-minecraft-oyuncu-toplulugu',
+      'discord-oyun-sunucusu-guvenlik',
+      'oyun-algilayan-discord-botu',
+    ];
+    assert.equal(guides.length, 6);
+    for (const slug of expectedSlugs) {
+      const full = guideStore.getGuideBySlug(slug);
+      assert.ok(full, `Makale bulunamadı: ${slug}`);
+      assert.ok(full.wordCount >= 600 && full.wordCount <= 900, `${slug} kelime sayısı 600-900 dışında: ${full.wordCount}`);
+      assert.ok(full.description.length > 0 && full.description.length <= 160, `${slug} description <= 160 olmalı: ${full.description.length}`);
+      assert.equal(full.faqItems.length, 3, `${slug} 3 SSS sorusu içermeli`);
+      assert.ok(!full.html.includes('doğrulanacak'), `${slug} HTML yorumu sayfaya sızmamalı`);
+      assert.ok(full.html.includes('13'), `${slug} 13+ notu içermeli`);
+      assert.ok(!/\b(en iyi|1 numara|bir numara|garanti)\b/i.test(full.html), `${slug} yasaklı iddia ifadesi içermemeli`);
+    }
+
+    const listRes = await reqSite(baseUrl, '/rehber');
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.headers.get('x-robots-tag'), null);
+    assert.match(listRes.text, /<meta name="robots" content="index, follow/i);
+    assert.ok(listRes.text.includes('Piyade World Nedir?'));
+
+    const enList = await reqSite(baseUrl, '/en/rehber');
+    assert.equal(enList.status, 200);
+    assert.ok(enList.text.includes('Turkish only'));
+
+    const artRes = await reqSite(baseUrl, '/rehber/piyade-world-nedir');
+    assert.equal(artRes.status, 200);
+    assert.equal(artRes.headers.get('x-robots-tag'), null);
+    assert.match(artRes.text, /<meta property="og:type" content="article">/i);
+    assert.ok(artRes.text.includes('href="/davet?k=site"'));
+    assert.ok(!artRes.text.includes('doğrulanacak'));
+
+    const ldMatch = artRes.text.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(ldMatch);
+    const ld = JSON.parse(ldMatch[1]);
+    const articleNode = ld['@graph'].find((n) => n['@type'] === 'Article');
+    const breadcrumbNode = ld['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
+    const faqNode = ld['@graph'].find((n) => n['@type'] === 'FAQPage');
+    assert.ok(articleNode);
+    assert.equal(articleNode.headline, 'Piyade World Nedir?');
+    assert.equal(articleNode.datePublished, '2026-12-19');
+    assert.equal(articleNode.dateModified, '2026-12-19');
+    assert.equal(articleNode.author.name, 'Piyade World');
+    assert.equal(articleNode.publisher.name, 'Piyade World');
+    assert.ok(breadcrumbNode && breadcrumbNode.itemListElement.length === 3);
+    assert.ok(faqNode && faqNode.mainEntity.length === 3);
+
+    // Geçersiz slug'lar 404
+    for (const bad of ['/rehber/yok-boyle-bir-yazi', '/rehber/BUYUK-HARF', '/rehber/test_alt', '/rehber/a%2e%2eb']) {
+      const r = await reqSite(baseUrl, bad);
+      assert.equal(r.status, 404, `Beklenen 404: ${bad}`);
+    }
+
+    // Sitemap kontrolü
+    const sitemap = await reqSite(baseUrl, '/sitemap.xml');
+    assert.equal(sitemap.status, 200);
+    assert.ok(sitemap.text.includes('/rehber</loc>'));
+    assert.ok(sitemap.text.includes('/rehber/piyade-world-nedir</loc>'));
+    assert.ok(sitemap.text.includes('<lastmod>2026-12-19</lastmod>'));
   });
 });

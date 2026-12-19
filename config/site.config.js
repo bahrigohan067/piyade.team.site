@@ -102,7 +102,9 @@ const KNOWS_ABOUT = Object.freeze([
 ]);
 
 const LEGAL_PUBLIC_PATHS = legalConfig.LEGAL_DOCS.map((d) => `/yasal/${d.slug}`);
-const PUBLIC_ROUTE_PATHS = ['/', '/kurallar', '/kayit', '/bildir', ...LEGAL_PUBLIC_PATHS];
+const PUBLIC_ROUTE_PATHS = ['/', '/kurallar', '/rehber', '/kayit', '/bildir', ...LEGAL_PUBLIC_PATHS];
+const GUIDE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const GUIDES_CONTENT_DIR = path.join(__dirname, '..', 'content', 'rehber', 'tr');
 
 const ROUTE_SEO_KEYS = {
   '/': {
@@ -116,6 +118,12 @@ const ROUTE_SEO_KEYS = {
     descKey: 'seo.rulesDescription',
     keywordsKey: 'seo.rulesKeywords',
     breadcrumbKey: 'nav.rules',
+  },
+  '/rehber': {
+    titleKey: 'seo.guidesTitle',
+    descKey: 'seo.guidesDescription',
+    keywordsKey: 'seo.guidesKeywords',
+    breadcrumbKey: 'nav.guides',
   },
   '/kayit': {
     titleKey: 'seo.registerTitle',
@@ -205,7 +213,13 @@ function normalizeRoutePath(rawPath) {
 
 function isPublicIndexablePath(routePath) {
   const normalized = normalizeRoutePath(routePath);
-  return PUBLIC_ROUTE_PATHS.includes(normalized);
+  if (PUBLIC_ROUTE_PATHS.includes(normalized)) return true;
+  if (normalized.startsWith('/rehber/')) {
+    const slug = normalized.slice('/rehber/'.length);
+    if (!GUIDE_SLUG_RE.test(slug)) return false;
+    return fs.existsSync(path.join(GUIDES_CONTENT_DIR, `${slug}.md`));
+  }
+  return false;
 }
 
 function buildAlternateUrls(baseUrl, normalizedPath) {
@@ -338,7 +352,7 @@ function buildJsonLdGraph({
     },
   ];
 
-  if (normalizedPath === '/' && Array.isArray(faqItems) && faqItems.length > 0) {
+  if (Array.isArray(faqItems) && faqItems.length > 0) {
     graph.push({
       '@type': 'FAQPage',
       '@id': `${canonicalUrl}#faq`,
@@ -409,18 +423,24 @@ function buildPageSeo(req, overrides = {}) {
   const alternateUrls = buildAlternateUrls(baseUrl, normalizedPath);
   const langPrefixUsed = req && req.langPrefix ? req.langPrefix : null;
 
-  let canonicalUrl = alternateUrls.xDefault;
-  if (lang === 'en') {
-    canonicalUrl = alternateUrls.en;
-  } else if (langPrefixUsed === 'tr') {
-    canonicalUrl = alternateUrls.tr;
+  let canonicalUrl = overrides.canonicalUrl || alternateUrls.xDefault;
+  if (!overrides.canonicalUrl) {
+    if (lang === 'en') {
+      canonicalUrl = alternateUrls.en;
+    } else if (langPrefixUsed === 'tr') {
+      canonicalUrl = alternateUrls.tr;
+    }
   }
 
   const ogImageUrl = `${baseUrl}${brandConfig.ASSETS.ogImage}`;
   const logoUrl = `${baseUrl}${brandConfig.ASSETS.icon512}`;
   const sameAs = getSocialLinks();
-  const breadcrumbItems = buildBreadcrumbList(baseUrl, normalizedPath, canonicalUrl, lang);
-  const faqItems = normalizedPath === '/' ? buildHomeFaqItems(lang) : [];
+  const breadcrumbItems = Array.isArray(overrides.breadcrumbItems) && overrides.breadcrumbItems.length > 0
+    ? overrides.breadcrumbItems
+    : buildBreadcrumbList(baseUrl, normalizedPath, canonicalUrl, lang);
+  const faqItems = Array.isArray(overrides.faqItems)
+    ? overrides.faqItems
+    : (normalizedPath === '/' ? buildHomeFaqItems(lang) : []);
 
   const jsonLdObj = buildJsonLdGraph({
     baseUrl,
@@ -458,7 +478,7 @@ function buildPageSeo(req, overrides = {}) {
     keywords,
     canonicalUrl,
     alternateUrls,
-    ogType: 'website',
+    ogType: overrides.ogType || 'website',
     ogLocale: lang === 'en' ? 'en_US' : 'tr_TR',
     ogLocaleAlternate: lang === 'en' ? 'tr_TR' : 'en_US',
     ogImageUrl,

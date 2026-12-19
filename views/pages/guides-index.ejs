@@ -1,0 +1,43 @@
+<%- include('../layouts/header') %>
+
+<section class="legal-page guides-index-page">
+  <header class="card legal-header-card guides-header-card">
+    <div class="legal-header-badges">
+      <span class="badge badge-primary"><%= t('guides.badge') %></span>
+      <span class="badge badge-neutral"><%= t('guides.countBadge').replace('{count}', String(guides.length)) %></span>
+    </div>
+    <h1 class="legal-page-title"><%= t('guides.indexHeading') %></h1>
+    <p class="guides-header-desc"><%= t('guides.indexSubheading') %></p>
+    <% if (lang === 'en') { %>
+      <p class="guides-lang-note" role="note"><%= t('guides.turkishOnlyNote') %></p>
+    <% } %>
+  </header>
+
+  <% if (guides.length === 0) { %>
+    <div class="card guides-empty">
+      <p><%= t('guides.emptyState') %></p>
+    </div>
+  <% } else { %>
+    <div class="guides-grid">
+      <% guides.forEach(function (item) { %>
+        <article class="glass-card guide-card">
+          <div class="guide-card-meta">
+            <span><%= t('guides.updatedLabel') %>: <%= item.updated || item.date %></span>
+            <span aria-hidden="true">•</span>
+            <span><%= t('guides.readingTime').replace('{min}', String(item.readingMinutes)) %></span>
+          </div>
+          <h2 class="guide-card-title">
+            <a href="/rehber/<%= item.slug %>" class="guide-card-link"><%= item.title %></a>
+          </h2>
+          <p class="guide-card-desc"><%= item.description %></p>
+          <a href="/rehber/<%= item.slug %>" class="guide-card-cta">
+            <span><%= t('guides.readArticle') %></span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      <% }); %>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../layouts/footer') %>

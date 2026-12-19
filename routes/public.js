@@ -63,6 +63,7 @@ router.get('/robots.txt', (req, res) => {
     'Disallow: /borsa',
     'Disallow: /sunucular',
     'Disallow: /anilar/',
+    'Disallow: /davet/git',
     'Disallow: /api',
     '',
     `Sitemap: ${baseUrl}/sitemap.xml`,

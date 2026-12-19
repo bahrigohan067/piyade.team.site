@@ -15,7 +15,9 @@
     "registerKeywords": "Piyade World kayıt, Piyade Dünyası kayıt ol, Piyade Discord başvuru, Roblox CS2 Zula Minecraft kayıt",
     "reportTitle": "Kötüye Kullanım ve İhlal Bildir | Piyade World (Piyade Dünyası)",
     "reportDescription": "Piyade World üzerinde güvenlik, kural ihlali, yasa dışı içerik, telif hakkı (DMCA) veya kişisel veri ihlali bildirin ve takip koduyla durumunu izleyin.",
-    "reportKeywords": "Piyade World ihlal bildir, kötüye kullanım bildirimi, DMCA telif bildirimi, KVKK ihlal"
+    "reportKeywords": "Piyade World ihlal bildir, kötüye kullanım bildirimi, DMCA telif bildirimi, KVKK ihlal",
+    "inviteTitle": "Piyade World'e Katıl | Discord Daveti",
+    "inviteDescription": "Piyade World (Piyade Dünyası) Discord sunucusuna katıl. Oyun rolleri, akıllı oyun botu, ses ve özel odalar ile adil oyuncu topluluğu."
   },
   "brand": {
     "name": "Piyade World",
@@ -2258,5 +2260,34 @@
       "game_other": "Şans Oyunu",
       "account_delete": "Hesap Kapanışı"
     }
+  },
+  "invite": {
+    "breadcrumb": "Discord Daveti",
+    "badge": "Resmi Discord Daveti",
+    "heading": "Piyade World'e Katıl",
+    "subheading": "Roblox, CS2, Zula ve Minecraft (TLauncher) oyuncularıyla aynı sunucuda buluş.",
+    "reason1": "Oyun rolleri ve akıllı oyun botu ile oynadığın oyunlara göre düzen",
+    "reason2": "Ses kanalları, özel odalar ve takım arkadaşlarıyla sohbet",
+    "reason3": "Adil ortam, açık kurallar ve topluluk web sitesi desteği",
+    "btnJoinDiscord": "Discord'a Katıl",
+    "btnExploreSite": "Siteyi gez",
+    "btnRules": "Kurallar",
+    "safetyNote": "13 yaş ve üzeri için. Kurallara uyulması zorunludur."
+  },
+  "adminInviteStats": {
+    "pageTitle": "Davet İstatistiği | Piyade World Yönetim",
+    "devBadge": "🔐 Sadece Developer",
+    "rangeBadge": "Son {days} gün",
+    "heading": "Davet İstatistiği",
+    "privacyNote": "Bu veriler kişisel veri içermez; bot ve önizleme istekleri sayılmaz",
+    "rangeAria": "Tarih aralığı seçimi",
+    "tabDays": "Son {days} gün",
+    "colSource": "Kaynak",
+    "colViews": "Görüntüleme",
+    "colClicks": "Tıklama",
+    "colConversion": "Dönüşüm %",
+    "totalRow": "Toplam",
+    "emptyState": "Son {days} günde henüz kayıtlı davet ziyareti veya tıklaması yok.",
+    "validSourcesLabel": "Geçerli kaynak kodları:"
   }
 }

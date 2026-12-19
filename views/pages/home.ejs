@@ -8,9 +8,7 @@
         logo768: '/img/brand/logo-768.webp?v=1',
         logo1024: '/img/brand/logo-1024.webp?v=1',
       };
-  const discordInviteUrl = (typeof brandConfig !== 'undefined' && brandConfig && typeof brandConfig.getDiscordInviteUrl === 'function')
-    ? brandConfig.getDiscordInviteUrl()
-    : 'https://discord.gg/CK2davUCPp';
+  const discordInviteUrl = '/davet?k=site';
   const safeHeroStats = (typeof activeStats !== 'undefined' && activeStats && typeof activeStats === 'object') ? activeStats : {};
   const heroActiveCount = (typeof safeHeroStats.activeThisMonth === 'number' && Number.isFinite(safeHeroStats.activeThisMonth))
     ? safeHeroStats.activeThisMonth
@@ -164,11 +162,9 @@
           <span><%= t('home.btnRules') %></span>
         </a>
 
-        <% if (discordInviteUrl) { %>
-          <a href="<%= discordInviteUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-discord btn-lg">
-            <span><%= t('home.btnDiscordServer') %></span>
-          </a>
-        <% } %>
+        <a href="<%= discordInviteUrl %>" class="btn btn-discord btn-lg">
+          <span><%= t('home.btnDiscordServer') %></span>
+        </a>
       </div>
     </div>
 

@@ -15,7 +15,9 @@
     "registerKeywords": "Piyade World register, Piyade Dünyası join, Piyade Discord registration, gaming community application",
     "reportTitle": "Report Abuse & Violations | Piyade World (Piyade Dünyası)",
     "reportDescription": "Report safety concerns, rule violations, unlawful content, copyright/DMCA infringement, or privacy violations on Piyade World and track status.",
-    "reportKeywords": "Piyade World report abuse, violation report, DMCA copyright notice, privacy report"
+    "reportKeywords": "Piyade World report abuse, violation report, DMCA copyright notice, privacy report",
+    "inviteTitle": "Join Piyade World | Discord Invite",
+    "inviteDescription": "Join the Piyade World (Piyade Dünyası) Discord server. Game roles, smart gaming bot, voice and private rooms, and a fair gaming community."
   },
   "brand": {
     "name": "Piyade World",
@@ -2258,5 +2260,34 @@
       "game_other": "Chance Game",
       "account_delete": "Account Closure"
     }
+  },
+  "invite": {
+    "breadcrumb": "Discord Invite",
+    "badge": "Official Discord Invite",
+    "heading": "Join Piyade World",
+    "subheading": "Meet Roblox, CS2, Zula, and Minecraft (TLauncher) players on one server.",
+    "reason1": "Game roles and a smart gaming bot tailored to the games you play",
+    "reason2": "Voice channels, private rooms, and space to play with teammates",
+    "reason3": "Fair environment, clear rules, and companion community website",
+    "btnJoinDiscord": "Join Discord",
+    "btnExploreSite": "Explore site",
+    "btnRules": "Rules",
+    "safetyNote": "For ages 13 and up. Following the community rules is mandatory."
+  },
+  "adminInviteStats": {
+    "pageTitle": "Invite Statistics | Piyade World Admin",
+    "devBadge": "🔐 Developer Only",
+    "rangeBadge": "Last {days} days",
+    "heading": "Invite Statistics",
+    "privacyNote": "This data contains no personal information; bot and preview requests are excluded",
+    "rangeAria": "Date range selection",
+    "tabDays": "Last {days} days",
+    "colSource": "Source",
+    "colViews": "Views",
+    "colClicks": "Clicks",
+    "colConversion": "Conversion %",
+    "totalRow": "Total",
+    "emptyState": "No invite visits or clicks recorded in the last {days} days.",
+    "validSourcesLabel": "Supported source codes:"
   }
 }

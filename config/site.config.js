@@ -129,6 +129,12 @@ const ROUTE_SEO_KEYS = {
     keywordsKey: 'seo.reportKeywords',
     breadcrumbKey: 'reportPage.breadcrumb',
   },
+  '/davet': {
+    titleKey: 'seo.inviteTitle',
+    descKey: 'seo.inviteDescription',
+    breadcrumbKey: 'invite.breadcrumb',
+    robotsMeta: 'noindex, follow',
+  },
 };
 
 for (const doc of legalConfig.LEGAL_DOCS) {
@@ -449,6 +455,7 @@ function buildPageSeo(req, overrides = {}) {
     ogImageAlt,
     logoUrl,
     noindex,
+    robotsMeta: overrides.robotsMeta || keyCfg.robotsMeta || '',
     keepCanonical: Boolean(overrides.keepCanonical),
     isPublic: isPublic && !noindex,
     googleSiteVerification: getGoogleSiteVerification(),

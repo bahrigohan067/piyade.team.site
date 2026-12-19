@@ -264,6 +264,23 @@ const MENU_ITEMS = [
     description: 'KVKK m.11 başvuruları, 30 günlük süre takibi ve denetim kaydı',
     descriptionEn: 'KVKK Article 11 applications, 30-day deadline tracker, and audit log',
   },
+  {
+    id: 'admin-invite-stats',
+    title: '📈 Davet İstatistiği',
+    titleEn: '📈 Invite Stats',
+    path: '/yonetim/davet-istatistik',
+    icon: 'bar-chart',
+    section: 'admin',
+    minLevel: 'developer',
+    identities: ['discord'],
+    showWhenLoggedIn: true,
+    showWhenLoggedOut: false,
+    badge: 'Developer',
+    badgeEn: 'Developer',
+    badgeClass: 'badge-danger',
+    description: 'Davet sayfasının kaynak bazlı anonim görüntüleme ve tıklama sayıları',
+    descriptionEn: 'Anonymous source-based views and clicks for the invite page',
+  },
 ];
 
 /**

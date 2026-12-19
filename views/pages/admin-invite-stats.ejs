@@ -1,0 +1,100 @@
+<%- include('../layouts/header') %>
+
+<%
+  const numLocale = (typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'tr-TR';
+  const fmtNum = (n) => Number(n || 0).toLocaleString(numLocale);
+%>
+
+<section class="chat-mod-page admin-invite-page">
+  <div class="chat-mod-header-card">
+    <div class="chat-mod-title-row">
+      <div>
+        <span class="badge badge-danger"><%= t('adminInviteStats.devBadge') %></span>
+        <span class="badge badge-neutral"><%= t('adminInviteStats.rangeBadge').replace('{days}', String(days)) %></span>
+        <h1 class="chat-mod-heading"><%= t('adminInviteStats.heading') %></h1>
+      </div>
+    </div>
+
+    <div class="chat-mod-principle-banner" role="note">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="M12 8v4"></path>
+        <path d="M12 16h.01"></path>
+      </svg>
+      <span><%= t('adminInviteStats.privacyNote') %></span>
+    </div>
+
+    <nav class="chat-mod-tabs" aria-label="<%= t('adminInviteStats.rangeAria') %>">
+      <% dayOptions.forEach(function (opt) { %>
+        <a
+          href="/yonetim/davet-istatistik?g=<%= opt %>"
+          class="chat-mod-tab <%= days === opt ? 'active' : '' %>"
+          <% if (days === opt) { %>aria-current="page"<% } %>
+        >
+          <%= t('adminInviteStats.tabDays').replace('{days}', String(opt)) %>
+        </a>
+      <% }); %>
+    </nav>
+  </div>
+
+  <div class="admin-invite-kpis">
+    <div class="glass-card admin-invite-kpi-card">
+      <span class="admin-invite-kpi-label"><%= t('adminInviteStats.colViews') %></span>
+      <strong class="admin-invite-kpi-value"><%= fmtNum(totals.view) %></strong>
+    </div>
+    <div class="glass-card admin-invite-kpi-card">
+      <span class="admin-invite-kpi-label"><%= t('adminInviteStats.colClicks') %></span>
+      <strong class="admin-invite-kpi-value"><%= fmtNum(totals.click) %></strong>
+    </div>
+    <div class="glass-card admin-invite-kpi-card">
+      <span class="admin-invite-kpi-label"><%= t('adminInviteStats.colConversion') %></span>
+      <strong class="admin-invite-kpi-value"><%= totals.rate %></strong>
+    </div>
+  </div>
+
+  <div class="chat-mod-panel admin-invite-table-panel">
+    <% if (rows.length === 0) { %>
+      <div class="admin-invite-empty">
+        <p><%= t('adminInviteStats.emptyState').replace('{days}', String(days)) %></p>
+      </div>
+    <% } else { %>
+      <div class="admin-invite-table-scroll">
+        <table class="admin-invite-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= t('adminInviteStats.colSource') %></th>
+              <th scope="col" class="admin-invite-num"><%= t('adminInviteStats.colViews') %></th>
+              <th scope="col" class="admin-invite-num"><%= t('adminInviteStats.colClicks') %></th>
+              <th scope="col" class="admin-invite-num"><%= t('adminInviteStats.colConversion') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% rows.forEach(function (row) { %>
+              <tr>
+                <td><code class="admin-invite-source-code"><%= row.source %></code></td>
+                <td class="admin-invite-num"><%= fmtNum(row.view) %></td>
+                <td class="admin-invite-num"><%= fmtNum(row.click) %></td>
+                <td class="admin-invite-num"><span class="admin-invite-rate"><%= row.rate %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+          <tfoot>
+            <tr class="admin-invite-total-row">
+              <th scope="row"><%= t('adminInviteStats.totalRow') %></th>
+              <td class="admin-invite-num"><%= fmtNum(totals.view) %></td>
+              <td class="admin-invite-num"><%= fmtNum(totals.click) %></td>
+              <td class="admin-invite-num"><%= totals.rate %></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    <% } %>
+
+    <p class="admin-invite-sources-hint">
+      <strong><%= t('adminInviteStats.validSourcesLabel') %></strong>
+      <%= supportedSources.map((s) => `?k=${s}`).join(', ') %>
+    </p>
+  </div>
+</section>
+
+<%- include('../layouts/footer') %>

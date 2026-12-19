@@ -30,6 +30,7 @@ const chatModRoutes = require('./routes/chatMod');
 const legalRoutes = require('./routes/legal');
 const reportRoutes = require('./routes/reports');
 const legalAdminRoutes = require('./routes/legalAdmin');
+const inviteAdminRoutes = require('./routes/inviteAdmin');
 const siteWarningsRoutes = require('./routes/siteWarnings');
 const serversRoutes = require('./routes/servers');
 const serversAdminRoutes = require('./routes/serversAdmin');
@@ -201,6 +202,11 @@ function createServerApp() {
   app.use('/', googleAuthRoutes);
   app.use('/', googleSignupRoutes);
   app.use('/', publicRoutes);
+  app.use('/davet', (req, res, next) => {
+    res.locals.disableFeedbackPill = true;
+    next();
+  });
+  app.use(require('./routes/invite'));
   app.use('/anilar', galleryRoutes);
   app.use('/yasal', legalRoutes);
   app.use('/bildir', reportRoutes);
@@ -210,6 +216,7 @@ function createServerApp() {
   app.use('/yonetim/sunucular', serversAdminRoutes);
   app.use('/yonetim/anilar', galleryAdminRoutes);
   app.use('/yonetim', legalAdminRoutes);
+  app.use('/yonetim', inviteAdminRoutes);
   app.use('/yonetim', adminRoutes);
   app.use('/geri-bildirim', feedbackRoutes);
   app.use('/sohbet/moderasyon', chatModRoutes);

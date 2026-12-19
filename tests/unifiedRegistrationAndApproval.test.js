@@ -615,7 +615,7 @@ test('Madde A & B: Karar sırası, yetenek kontrolü, oyun listesi SWR önbelle�
     assert.equal(bot.state.calls.filter((c) => c.path === '/api/games').length, 2, '15 sn sonrası yenilenmeli');
   });
 
-  await t.test('B) Discord Sunucusu bağlantısı her yerde https://discord.gg/CK2davUCPp, Instagram ile karışmıyor ve env doğrulaması çalışıyor', async () => {
+  await t.test('B) Discord Sunucusu bağlantısı sitede /davet?k=site üzerinden gider, /davet/git ve sameAs gerçek davet adresini kullanır', async () => {
     delete process.env.DISCORD_INVITE_URL;
     assert.equal(brandConfig.getDiscordInviteUrl({}), 'https://discord.gg/CK2davUCPp');
     assert.equal(brandConfig.getDiscordInviteUrl({ DISCORD_INVITE_URL: 'https://www.instagram.com/piyadeworld/' }, { warnOnInvalid: false }), 'https://discord.gg/CK2davUCPp');
@@ -625,27 +625,32 @@ test('Madde A & B: Karar sırası, yetenek kontrolü, oyun listesi SWR önbelle�
 
     const homeRes = await reqSite(baseUrl, '/');
     assert.equal(homeRes.status, 200);
-    // Footer Discord linki tam olarak https://discord.gg/CK2davUCPp ve rel="noopener noreferrer"
+    // Footer Discord linki /davet?k=site olmalı
     const footerDiscord = homeRes.text.match(/<a[^>]+href="([^"]+)"[^>]*>Discord Sunucusu<\/a>/i);
     assert.ok(footerDiscord, 'Footer Discord Sunucusu bağlantısı bulunmalı');
-    assert.equal(footerDiscord[1], 'https://discord.gg/CK2davUCPp');
-    assert.match(footerDiscord[0], /target="_blank"/);
-    assert.match(footerDiscord[0], /rel="noopener noreferrer"/);
+    assert.equal(footerDiscord[1], '/davet?k=site');
 
-    // Hero Discord butonu
-    assert.ok(homeRes.text.includes('href="https://discord.gg/CK2davUCPp"'));
+    // Hero Discord butonu da /davet?k=site olmalı
+    assert.ok(homeRes.text.includes('href="/davet?k=site"'));
     // Sosyal medya bağlantıları bozulmamış
     assert.ok(homeRes.text.includes('https://www.instagram.com/piyadeworld/'));
     assert.ok(homeRes.text.includes('https://www.youtube.com/channel/UC-EPl_1ZtyhpGoseS404sPw'));
     assert.ok(homeRes.text.includes('https://www.shopier.com/piyade_world'));
-    // JSON-LD Organization.sameAs içinde Discord bağlantısı var
+    // JSON-LD Organization.sameAs içinde doğrudan Discord bağlantısı kalır
     assert.match(homeRes.text, /"sameAs":\[[^\]]*"https:\/\/discord\.gg\/CK2davUCPp"/);
 
-    // Özel geçerli env verilince tüm bağlantılar onu kullanır
+    // /davet/git varsayılan davet adresine 302 yönlendirir
+    const goRes = await reqSite(baseUrl, '/davet/git?k=site');
+    assert.equal(goRes.status, 302);
+    assert.equal(goRes.headers.get('location'), 'https://discord.gg/CK2davUCPp');
+
+    // Özel geçerli env verilince /davet/git ve sameAs onu kullanır
     process.env.DISCORD_INVITE_URL = 'https://discord.gg/TestEnvDavet';
+    const customGo = await reqSite(baseUrl, '/davet/git?k=site');
+    assert.equal(customGo.status, 302);
+    assert.equal(customGo.headers.get('location'), 'https://discord.gg/TestEnvDavet');
     const customRes = await reqSite(baseUrl, '/');
-    const customFooter = customRes.text.match(/<a[^>]+href="([^"]+)"[^>]*>Discord Sunucusu<\/a>/i);
-    assert.equal(customFooter && customFooter[1], 'https://discord.gg/TestEnvDavet');
+    assert.match(customRes.text, /"sameAs":\[[^\]]*"https:\/\/discord\.gg\/TestEnvDavet"/);
     delete process.env.DISCORD_INVITE_URL;
   });
 
@@ -1138,6 +1143,7 @@ test('Gerçek Bot API + Gerçek Site Uçtan Uca Entegrasyon (tsb.piyade.bot)', {
   const prevBotSecret = botConfig.API_SECRET;
   const prevBotGuildId = botConfig.GUILD_ID;
   const prevStaffChannelId = botConfig.CHANNELS && botConfig.CHANNELS.STAFF_APPROVAL;
+  const prevStaffRegChannelId = botConfig.STAFF_CHANNELS && botConfig.STAFF_CHANNELS.REGISTRATION_APPLICATIONS;
   const prevGetReg = botDb.getRegistrationByDiscordId;
   const prevSave = botDb.save;
 
@@ -1145,6 +1151,8 @@ test('Gerçek Bot API + Gerçek Site Uçtan Uca Entegrasyon (tsb.piyade.bot)', {
   botConfig.GUILD_ID = '999888777666555444';
   if (!botConfig.CHANNELS) botConfig.CHANNELS = {};
   botConfig.CHANNELS.STAFF_APPROVAL = '888777666555444333';
+  if (!botConfig.STAFF_CHANNELS) botConfig.STAFF_CHANNELS = {};
+  botConfig.STAFF_CHANNELS.REGISTRATION_APPLICATIONS = '888777666555444333';
   botDb.save = () => {}; // Gerçek bot database.json dosyasına yazmasın!
 
   const DEV_ID = '444444444444444444';
@@ -1210,6 +1218,7 @@ test('Gerçek Bot API + Gerçek Site Uçtan Uca Entegrasyon (tsb.piyade.bot)', {
     isReady: () => true,
     user: { tag: 'RealBot#1234' },
     guilds: { cache: { get: () => mockGuild, first: () => mockGuild } },
+    channels: { fetch: async (cid) => (cid === '888777666555444333' ? mockStaffChannel : null) },
   };
   siteAppService.guild = mockGuild;
   siteAppService.client = mockClient;
@@ -1244,6 +1253,7 @@ test('Gerçek Bot API + Gerçek Site Uçtan Uca Entegrasyon (tsb.piyade.bot)', {
     botConfig.API_SECRET = prevBotSecret;
     botConfig.GUILD_ID = prevBotGuildId;
     if (botConfig.CHANNELS) botConfig.CHANNELS.STAFF_APPROVAL = prevStaffChannelId;
+    if (botConfig.STAFF_CHANNELS) botConfig.STAFF_CHANNELS.REGISTRATION_APPLICATIONS = prevStaffRegChannelId;
     botDb.getRegistrationByDiscordId = prevGetReg;
     botDb.save = prevSave;
     appConfig.BOT_API_URL = prevBotUrl;

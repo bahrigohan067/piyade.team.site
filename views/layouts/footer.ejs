@@ -23,9 +23,7 @@
             { path: '/yasal/telif-dmca', labelTr: 'Telif Hakkı / DMCA', labelEn: 'Copyright / DMCA' },
             { path: '/bildir', labelTr: 'İhlal Bildir', labelEn: 'Report Abuse' },
           ];
-      const discordUrl = (typeof brandConfig !== 'undefined' && brandConfig && typeof brandConfig.getDiscordInviteUrl === 'function')
-        ? brandConfig.getDiscordInviteUrl()
-        : 'https://discord.gg/CK2davUCPp';
+      const discordUrl = '/davet?k=site';
       const footerIsRegistered = Boolean(typeof currentUser !== 'undefined' && currentUser && typeof isRegistered !== 'undefined' && isRegistered);
       const footerIsGoogleApplicant = Boolean(typeof currentUser !== 'undefined' && currentUser && typeof isGoogleApplicant !== 'undefined' && isGoogleApplicant);
       const showFeedbackPill = Boolean(
@@ -69,9 +67,7 @@
           <% } else { %>
             <li><a href="/kayit"><%= t('nav.register') %></a></li>
           <% } %>
-          <% if (discordUrl) { %>
-            <li><a href="<%= discordUrl %>" target="_blank" rel="noopener noreferrer"><%= t('footer.discordServer') %></a></li>
-          <% } %>
+          <li><a href="<%= discordUrl %>"><%= t('footer.discordServer') %></a></li>
         </ul>
 
         <div class="footer-copyright">

@@ -27,6 +27,11 @@ Tüm kalıcı üye verileri, oyun bazlı kayıt başvuruları ve disiplin/uyarı
 | :--- | :--- | :--- |
 | `GET /` | Herkese Açık | Anasayfa (Piyade World / Piyade Dünyası Hero, oyun evreni kartları, özellikler ve SSS) |
 | `GET /kurallar` | Herkese Açık | Genel Kurallar ve Disiplin Yönetmeliği (`M1–M13`, `D1–D3`, `Y1–Y5`) |
+| `GET /rehber` & `/rehber/:slug` | Herkese Açık (indekslenebilir) | 6 sade Türkçe topluluk rehberi (`Article`, `BreadcrumbList`, `FAQPage` JSON-LD) |
+| `GET /medya-kiti` | Herkese Açık (indekslenebilir) | Kısa/orta/uzun tanıtım metinleri, logo indirme, `theme.css` HEX renkleri ve kullanım kuralları |
+| `GET /davet` & `/davet/git` | Herkese Açık (`noindex, follow`) | Çerezsiz Discord davet sayfası ve anonim kaynak bazlı sayaç yönlendirmesi (`?k=`) |
+| `GET /llms.txt` | Herkese Açık (`text/plain`) | Yapay zeka sistemleri için düz metin topluluk özeti (sitemap dışında) |
+| `GET /yonetim/davet-istatistik` | Yalnızca Developer (taze rol) | Son 7 / 30 / 90 günlük anonim davet görüntüleme/tıklama tablosu (diğerlerine `404`) |
 | `GET /etkilesim` | Kaldırıldı (`410 Gone`) | Eski "Atış & Gökyüzü" bölümü kalıcı olarak kaldırıldı (`410 Gone`, `noindex`) |
 | `GET /kayit` / `POST /kayit` | Herkese Açık / Girişli | 3 adımlı oyun bazlı kayıt başvurusu (oyunlar, cinsiyet, anket, Orbital Loader & PRG) |
 | `GET /kayit/roblox-kontrol` | Girişli (CSRF + 10/dk) | Roblox hesap kontrol proxy uç noktası (JSON) |
@@ -427,7 +432,7 @@ Anasayfada **"Sunucuda En Çok Oynanan Oyunlar"** bölümünün hemen üstünde,
 ### 2. Discord Davet Bağlantısı (`DISCORD_INVITE_URL`)
 - `config/brand.config.js` içindeki `getDiscordInviteUrl()` tek kaynaktır; varsayılan değer `https://discord.gg/CK2davUCPp` olarak tanımlıdır.
 - Yalnızca `https://discord.gg/...` veya `https://discord.com/invite/...` biçimleri kabul edilir. Geçersiz bir `DISCORD_INVITE_URL` ortam değişkeni girilirse yok sayılır, varsayılan adres kullanılır ve açılışta tek satır uyarı basılır.
-- Alt bilgi, anasayfa, kayıt, `not-registered` ve JSON-LD `Organization.sameAs` içindeki tüm Discord bağlantıları bu tek yardımcıdan gelir (`target="_blank" rel="noopener noreferrer"`).
+- Site içi "Discord Sunucusu / Discord'a Katıl" bağlantıları (`/`, alt bilgi, `/kayit`, `not-registered`, `economy-gate`) artık `/davet?k=site` üzerinden yönlenir; `/davet/git` ise bu tek yardımcıdan okunan gerçek davet adresine `302` ile gider. JSON-LD `Organization.sameAs` doğrudan davet adresini kullanır.
 
 ### 3. Ortak Kayıt Sihirbazı ve `GOOGLE_SIGNUP_ASK_GENDER`
 - Hem Discord (`/kayit`) hem Google (`/uye-ol` ve `/basvuru-durumu/yeniden-basvur`) tek ortak bileşeni kullanır: `views/partials/register-wizard.ejs` + `public/js/register-wizard.js`.
@@ -490,4 +495,39 @@ Sitedeki tüm profil fotoğrafları tek bir bileşenden çizilir; böylece foto�
 Borsa › Oyunlar'da "Mola Ver", mola geri sayımı, 3 tur hatırlatması, varsayılan günlük kayıp çubuğu ve `%25` bahis üst sınırı tamamen kaldırıldı (`POST /borsa/api/break` artık yok). Bahis üst sınırı artık yalnızca cüzdan bakiyesidir; çipler `%25 / %50 / Hepsi` bakiyeye göre çalışır. İsteğe bağlı "Oyun Ayarlarım" (kendi günlük limitin) yalnızca bot `selfLimit.enabled` ise görünür.
 
 ### 3. İflas Arayüzü
-Cüzdan, oyunun en düşük bahsinin altına düşünce oyun kartları solmaz; "Masayı Aç" masada bahis yerine **İflas Kartı** gösterir (`Günlük Maaşını Al`, `Yardım Paketi`, `Portföyüme Git`) ve başlıkta küçük "İflas" çipi çıkar. Bakiye yeterli olunca kart ve çip canlı olarak kendiliğinden kalkar. Yasal metinler (`ekonomi-kurallari` v1.2, `gizlilik-politikasi` ve `kvkk-aydinlatma` v1.7) buna göre güncellendi.
+Cüzdan, oyunun en düşük bahsinin altına düşünce oyun kartları solmaz; "Masayı Aç" masada bahis yerine **İflas Kartı** gösterir (`Günlük Maaşını Al`, `Yardım Paketi`, `Portföyüme Git`) ve başlıkta küçük "İflas" çipi çıkar. Bakiye yeterli olunca kart ve çip canlı olarak kendiliğinden kalkar. Yasal metinler (`ekonomi-kurallari` v1.2, `gizlilik-politikasi` ve `kvkk-aydinlatma` v1.8) buna göre güncellendi.
+
+---
+
+## 📣 Keşif, Davet Sayacı, Rehberler, Videolar ve SEO
+
+### 1. Davet Sayfası (`/davet`) ve Kaynak Kodları (`?k=`)
+- Dış platformlarda paylaşacağınız bağlantıyı `https://piyade-team-tsb.up.railway.app/davet?k=<kaynak>` biçiminde verin.
+- Desteklenen kaynak kodları (`services/inviteStats.js`): `youtube`, `instagram`, `tiktok`, `reddit`, `x`, `disboard`, `topgg`, `discordscom`, `google`, `bing`, `site`, `shopier`, `roblox`, `steam`, `forum`, `arkadas`, `diger`. (Bilinmeyen veya boş kodlar otomatik `diger` sayılır.)
+- **Gizlilik:** Kişisel veri tutulmaz (IP adresi, çerez veya kullanıcı kimliği saklanmaz). Bot ve önizleme istekleri sayılmaz; aynı IP için geçici bellek (RAM) üzerinde dakikada 60 istek sınırı vardır ve her dakika sıfırlanır. Günlük toplamlar `${RAILWAY_VOLUME_MOUNT_PATH}/invite-stats.json` (yerelde `.data/invite-stats.json`) dosyasında en fazla 400 gün saklanır.
+- **Yönetim ekranı:** Yalnızca **Developer** rolü (taze Bot API rol kontrolü ile; diğer herkese `404`) `/yonetim/davet-istatistik` sayfasından son `7`, `30` ve `90` günün (`?g=7|30|90`) görüntüleme, tıklama ve dönüşüm yüzdelerini görebilir.
+
+### 2. Anasayfa "Videolarımız" Bölümüne Yeni Video Ekleme
+- Dosya: `content/videos.json` (varsayılan `[]` — boşken anasayfada bölüm **hiç görünmez**).
+- Yeni video eklemek için diziye aşağıdaki biçimde bir kayıt ekleyin (en yeni 6 video otomatik listelenir, tarih olarak `uploadDate` kullanılır):
+  ```json
+  [
+    {
+      "id": "YOUTUBE_VIDEO_ID",
+      "title": "Video Başlığı",
+      "uploadDate": "2026-12-19",
+      "description": "Kısa video açıklaması"
+    }
+  ]
+  ```
+- Sayfada YouTube iframe/oynatıcısı **kullanılmaz** (üçüncü taraf çerez/betik yok); yalnızca `https://i.ytimg.com/vi/<id>/hqdefault.jpg` küçük resmi ve YouTube'a açılan bağlantı gösterilir. Eklenen her video için anasayfa JSON-LD grafiğine otomatik `VideoObject` eklenir.
+
+### 3. `/llms.txt`, `/rehber` ve `/medya-kiti`
+- **`/llms.txt`:** `content/llms.txt` dosyasını `text/plain; charset=utf-8` olarak 1 saat önbellekle sunar; `sitemap.xml` içine eklenmez.
+- **`/rehber`:** `content/rehber/tr/*.md` dosyalarını (ön bilgi: `title`, `description` en fazla 160 karakter, `date`, `updated`) okur; her makale için `Article`, `BreadcrumbList` ve 3 soruluk `FAQPage` JSON-LD üretir ve `sitemap.xml`'e `<lastmod>` (`updated`) ile ekler.
+- **`/medya-kiti`:** Kısa/orta/uzun tanıtım metinleri, `public/img/brand/` altındaki logo indirme bağlantıları, `public/css/theme.css` değişkenlerinden otomatik okunan HEX marka renkleri, kullanım kuralları ve `LEGAL_EMAIL` tanımlıysa iletişim e-postasını gösterir.
+
+### 4. Google Search Console ve Bing Webmaster Tools Doğrulaması
+- **Google:** Railway Variables (veya `.env`) içine `GOOGLE_SITE_VERIFICATION=<kod>` ekleyin. Yalnızca herkese açık (`!noindex`) sayfalarda `<meta name="google-site-verification" content="...">` etiketi üretilir.
+- **Bing:** `BING_SITE_VERIFICATION=<kod>` ekleyin. Yalnızca herkese açık sayfalarda `<meta name="msvalidate.01" content="...">` etiketi üretilir.
+- İki araçta da site haritası olarak `${BASE_URL}/sitemap.xml` adresini gönderin. `robots.txt` arama ve yapay zeka tarayıcılarına açıktır; özel rotalar (`/yonetim`, `/profil`, `/auth`, `/sohbet`, `/borsa`, `/davet/git` vb.) kapalıdır.

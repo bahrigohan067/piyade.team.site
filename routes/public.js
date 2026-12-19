@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const router = express.Router();
@@ -11,6 +12,8 @@ const { isRegisteredMember } = require('../config/roles.config');
 const { getGroupedRules } = require('../rules');
 const botApiClient = require('../services/botApiClient');
 const { getGalleryStore } = require('../services/galleryStore');
+const videosStore = require('../services/videosStore');
+const guideStore = require('../services/guideStore');
 const { getMemberStore } = require('../services/memberStore');
 const { requireDiscordMember, isGoogleSession } = require('../middlewares/auth');
 const { verifyCsrfToken, verifyCsrfRequest } = require('../middlewares/csrf');
@@ -45,6 +48,8 @@ router.get('/robots.txt', (req, res) => {
     'Allow: /tr',
     'Allow: /en',
     'Allow: /kurallar',
+    'Allow: /rehber',
+    'Allow: /medya-kiti',
     'Allow: /kayit',
     'Allow: /yasal',
     'Allow: /bildir',
@@ -63,6 +68,7 @@ router.get('/robots.txt', (req, res) => {
     'Disallow: /borsa',
     'Disallow: /sunucular',
     'Disallow: /anilar/',
+    'Disallow: /davet/git',
     'Disallow: /api',
     '',
     `Sitemap: ${baseUrl}/sitemap.xml`,
@@ -70,6 +76,23 @@ router.get('/robots.txt', (req, res) => {
   ];
 
   return res.send(lines.join('\n'));
+});
+
+/**
+ * GET /llms.txt
+ * Yapay zeka sistemleri için sade düz metin topluluk özeti. Sitemap'e eklenmez.
+ */
+const LLMS_TXT_PATH = path.join(__dirname, '..', 'content', 'llms.txt');
+router.get('/llms.txt', (req, res) => {
+  res.removeHeader('X-Robots-Tag');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  try {
+    const body = fs.readFileSync(LLMS_TXT_PATH, 'utf8');
+    return res.send(body);
+  } catch (_) {
+    return res.status(404).send('Not found');
+  }
 });
 
 /**
@@ -87,6 +110,8 @@ router.get('/sitemap.xml', (req, res) => {
   const routeConfigs = [
     { path: '/', priority: '1.0', changefreq: 'daily' },
     { path: '/kurallar', priority: '0.9', changefreq: 'weekly' },
+    { path: '/rehber', priority: '0.8', changefreq: 'weekly' },
+    { path: '/medya-kiti', priority: '0.6', changefreq: 'monthly' },
     { path: '/kayit', priority: '0.9', changefreq: 'weekly' },
     { path: '/bildir', priority: '0.6', changefreq: 'monthly' },
     ...legalConfig.LEGAL_DOCS.map((doc) => ({
@@ -121,6 +146,22 @@ router.get('/sitemap.xml', (req, res) => {
         ].join('\n')
       );
     }
+  }
+
+  const guides = guideStore.listGuides();
+  for (const guide of guides) {
+    const loc = `${baseUrl}/rehber/${guide.slug}`;
+    const lastmod = guide.updated || guide.date || today;
+    urlEntries.push(
+      [
+        '  <url>',
+        `    <loc>${loc}</loc>`,
+        `    <lastmod>${lastmod}</lastmod>`,
+        '    <changefreq>monthly</changefreq>',
+        '    <priority>0.7</priority>',
+        '  </url>',
+      ].join('\n')
+    );
   }
 
   const xml = [
@@ -224,11 +265,23 @@ router.get('/', async (req, res) => {
     galleryItems = [];
   }
 
+  let homeVideos = [];
+  try {
+    homeVideos = videosStore.getHomeVideos();
+    if (homeVideos.length > 0 && typeof req.applySeo === 'function') {
+      const canonical = (res.locals.seo && res.locals.seo.canonicalUrl) || `${siteConfig.getBaseUrl()}/`;
+      req.applySeo({ extraGraph: videosStore.buildVideoJsonLd(homeVideos, canonical) });
+    }
+  } catch (_) {
+    homeVideos = [];
+  }
+
   return res.render('pages/home', {
     title: res.locals.seo ? res.locals.seo.title : req.t('home.pageTitle'),
     activeStats,
     topGames,
     galleryItems,
+    homeVideos,
     galleryBeltConfig: galleryConfig.BELT_CONFIG,
     galleryDebug: galleryConfig.isGalleryDebugEnabled(),
     accountDeletedNotice: req.query && req.query.notice === 'account_deleted',

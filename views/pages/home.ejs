@@ -8,9 +8,7 @@
         logo768: '/img/brand/logo-768.webp?v=1',
         logo1024: '/img/brand/logo-1024.webp?v=1',
       };
-  const discordInviteUrl = (typeof brandConfig !== 'undefined' && brandConfig && typeof brandConfig.getDiscordInviteUrl === 'function')
-    ? brandConfig.getDiscordInviteUrl()
-    : 'https://discord.gg/CK2davUCPp';
+  const discordInviteUrl = '/davet?k=site';
   const safeHeroStats = (typeof activeStats !== 'undefined' && activeStats && typeof activeStats === 'object') ? activeStats : {};
   const heroActiveCount = (typeof safeHeroStats.activeThisMonth === 'number' && Number.isFinite(safeHeroStats.activeThisMonth))
     ? safeHeroStats.activeThisMonth
@@ -40,6 +38,8 @@
     { qKey: 'home.faq2Q', aKey: 'home.faq2A', open: false },
     { qKey: 'home.faq3Q', aKey: 'home.faq3A', open: false },
     { qKey: 'home.faq4Q', aKey: 'home.faq4A', open: false },
+    { qKey: 'home.faq5Q', aKey: 'home.faq5A', open: false },
+    { qKey: 'home.faq6Q', aKey: 'home.faq6A', open: false },
   ];
   const initialTopGames = (typeof topGames !== 'undefined' && topGames && typeof topGames === 'object')
     ? topGames
@@ -164,11 +164,9 @@
           <span><%= t('home.btnRules') %></span>
         </a>
 
-        <% if (discordInviteUrl) { %>
-          <a href="<%= discordInviteUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-discord btn-lg">
-            <span><%= t('home.btnDiscordServer') %></span>
-          </a>
-        <% } %>
+        <a href="<%= discordInviteUrl %>" class="btn btn-discord btn-lg">
+          <span><%= t('home.btnDiscordServer') %></span>
+        </a>
       </div>
     </div>
 
@@ -209,6 +207,58 @@
   galleryBeltConfig: typeof galleryBeltConfig !== 'undefined' ? galleryBeltConfig : null,
   previewMode: false
 }) %>
+
+<% if (typeof homeVideos !== 'undefined' && Array.isArray(homeVideos) && homeVideos.length > 0) { %>
+<!-- ==============================================================================
+ * VİDEOLARIMIZ (Yalnızca content/videos.json doluysa görünür; iframe/oynatıcı yok)
+ * ============================================================================== -->
+<section class="home-seo-section home-videos-section" id="homeVideosSection" aria-labelledby="homeVideosHeading">
+  <div class="home-section-header">
+    <span class="badge badge-purple home-section-badge"><%= t('home.videosBadge') %></span>
+    <h2 id="homeVideosHeading" class="home-section-title"><%= t('home.videosHeading') %></h2>
+    <p class="home-section-desc"><%= t('home.videosSubheading') %></p>
+  </div>
+
+  <div class="home-videos-grid">
+    <% homeVideos.forEach(function (video) { %>
+      <article class="glass-card home-video-card">
+        <a
+          href="<%= video.watchUrl %>"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="home-video-thumb-link"
+          aria-label="<%= t('home.videosWatchAria').replace('{title}', video.title) %>"
+        >
+          <img
+            src="<%= video.thumbnailUrl %>"
+            alt="<%= video.title %>"
+            width="480"
+            height="360"
+            loading="lazy"
+            decoding="async"
+            class="home-video-thumb"
+          />
+          <span class="home-video-play-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="8,5 19,12 8,19"></polygon></svg>
+          </span>
+        </a>
+        <div class="home-video-body">
+          <h3 class="home-video-title"><%= video.title %></h3>
+          <a
+            href="<%= video.watchUrl %>"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="home-video-watch-link"
+          >
+            <span><%= t('home.videosWatchBtn') %></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+</section>
+<% } %>
 
 <!-- ==============================================================================
  * BÖLÜM 0: SUNUCUDA EN ÇOK OYNANAN OYUNLAR (Canlı Anonim Sıralama Tablosu)

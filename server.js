@@ -28,8 +28,11 @@ const feedbackRoutes = require('./routes/feedback');
 const chatRoutes = require('./routes/chat');
 const chatModRoutes = require('./routes/chatMod');
 const legalRoutes = require('./routes/legal');
+const guidesRoutes = require('./routes/guides');
+const mediaKitRoutes = require('./routes/mediaKit');
 const reportRoutes = require('./routes/reports');
 const legalAdminRoutes = require('./routes/legalAdmin');
+const inviteAdminRoutes = require('./routes/inviteAdmin');
 const siteWarningsRoutes = require('./routes/siteWarnings');
 const serversRoutes = require('./routes/servers');
 const serversAdminRoutes = require('./routes/serversAdmin');
@@ -85,6 +88,7 @@ function createServerApp() {
             'https://t8.rbxcdn.com',
             'https://t9.rbxcdn.com',
             'https://*.rbxcdn.com',
+            'https://i.ytimg.com',
           ],
           mediaSrc: ["'self'", 'blob:'],
           scriptSrc: ["'self'", "'unsafe-inline'"],
@@ -201,8 +205,15 @@ function createServerApp() {
   app.use('/', googleAuthRoutes);
   app.use('/', googleSignupRoutes);
   app.use('/', publicRoutes);
+  app.use('/davet', (req, res, next) => {
+    res.locals.disableFeedbackPill = true;
+    next();
+  });
+  app.use(require('./routes/invite'));
   app.use('/anilar', galleryRoutes);
   app.use('/yasal', legalRoutes);
+  app.use('/rehber', guidesRoutes);
+  app.use('/medya-kiti', mediaKitRoutes);
   app.use('/bildir', reportRoutes);
   app.use('/', memberRoutes);
   app.use('/sunucular', serversRoutes);
@@ -210,6 +221,7 @@ function createServerApp() {
   app.use('/yonetim/sunucular', serversAdminRoutes);
   app.use('/yonetim/anilar', galleryAdminRoutes);
   app.use('/yonetim', legalAdminRoutes);
+  app.use('/yonetim', inviteAdminRoutes);
   app.use('/yonetim', adminRoutes);
   app.use('/geri-bildirim', feedbackRoutes);
   app.use('/sohbet/moderasyon', chatModRoutes);

@@ -15,6 +15,13 @@ function isSafeRelativeRedirect(target) {
   return trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('\r') && !trimmed.includes('\n');
 }
 
+function hasQueryParamValue(value) {
+  if (Array.isArray(value)) {
+    return value.some((item) => typeof item === 'string' && item.trim().length > 0);
+  }
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
 /**
  * GET /auth/discord
  * Kullanıcıyı Discord OAuth2 (scope: identify) yetkilendirme ekranına yönlendirir.
@@ -33,11 +40,35 @@ router.get('/discord', authLimiter, (req, res) => {
 /**
  * GET /auth/discord/callback
  * Discord'dan dönen "code" ve "state" parametrelerini alır.
- * Madde 4: "state" oturumdaki değerle eşleşmezse veya eksikse HTTP 403 döndürür.
+ * Bot daveti dönüşünde (guild_id veya permissions var ve oturum state yok) token almadan 200 bilgi sayfası gösterir.
+ * Gerçek OAuth2 "state" uyuşmazlığında veya eksikliğinde HTTP 403 döndürür.
  * Google -> "Evet, Discord hesabım var" akışı varsa googleSub <-> discordId kalıcı bağını kurar.
  */
 router.get('/discord/callback', authLimiter, async (req, res, next) => {
-  const { code, state, error } = req.query;
+  const { code, state, error, guild_id, permissions } = req.query;
+  const expectedState = req.session ? req.session.oauthState : null;
+  const hasSessionOauthState = typeof expectedState === 'string' && expectedState.length > 0;
+
+  // Bot daveti dönüşü: oturumda OAuth state yokken guild_id veya permissions geldiyse giriş denemesi değildir
+  if ((hasQueryParamValue(guild_id) || hasQueryParamValue(permissions)) && !hasSessionOauthState) {
+    res.locals.disableFeedbackPill = true;
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    if (typeof req.applySeo === 'function') {
+      req.applySeo({ noindex: true, isPublic: false });
+    }
+    const botAddedTitle = req.t ? req.t('errors.botAddedTitle') : 'Bot başarıyla eklendi';
+    return res.status(200).render('errors/403', {
+      title: botAddedTitle,
+      tone: 'success',
+      icon: '🤖',
+      badgeText: req.t ? req.t('errors.botAddedBadge') : 'Bot Kurulumu',
+      heading: botAddedTitle,
+      message: req.t
+        ? req.t('errors.botAddedMsg')
+        : 'Botu sunucuya eklediniz. Bu sayfayı kapatabilirsiniz.',
+      hideSecondaryActions: true,
+    });
+  }
 
   if (error) {
     if (req.session && req.session.pendingGoogle) {
@@ -47,7 +78,6 @@ router.get('/discord/callback', authLimiter, async (req, res, next) => {
   }
 
   // Madde 4: Zorunlu OAuth2 State Doğrulaması (Eksik veya eşleşmeyen state -> 403)
-  const expectedState = req.session ? req.session.oauthState : null;
   if (req.session) {
     delete req.session.oauthState;
   }
@@ -60,11 +90,27 @@ router.get('/discord/callback', authLimiter, async (req, res, next) => {
     state !== expectedState
   ) {
     res.locals.disableFeedbackPill = true;
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    if (typeof req.applySeo === 'function') {
+      req.applySeo({ noindex: true, isPublic: false });
+    }
+    const mismatchTitle = req.t
+      ? req.t('errors.oauthStateMismatchTitle')
+      : 'Giriş Oturumu Doğrulanamadı';
     return res.status(403).render('errors/403', {
-      title: req.t ? req.t('errors.403Title') : 'Yetkisiz Erişim (403)',
+      title: mismatchTitle,
+      tone: 'danger',
+      icon: '⏳',
+      badgeText: req.t ? req.t('errors.oauthStateMismatchBadge') : 'Oturum Süresi Doldu',
+      heading: mismatchTitle,
       message: req.t
         ? req.t('errors.oauthStateMismatch')
-        : 'Güvenlik doğrulaması başarısız (OAuth2 state parametresi eşleşmedi veya süresi doldu). Lütfen tekrar giriş yapınız.',
+        : "Giriş oturumun zaman aşımına uğradı veya farklı bir tarayıcıda açıldı. Lütfen sitedeki 'Discord ile giriş' düğmesinden tekrar başla.",
+      primaryAction: {
+        href: '/giris',
+        label: req.t ? req.t('errors.btnRetryLogin') : 'Tekrar Giriş Yap',
+        btnClass: 'btn-primary',
+      },
     });
   }
 

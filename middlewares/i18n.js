@@ -224,6 +224,8 @@ function i18nMiddleware(req, res, next) {
     res.locals.seo = updated;
     if (updated.noindex) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    } else {
+      res.removeHeader('X-Robots-Tag');
     }
     return updated;
   };

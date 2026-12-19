@@ -102,7 +102,9 @@ const KNOWS_ABOUT = Object.freeze([
 ]);
 
 const LEGAL_PUBLIC_PATHS = legalConfig.LEGAL_DOCS.map((d) => `/yasal/${d.slug}`);
-const PUBLIC_ROUTE_PATHS = ['/', '/kurallar', '/kayit', '/bildir', ...LEGAL_PUBLIC_PATHS];
+const PUBLIC_ROUTE_PATHS = ['/', '/kurallar', '/rehber', '/medya-kiti', '/kayit', '/bildir', ...LEGAL_PUBLIC_PATHS];
+const GUIDE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const GUIDES_CONTENT_DIR = path.join(__dirname, '..', 'content', 'rehber', 'tr');
 
 const ROUTE_SEO_KEYS = {
   '/': {
@@ -117,6 +119,18 @@ const ROUTE_SEO_KEYS = {
     keywordsKey: 'seo.rulesKeywords',
     breadcrumbKey: 'nav.rules',
   },
+  '/rehber': {
+    titleKey: 'seo.guidesTitle',
+    descKey: 'seo.guidesDescription',
+    keywordsKey: 'seo.guidesKeywords',
+    breadcrumbKey: 'nav.guides',
+  },
+  '/medya-kiti': {
+    titleKey: 'seo.mediaKitTitle',
+    descKey: 'seo.mediaKitDescription',
+    keywordsKey: 'seo.mediaKitKeywords',
+    breadcrumbKey: 'nav.mediaKit',
+  },
   '/kayit': {
     titleKey: 'seo.registerTitle',
     descKey: 'seo.registerDescription',
@@ -128,6 +142,12 @@ const ROUTE_SEO_KEYS = {
     descKey: 'seo.reportDescription',
     keywordsKey: 'seo.reportKeywords',
     breadcrumbKey: 'reportPage.breadcrumb',
+  },
+  '/davet': {
+    titleKey: 'seo.inviteTitle',
+    descKey: 'seo.inviteDescription',
+    breadcrumbKey: 'invite.breadcrumb',
+    robotsMeta: 'noindex, follow',
   },
 };
 
@@ -162,6 +182,10 @@ function getBaseUrl() {
 
 function getGoogleSiteVerification() {
   return (process.env.GOOGLE_SITE_VERIFICATION || appConfig.GOOGLE_SITE_VERIFICATION || '').trim();
+}
+
+function getBingSiteVerification() {
+  return (process.env.BING_SITE_VERIFICATION || appConfig.BING_SITE_VERIFICATION || '').trim();
 }
 
 /**
@@ -199,7 +223,13 @@ function normalizeRoutePath(rawPath) {
 
 function isPublicIndexablePath(routePath) {
   const normalized = normalizeRoutePath(routePath);
-  return PUBLIC_ROUTE_PATHS.includes(normalized);
+  if (PUBLIC_ROUTE_PATHS.includes(normalized)) return true;
+  if (normalized.startsWith('/rehber/')) {
+    const slug = normalized.slice('/rehber/'.length);
+    if (!GUIDE_SLUG_RE.test(slug)) return false;
+    return fs.existsSync(path.join(GUIDES_CONTENT_DIR, `${slug}.md`));
+  }
+  return false;
 }
 
 function buildAlternateUrls(baseUrl, normalizedPath) {
@@ -213,7 +243,7 @@ function buildAlternateUrls(baseUrl, normalizedPath) {
 
 function buildHomeFaqItems(lang) {
   const items = [];
-  for (let i = 1; i <= 4; i += 1) {
+  for (let i = 1; i <= 6; i += 1) {
     const q = readLocaleKey(lang, `home.faq${i}Q`).trim();
     const a = readLocaleKey(lang, `home.faq${i}A`).trim();
     if (q && a) {
@@ -269,6 +299,7 @@ function buildJsonLdGraph({
   alternateNames,
   breadcrumbItems,
   faqItems,
+  extraGraph,
 }) {
   const inLangCode = lang === 'en' ? 'en-US' : 'tr-TR';
 
@@ -331,7 +362,7 @@ function buildJsonLdGraph({
     },
   ];
 
-  if (normalizedPath === '/' && Array.isArray(faqItems) && faqItems.length > 0) {
+  if (Array.isArray(faqItems) && faqItems.length > 0) {
     graph.push({
       '@type': 'FAQPage',
       '@id': `${canonicalUrl}#faq`,
@@ -344,6 +375,14 @@ function buildJsonLdGraph({
         },
       })),
     });
+  }
+
+  if (Array.isArray(extraGraph) && extraGraph.length > 0) {
+    for (const node of extraGraph) {
+      if (node && typeof node === 'object') {
+        graph.push(node);
+      }
+    }
   }
 
   return {
@@ -394,18 +433,24 @@ function buildPageSeo(req, overrides = {}) {
   const alternateUrls = buildAlternateUrls(baseUrl, normalizedPath);
   const langPrefixUsed = req && req.langPrefix ? req.langPrefix : null;
 
-  let canonicalUrl = alternateUrls.xDefault;
-  if (lang === 'en') {
-    canonicalUrl = alternateUrls.en;
-  } else if (langPrefixUsed === 'tr') {
-    canonicalUrl = alternateUrls.tr;
+  let canonicalUrl = overrides.canonicalUrl || alternateUrls.xDefault;
+  if (!overrides.canonicalUrl) {
+    if (lang === 'en') {
+      canonicalUrl = alternateUrls.en;
+    } else if (langPrefixUsed === 'tr') {
+      canonicalUrl = alternateUrls.tr;
+    }
   }
 
   const ogImageUrl = `${baseUrl}${brandConfig.ASSETS.ogImage}`;
   const logoUrl = `${baseUrl}${brandConfig.ASSETS.icon512}`;
   const sameAs = getSocialLinks();
-  const breadcrumbItems = buildBreadcrumbList(baseUrl, normalizedPath, canonicalUrl, lang);
-  const faqItems = normalizedPath === '/' ? buildHomeFaqItems(lang) : [];
+  const breadcrumbItems = Array.isArray(overrides.breadcrumbItems) && overrides.breadcrumbItems.length > 0
+    ? overrides.breadcrumbItems
+    : buildBreadcrumbList(baseUrl, normalizedPath, canonicalUrl, lang);
+  const faqItems = Array.isArray(overrides.faqItems)
+    ? overrides.faqItems
+    : (normalizedPath === '/' ? buildHomeFaqItems(lang) : []);
 
   const jsonLdObj = buildJsonLdGraph({
     baseUrl,
@@ -420,6 +465,7 @@ function buildPageSeo(req, overrides = {}) {
     alternateNames,
     breadcrumbItems,
     faqItems,
+    extraGraph: Array.isArray(overrides.extraGraph) ? overrides.extraGraph : [],
   });
 
   const jsonLdString = JSON.stringify(jsonLdObj).replace(/</g, '\\u003c');
@@ -442,16 +488,18 @@ function buildPageSeo(req, overrides = {}) {
     keywords,
     canonicalUrl,
     alternateUrls,
-    ogType: 'website',
+    ogType: overrides.ogType || 'website',
     ogLocale: lang === 'en' ? 'en_US' : 'tr_TR',
     ogLocaleAlternate: lang === 'en' ? 'tr_TR' : 'en_US',
     ogImageUrl,
     ogImageAlt,
     logoUrl,
     noindex,
+    robotsMeta: overrides.robotsMeta || keyCfg.robotsMeta || '',
     keepCanonical: Boolean(overrides.keepCanonical),
     isPublic: isPublic && !noindex,
     googleSiteVerification: getGoogleSiteVerification(),
+    bingSiteVerification: getBingSiteVerification(),
     sameAs,
     breadcrumbItems,
     faqItems,
@@ -473,6 +521,7 @@ module.exports = {
   PUBLIC_ROUTE_PATHS,
   getBaseUrl,
   getGoogleSiteVerification,
+  getBingSiteVerification,
   getSocialLinks,
   normalizeRoutePath,
   isPublicIndexablePath,

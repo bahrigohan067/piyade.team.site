@@ -1,0 +1,136 @@
+<%- include('../layouts/header') %>
+
+<section class="legal-page mk-page">
+  <header class="card legal-header-card mk-header">
+    <div class="legal-header-badges">
+      <span class="badge badge-primary"><%= t('mediaKit.badge') %></span>
+      <span class="badge badge-neutral">Piyade World • Piyade Dünyası</span>
+    </div>
+    <h1 class="legal-page-title"><%= t('mediaKit.heading') %></h1>
+    <p class="guides-header-desc"><%= t('mediaKit.subheading') %></p>
+  </header>
+
+  <section class="mk-section" aria-labelledby="mkIntroHeading">
+    <h2 id="mkIntroHeading" class="mk-section-title"><%= t('mediaKit.introHeading') %></h2>
+    <div class="mk-intro-grid">
+      <% introTexts.forEach(function (item) { %>
+        <article class="glass-card mk-intro-card">
+          <div class="mk-intro-head">
+            <strong class="mk-intro-label"><%= t(item.labelKey) %></strong>
+            <span class="badge badge-neutral"><%= t('mediaKit.charCount').replace('{count}', String(item.text.length)) %></span>
+          </div>
+          <p class="mk-intro-text"><%= item.text %></p>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="mk-section" aria-labelledby="mkLogosHeading">
+    <h2 id="mkLogosHeading" class="mk-section-title"><%= t('mediaKit.logosHeading') %></h2>
+    <p class="mk-section-desc"><%= t('mediaKit.logosDesc') %></p>
+    <div class="mk-logos-grid">
+      <% logos.forEach(function (logo) { %>
+        <article class="glass-card mk-logo-card">
+          <div class="mk-logo-preview <%= logo.wide ? 'mk-logo-preview--wide' : '' %>">
+            <img
+              src="<%= logo.relPath %>"
+              alt="<%= t(logo.titleKey) %>"
+              loading="lazy"
+              decoding="async"
+              class="mk-logo-img"
+            />
+          </div>
+          <div class="mk-logo-body">
+            <h3 class="mk-logo-title"><%= t(logo.titleKey) %></h3>
+            <p class="mk-logo-meta">
+              <span><%= logo.format %></span>
+              <span aria-hidden="true">•</span>
+              <span><%= logo.dims %></span>
+              <% if (logo.sizeText) { %>
+                <span aria-hidden="true">•</span>
+                <span><%= logo.sizeText %></span>
+              <% } %>
+            </p>
+            <a href="<%= logo.relPath %>" download="<%= logo.downloadName %>" class="btn btn-secondary btn-sm mk-download-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span><%= t('mediaKit.downloadBtn') %></span>
+            </a>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="mk-section" aria-labelledby="mkColorsHeading">
+    <h2 id="mkColorsHeading" class="mk-section-title"><%= t('mediaKit.colorsHeading') %></h2>
+    <p class="mk-section-desc"><%= t('mediaKit.colorsDesc') %></p>
+    <div class="mk-colors-grid">
+      <% brandColors.forEach(function (color) { %>
+        <div class="glass-card mk-color-card">
+          <div class="mk-color-swatch" style="background: var(<%= color.cssVar %>);" aria-hidden="true"></div>
+          <div class="mk-color-info">
+            <strong class="mk-color-name"><%= t(color.labelKey) %></strong>
+            <code class="mk-color-hex"><%= color.hex %></code>
+            <span class="mk-color-var"><%= color.cssVar %></span>
+            <span class="mk-color-role"><%= t(color.roleKey) %></span>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="mk-section" aria-labelledby="mkRulesHeading">
+    <h2 id="mkRulesHeading" class="mk-section-title"><%= t('mediaKit.rulesHeading') %></h2>
+    <div class="mk-rules-grid">
+      <div class="glass-card mk-rule-box mk-rule-box--do">
+        <h3 class="mk-rule-heading"><%= t('mediaKit.rulesDoTitle') %></h3>
+        <ul class="mk-rule-list">
+          <li><%= t('mediaKit.ruleDo1') %></li>
+          <li><%= t('mediaKit.ruleDo2') %></li>
+          <li><%= t('mediaKit.ruleDo3') %></li>
+        </ul>
+      </div>
+      <div class="glass-card mk-rule-box mk-rule-box--dont">
+        <h3 class="mk-rule-heading"><%= t('mediaKit.rulesDontTitle') %></h3>
+        <ul class="mk-rule-list">
+          <li><%= t('mediaKit.ruleDont1') %></li>
+          <li><%= t('mediaKit.ruleDont2') %></li>
+          <li><%= t('mediaKit.ruleDont3') %></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="mk-section" aria-labelledby="mkLinksHeading">
+    <h2 id="mkLinksHeading" class="mk-section-title"><%= t('mediaKit.linksHeading') %></h2>
+    <div class="glass-card mk-links-card">
+      <div class="mk-links-row">
+        <a href="<%= invitePath %>" class="btn btn-discord">
+          <span><%= t('mediaKit.btnDiscordInvite') %></span>
+        </a>
+        <% mediaSocialLinks.forEach(function (item) {
+          const label = item.id === 'instagram'
+            ? t('footer.socialInstagram')
+            : (item.id === 'youtube' ? t('footer.socialYoutube') : t('footer.socialShop'));
+        %>
+          <a href="<%= item.url %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <span><%= label %></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        <% }); %>
+      </div>
+      <% if (contactEmail) { %>
+        <p class="mk-contact-line">
+          <strong><%= t('mediaKit.contactLabel') %></strong>
+          <a href="mailto:<%= contactEmail %>" class="mk-contact-link"><%= contactEmail %></a>
+        </p>
+      <% } %>
+    </div>
+  </section>
+</section>
+
+<%- include('../layouts/footer') %>

@@ -13,6 +13,7 @@ node_modules/
 .reports-data/
 .members-data/
 .warnings-data/
+.data/
 /data/
 
 # Loglar ve Geçici Dosyalar

@@ -334,9 +334,9 @@ test('4) POST /borsa/api/break 404 döner; POST /borsa/api/settings limit kaydet
 });
 
 // ============================================================================
-// 5) YASAL BELGELER v1.2 / v1.7, STATİK DENETİM VE AVATAR CHECK
+// 5) YASAL BELGELER v1.2 / v1.8, STATİK DENETİM VE AVATAR CHECK
 // ============================================================================
-test('5) Yasal içerik v1.2/v1.7 (iflas + parası kadar bahis + isteğe bağlı limit) ve check-avatars temiz', () => {
+test('5) Yasal içerik v1.2/v1.8 (iflas + parası kadar bahis + isteğe bağlı limit) ve check-avatars temiz', () => {
   const ecoTr = fs.readFileSync(path.join(ROOT, 'content', 'legal', 'tr', 'ekonomi-kurallari.md'), 'utf8');
   const ecoEn = fs.readFileSync(path.join(ROOT, 'content', 'legal', 'en', 'ekonomi-kurallari.md'), 'utf8');
   assert.ok(ecoTr.includes('version: 1.2'));
@@ -354,10 +354,10 @@ test('5) Yasal içerik v1.2/v1.7 (iflas + parası kadar bahis + isteğe bağlı 
   const kvkkTr = fs.readFileSync(path.join(ROOT, 'content', 'legal', 'tr', 'kvkk-aydinlatma.md'), 'utf8');
   const kvkkEn = fs.readFileSync(path.join(ROOT, 'content', 'legal', 'en', 'kvkk-aydinlatma.md'), 'utf8');
 
-  assert.ok(privTr.includes('version: 1.7') && !privTr.includes('geri alınamaz mola'));
-  assert.ok(privEn.includes('version: 1.7') && !privEn.includes('irreversible break'));
-  assert.ok(kvkkTr.includes('version: 1.7') && !kvkkTr.includes('kendi kendine mola'));
-  assert.ok(kvkkEn.includes('version: 1.7') && !kvkkEn.includes('self-exclusion breaks'));
+  assert.ok(privTr.includes('version: 1.8') && !privTr.includes('geri alınamaz mola'));
+  assert.ok(privEn.includes('version: 1.8') && !privEn.includes('irreversible break'));
+  assert.ok(kvkkTr.includes('version: 1.8') && !kvkkTr.includes('kendi kendine mola'));
+  assert.ok(kvkkEn.includes('version: 1.8') && !kvkkEn.includes('self-exclusion breaks'));
 
   // Avatar guardrail betiği temiz geçmeli
   const avRes = runAvatarCheck(ROOT);

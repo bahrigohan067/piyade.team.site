@@ -9,6 +9,21 @@ function csrfProtection(req, res, next) {
     return next();
   }
 
+  // Davet ve metin/SEO GET rotalarında anonim ziyaretçiye boş oturum çerezi yazma
+  const isStatelessPublicGet =
+    req.method === 'GET' &&
+    (!req.session.user || !req.session.user.id) &&
+    (req.path === '/davet' ||
+      req.path === '/davet/git' ||
+      req.path === '/robots.txt' ||
+      req.path === '/sitemap.xml' ||
+      req.path === '/llms.txt');
+
+  if (isStatelessPublicGet && !req.session.csrfToken) {
+    res.locals.csrfToken = '';
+    return next();
+  }
+
   // Oturumda CSRF belirteci yoksa üret
   if (!req.session.csrfToken) {
     req.session.csrfToken = crypto.randomBytes(32).toString('hex');

@@ -14,6 +14,7 @@ const OPTIONAL_ENV_KEYS = [
   'NODE_ENV',
   'RAILWAY_VOLUME_MOUNT_PATH',
   'GOOGLE_SITE_VERIFICATION',
+  'BING_SITE_VERIFICATION',
   'DISCORD_INVITE_URL',
   'ROBLOX_GROUP_URL',
   'CHAT_ENABLED',
@@ -129,8 +130,9 @@ const appConfig = {
   SESSION_SECRET: process.env.SESSION_SECRET || '',
   RAILWAY_VOLUME_MOUNT_PATH: (process.env.RAILWAY_VOLUME_MOUNT_PATH || '').trim(),
 
-  // Google Search Console Doğrulama Kodu (Opsiyonel)
+  // Arama Motoru Doğrulama Kodları (Opsiyonel)
   GOOGLE_SITE_VERIFICATION: (process.env.GOOGLE_SITE_VERIFICATION || '').trim(),
+  BING_SITE_VERIFICATION: (process.env.BING_SITE_VERIFICATION || '').trim(),
 
   // Bot REST API Bağlantısı (Asla istemciye sızdırılmaz)
   BOT_API_URL: (process.env.BOT_API_URL || 'http://localhost:3000').replace(/\/+$/, ''),

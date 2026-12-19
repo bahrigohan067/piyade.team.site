@@ -8,12 +8,7 @@
       : (brandConfig && typeof brandConfig.getSiteName === 'function' ? brandConfig.getSiteName() : 'Piyade World');
   const headingText = t('register.heading').replace(/\{siteName\}/g, resolvedSiteName);
   const subheadingText = t('register.subheading').replace(/\{siteName\}/g, resolvedSiteName);
-  const safeDiscordInvite =
-    typeof discordInviteUrl === 'string' && discordInviteUrl
-      ? discordInviteUrl
-      : (brandConfig && typeof brandConfig.getDiscordInviteUrl === 'function'
-        ? brandConfig.getDiscordInviteUrl()
-        : 'https://discord.gg/CK2davUCPp');
+  const safeDiscordInvite = '/davet?k=site';
   const hasGoogleAuth = Boolean(typeof googleAuthEnabled !== 'undefined' && googleAuthEnabled);
   const safeErrorCode = typeof errorCode === 'string' && errorCode ? errorCode : '';
 
@@ -194,11 +189,9 @@
       </div>
 
       <div class="register-status-actions">
-        <% if (safeDiscordInvite) { %>
-          <a href="<%= safeDiscordInvite %>" target="_blank" rel="noopener noreferrer" class="btn btn-discord">
-            <span><%= t('register.btnJoinDiscord') %></span>
-          </a>
-        <% } %>
+        <a href="<%= safeDiscordInvite %>" class="btn btn-discord">
+          <span><%= t('register.btnJoinDiscord') %></span>
+        </a>
         <a href="<%= formActionUrl %>" class="btn btn-secondary">
           <span><%= t('register.btnRefresh') %></span>
         </a>

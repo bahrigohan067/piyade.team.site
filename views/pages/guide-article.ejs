@@ -1,0 +1,84 @@
+<%- include('../layouts/header') %>
+
+<section class="legal-page guide-article-page">
+  <nav class="guides-breadcrumb no-print" aria-label="<%= t('guides.breadcrumbAria') %>">
+    <a href="<%= lang === 'en' ? '/en' : '/' %>"><%= t('nav.home') %></a>
+    <span aria-hidden="true">/</span>
+    <a href="<%= langPrefixPath %>/rehber"><%= t('nav.guides') %></a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page"><%= guide.title %></span>
+  </nav>
+
+  <header class="card legal-header-card">
+    <div class="legal-header-top">
+      <div class="legal-header-badges">
+        <span class="badge badge-primary"><%= t('guides.badge') %></span>
+        <% if (guide.updated || guide.date) { %>
+          <span class="badge badge-neutral"><%= t('guides.updatedLabel') %>: <%= guide.updated || guide.date %></span>
+        <% } %>
+        <span class="badge badge-neutral"><%= t('guides.readingTime').replace('{min}', String(guide.readingMinutes)) %></span>
+      </div>
+      <div class="legal-header-actions no-print">
+        <a href="<%= langPrefixPath %>/rehber" class="btn btn-secondary btn-xs">
+          ← <%= t('guides.allGuidesBtn') %>
+        </a>
+      </div>
+    </div>
+    <h1 class="legal-page-title"><%= guide.title %></h1>
+    <% if (guide.description) { %>
+      <p class="guide-article-lead"><%= guide.description %></p>
+    <% } %>
+    <% if (lang === 'en') { %>
+      <p class="guides-lang-note" role="note"><%= t('guides.turkishOnlyNote') %></p>
+    <% } %>
+  </header>
+
+  <div class="legal-layout-grid <%= (guide.toc && guide.toc.length > 0) ? 'has-toc' : '' %>">
+    <% if (guide.toc && guide.toc.length > 0) { %>
+      <aside class="card legal-toc-card no-print" aria-label="<%= t('legal.tocTitle') %>">
+        <h2 class="legal-toc-title"><%= t('legal.tocTitle') %></h2>
+        <nav class="legal-toc-nav">
+          <ul class="legal-toc-list">
+            <% guide.toc.forEach(function (entry) { %>
+              <li class="legal-toc-item legal-toc-level-<%= entry.level %>">
+                <a href="#<%= entry.id %>"><%= entry.text %></a>
+              </li>
+            <% }); %>
+          </ul>
+        </nav>
+      </aside>
+    <% } %>
+
+    <article class="card legal-doc-body">
+      <div class="legal-markdown-content" lang="tr">
+        <%- guide.html %>
+      </div>
+
+      <div class="guide-cta-box no-print">
+        <div class="guide-cta-copy">
+          <h2 class="guide-cta-title"><%= t('guides.ctaTitle') %></h2>
+          <p class="guide-cta-desc"><%= t('guides.ctaDesc') %></p>
+        </div>
+        <a href="/davet?k=site" class="btn btn-discord btn-lg">
+          <span><%= t('guides.ctaBtn') %></span>
+        </a>
+      </div>
+
+      <% if (relatedGuides && relatedGuides.length > 0) { %>
+        <footer class="guide-related no-print" aria-labelledby="guideRelatedHeading">
+          <h2 id="guideRelatedHeading" class="guide-related-heading"><%= t('guides.relatedHeading') %></h2>
+          <div class="guide-related-grid">
+            <% relatedGuides.forEach(function (rel) { %>
+              <a href="/rehber/<%= rel.slug %>" class="guide-related-card">
+                <strong class="guide-related-title"><%= rel.title %></strong>
+                <span class="guide-related-meta"><%= rel.updated || rel.date %></span>
+              </a>
+            <% }); %>
+          </div>
+        </footer>
+      <% } %>
+    </article>
+  </div>
+</section>
+
+<%- include('../layouts/footer') %>

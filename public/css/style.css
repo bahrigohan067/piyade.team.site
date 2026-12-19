@@ -22262,3 +22262,253 @@ body.eco-modal-open {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+ * MEDYA KİTİ (/medya-kiti)
+ * ============================================================================ */
+.mk-section {
+  margin-top: 2rem;
+}
+
+.mk-section-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+  color: var(--text-primary);
+}
+
+.mk-section-desc {
+  margin: 0 0 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.mk-intro-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.95rem;
+}
+
+.mk-intro-card {
+  padding: 1.2rem 1.35rem;
+}
+
+.mk-intro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.mk-intro-label {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.mk-intro-text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  user-select: all;
+}
+
+.mk-logos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.mk-logo-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.mk-logo-preview {
+  height: 170px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card-solid);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mk-logo-preview--wide {
+  padding: 0.75rem;
+}
+
+.mk-logo-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.mk-logo-body {
+  padding: 1rem 1.15rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1 1 auto;
+}
+
+.mk-logo-title {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--text-primary);
+}
+
+.mk-logo-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.mk-download-btn {
+  margin-top: auto;
+  align-self: flex-start;
+  gap: 0.4rem;
+}
+
+.mk-colors-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.mk-color-card {
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mk-color-swatch {
+  height: 76px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mk-color-info {
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.mk-color-name {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.mk-color-hex {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-code);
+  user-select: all;
+}
+
+.mk-color-var {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.mk-color-role {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  margin-top: 0.15rem;
+}
+
+.mk-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.mk-rule-box {
+  padding: 1.25rem 1.4rem;
+}
+
+.mk-rule-box--do {
+  border-top: 3px solid var(--color-success);
+}
+
+.mk-rule-box--dont {
+  border-top: 3px solid var(--color-danger);
+}
+
+.mk-rule-heading {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.mk-rule-box--do .mk-rule-heading {
+  color: var(--color-success-text);
+}
+
+.mk-rule-box--dont .mk-rule-heading {
+  color: var(--color-danger-text);
+}
+
+.mk-rule-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.mk-links-card {
+  padding: 1.35rem 1.45rem;
+}
+
+.mk-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mk-contact-line {
+  margin: 1.05rem 0 0;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+}
+
+.mk-contact-link {
+  color: var(--color-purple-badge-text);
+  margin-left: 0.35rem;
+}
+
+@media (max-width: 1100px) {
+  .mk-colors-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .mk-logos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .mk-logos-grid,
+  .mk-colors-grid,
+  .mk-rules-grid {
+    grid-template-columns: 1fr;
+  }
+}

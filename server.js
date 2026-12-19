@@ -29,6 +29,7 @@ const chatRoutes = require('./routes/chat');
 const chatModRoutes = require('./routes/chatMod');
 const legalRoutes = require('./routes/legal');
 const guidesRoutes = require('./routes/guides');
+const mediaKitRoutes = require('./routes/mediaKit');
 const reportRoutes = require('./routes/reports');
 const legalAdminRoutes = require('./routes/legalAdmin');
 const inviteAdminRoutes = require('./routes/inviteAdmin');
@@ -212,6 +213,7 @@ function createServerApp() {
   app.use('/anilar', galleryRoutes);
   app.use('/yasal', legalRoutes);
   app.use('/rehber', guidesRoutes);
+  app.use('/medya-kiti', mediaKitRoutes);
   app.use('/bildir', reportRoutes);
   app.use('/', memberRoutes);
   app.use('/sunucular', serversRoutes);

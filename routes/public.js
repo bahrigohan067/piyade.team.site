@@ -49,6 +49,7 @@ router.get('/robots.txt', (req, res) => {
     'Allow: /en',
     'Allow: /kurallar',
     'Allow: /rehber',
+    'Allow: /medya-kiti',
     'Allow: /kayit',
     'Allow: /yasal',
     'Allow: /bildir',
@@ -110,6 +111,7 @@ router.get('/sitemap.xml', (req, res) => {
     { path: '/', priority: '1.0', changefreq: 'daily' },
     { path: '/kurallar', priority: '0.9', changefreq: 'weekly' },
     { path: '/rehber', priority: '0.8', changefreq: 'weekly' },
+    { path: '/medya-kiti', priority: '0.6', changefreq: 'monthly' },
     { path: '/kayit', priority: '0.9', changefreq: 'weekly' },
     { path: '/bildir', priority: '0.6', changefreq: 'monthly' },
     ...legalConfig.LEGAL_DOCS.map((doc) => ({

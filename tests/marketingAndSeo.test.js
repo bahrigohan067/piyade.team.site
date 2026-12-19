@@ -208,4 +208,38 @@ test('Pazarlama, içerik ve SEO özellikleri', async (t) => {
     assert.ok(sitemap.text.includes('/rehber/piyade-world-nedir</loc>'));
     assert.ok(sitemap.text.includes('<lastmod>2026-12-19</lastmod>'));
   });
+
+  await t.test('ADIM 5: /medya-kiti indekslenebilir, logolar, theme.css HEX renkleri, LEGAL_EMAIL koşulu ve sitemap', async () => {
+    const prevEmail = process.env.LEGAL_EMAIL;
+    delete process.env.LEGAL_EMAIL;
+    try {
+      const res = await reqSite(baseUrl, '/medya-kiti');
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get('x-robots-tag'), null);
+      assert.match(res.text, /<meta name="robots" content="index, follow/i);
+      assert.ok(res.text.includes('Medya Kiti'));
+      assert.ok(res.text.includes('/img/brand/logo-1024.webp'));
+      assert.ok(res.text.includes('download="piyade-world-logo-1024.webp"'));
+      assert.ok(res.text.includes('#07080C'));
+      assert.ok(res.text.includes('#8B5CF6'));
+      assert.ok(res.text.includes('href="/davet?k=site"'));
+      assert.ok(res.text.includes('https://www.instagram.com/piyadeworld/'));
+      assert.ok(!res.text.includes('mailto:'), 'LEGAL_EMAIL boşken e-posta gösterilmemeli');
+
+      process.env.LEGAL_EMAIL = 'basin@piyade.example';
+      const withEmail = await reqSite(baseUrl, '/medya-kiti');
+      assert.equal(withEmail.status, 200);
+      assert.ok(withEmail.text.includes('mailto:basin@piyade.example'));
+
+      const enRes = await reqSite(baseUrl, '/en/medya-kiti');
+      assert.equal(enRes.status, 200);
+      assert.ok(enRes.text.includes('Media Kit'));
+
+      const sitemap = await reqSite(baseUrl, '/sitemap.xml');
+      assert.ok(sitemap.text.includes('/medya-kiti</loc>'));
+    } finally {
+      if (prevEmail === undefined) delete process.env.LEGAL_EMAIL;
+      else process.env.LEGAL_EMAIL = prevEmail;
+    }
+  });
 });

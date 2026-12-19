@@ -102,7 +102,7 @@ const KNOWS_ABOUT = Object.freeze([
 ]);
 
 const LEGAL_PUBLIC_PATHS = legalConfig.LEGAL_DOCS.map((d) => `/yasal/${d.slug}`);
-const PUBLIC_ROUTE_PATHS = ['/', '/kurallar', '/rehber', '/kayit', '/bildir', ...LEGAL_PUBLIC_PATHS];
+const PUBLIC_ROUTE_PATHS = ['/', '/kurallar', '/rehber', '/medya-kiti', '/kayit', '/bildir', ...LEGAL_PUBLIC_PATHS];
 const GUIDE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const GUIDES_CONTENT_DIR = path.join(__dirname, '..', 'content', 'rehber', 'tr');
 
@@ -124,6 +124,12 @@ const ROUTE_SEO_KEYS = {
     descKey: 'seo.guidesDescription',
     keywordsKey: 'seo.guidesKeywords',
     breadcrumbKey: 'nav.guides',
+  },
+  '/medya-kiti': {
+    titleKey: 'seo.mediaKitTitle',
+    descKey: 'seo.mediaKitDescription',
+    keywordsKey: 'seo.mediaKitKeywords',
+    breadcrumbKey: 'nav.mediaKit',
   },
   '/kayit': {
     titleKey: 'seo.registerTitle',

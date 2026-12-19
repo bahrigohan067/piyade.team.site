@@ -86,6 +86,7 @@ function createServerApp() {
             'https://t8.rbxcdn.com',
             'https://t9.rbxcdn.com',
             'https://*.rbxcdn.com',
+            'https://i.ytimg.com',
           ],
           mediaSrc: ["'self'", 'blob:'],
           scriptSrc: ["'self'", "'unsafe-inline'"],

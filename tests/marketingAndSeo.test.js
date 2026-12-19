@@ -12,6 +12,7 @@ process.env.RAILWAY_VOLUME_MOUNT_PATH = tmpDir;
 
 const appConfig = require('../config/app.config');
 const botApiClient = require('../services/botApiClient');
+const videosStore = require('../services/videosStore');
 const { createServerApp } = require('../server');
 
 async function reqSite(baseUrl, reqPath, headers = {}) {
@@ -68,5 +69,74 @@ test('Pazarlama, içerik ve SEO özellikleri', async (t) => {
     const sitemap = await reqSite(baseUrl, '/sitemap.xml');
     assert.equal(sitemap.status, 200);
     assert.ok(!sitemap.text.includes('/llms.txt'));
+  });
+
+  await t.test('ADIM 3: videos.json boşken Videolarımız yok; doluyken en yeni 6 kart, iframe yok, VideoObject ve CSP doğru', async () => {
+    // Varsayılan content/videos.json boş []
+    const emptyRes = await reqSite(baseUrl, '/');
+    assert.equal(emptyRes.status, 200);
+    assert.ok(!emptyRes.text.includes('id="homeVideosSection"'));
+    assert.ok(!emptyRes.text.includes('"@type":"VideoObject"'));
+
+    // CSP kontrolü: img-src yalnızca i.ytimg.com ekli; script-src / connect-src genişletilmemiş
+    const csp = emptyRes.headers.get('content-security-policy') || '';
+    const imgSrcMatch = csp.match(/img-src ([^;]+)/);
+    assert.ok(imgSrcMatch && imgSrcMatch[1].includes('https://i.ytimg.com'));
+    const scriptSrcMatch = csp.match(/script-src ([^;]+)/);
+    assert.ok(scriptSrcMatch && !scriptSrcMatch[1].includes('ytimg') && !scriptSrcMatch[1].includes('youtube'));
+    const connectSrcMatch = csp.match(/connect-src ([^;]+)/);
+    assert.equal(connectSrcMatch && connectSrcMatch[1].trim(), "'self'");
+    assert.ok(!csp.includes('frame-src'));
+
+    // Dolu liste testi (8 geçerli + 1 geçersiz kimlik)
+    const sampleFile = path.join(tmpDir, 'videos.json');
+    const sample = [];
+    for (let i = 1; i <= 8; i += 1) {
+      sample.push({
+        id: `dQw4w9Wg00${i}`,
+        title: `Örnek Video ${i}`,
+        uploadDate: `2026-12-0${i}`,
+        description: `Açıklama ${i}`,
+      });
+    }
+    sample.push({ id: '../bad!', title: 'Geçersiz', uploadDate: '2026-12-19', description: 'X' });
+    fs.writeFileSync(sampleFile, JSON.stringify(sample));
+
+    videosStore.setVideosFilePathForTests(sampleFile);
+    try {
+      const fullRes = await reqSite(baseUrl, '/');
+      assert.equal(fullRes.status, 200);
+      assert.ok(fullRes.text.includes('id="homeVideosSection"'));
+      const cardCount = (fullRes.text.match(/class="glass-card home-video-card"/g) || []).length;
+      assert.equal(cardCount, 6);
+      // En yeni 6 (8..3) görünür, 1 ve 2 görünmez
+      assert.ok(fullRes.text.includes('Örnek Video 8'));
+      assert.ok(fullRes.text.includes('Örnek Video 3'));
+      assert.ok(!fullRes.text.includes('Örnek Video 2'));
+      assert.ok(!fullRes.text.includes('Örnek Video 1'));
+      assert.ok(!fullRes.text.includes('Geçersiz'));
+      assert.ok(fullRes.text.includes('https://i.ytimg.com/vi/dQw4w9Wg008/hqdefault.jpg'));
+      assert.ok(fullRes.text.includes('width="480"'));
+      assert.ok(fullRes.text.includes('height="360"'));
+      assert.ok(fullRes.text.includes('loading="lazy"'));
+      assert.ok(!/<iframe/i.test(fullRes.text), 'YouTube iframe olmamalı');
+
+      // Bölüm sırası: Videolarımız, #homeTopGamesSection'dan önce olmalı
+      assert.ok(fullRes.text.indexOf('id="homeVideosSection"') < fullRes.text.indexOf('id="homeTopGamesSection"'));
+
+      // JSON-LD VideoObject kontrolü
+      const ldMatch = fullRes.text.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(ldMatch);
+      const ld = JSON.parse(ldMatch[1]);
+      const videoNodes = ld['@graph'].filter((n) => n['@type'] === 'VideoObject');
+      assert.equal(videoNodes.length, 6);
+      assert.equal(videoNodes[0].name, 'Örnek Video 8');
+      assert.equal(videoNodes[0].description, 'Açıklama 8');
+      assert.equal(videoNodes[0].thumbnailUrl, 'https://i.ytimg.com/vi/dQw4w9Wg008/hqdefault.jpg');
+      assert.equal(videoNodes[0].uploadDate, '2026-12-08');
+      assert.equal(videoNodes[0].contentUrl, 'https://www.youtube.com/watch?v=dQw4w9Wg008');
+    } finally {
+      videosStore.setVideosFilePathForTests(null);
+    }
   });
 });

@@ -12,6 +12,7 @@ const { isRegisteredMember } = require('../config/roles.config');
 const { getGroupedRules } = require('../rules');
 const botApiClient = require('../services/botApiClient');
 const { getGalleryStore } = require('../services/galleryStore');
+const videosStore = require('../services/videosStore');
 const { getMemberStore } = require('../services/memberStore');
 const { requireDiscordMember, isGoogleSession } = require('../middlewares/auth');
 const { verifyCsrfToken, verifyCsrfRequest } = require('../middlewares/csrf');
@@ -243,11 +244,23 @@ router.get('/', async (req, res) => {
     galleryItems = [];
   }
 
+  let homeVideos = [];
+  try {
+    homeVideos = videosStore.getHomeVideos();
+    if (homeVideos.length > 0 && typeof req.applySeo === 'function') {
+      const canonical = (res.locals.seo && res.locals.seo.canonicalUrl) || `${siteConfig.getBaseUrl()}/`;
+      req.applySeo({ extraGraph: videosStore.buildVideoJsonLd(homeVideos, canonical) });
+    }
+  } catch (_) {
+    homeVideos = [];
+  }
+
   return res.render('pages/home', {
     title: res.locals.seo ? res.locals.seo.title : req.t('home.pageTitle'),
     activeStats,
     topGames,
     galleryItems,
+    homeVideos,
     galleryBeltConfig: galleryConfig.BELT_CONFIG,
     galleryDebug: galleryConfig.isGalleryDebugEnabled(),
     accountDeletedNotice: req.query && req.query.notice === 'account_deleted',

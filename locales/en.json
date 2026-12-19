@@ -130,7 +130,12 @@
     "topGamesPreparing": "Game activity stats are being prepared…",
     "topGamesError": "Statistics could not be loaded right now (unable to refresh).",
     "topGamesStaleNote": "⚡ Showing last known data (unable to refresh)",
-    "topGamesAnonNote": "Calculated anonymously as a community total from Discord activity • Contains no personal data"
+    "topGamesAnonNote": "Calculated anonymously as a community total from Discord activity • Contains no personal data",
+    "videosBadge": "YouTube",
+    "videosHeading": "Our Videos",
+    "videosSubheading": "Latest videos from our community YouTube channel.",
+    "videosWatchBtn": "Watch on YouTube",
+    "videosWatchAria": "{title} — watch on YouTube (opens in a new tab)"
   },
   "rules": {
     "pageTitle": "Official Community Rules & Code of Conduct | Piyade",

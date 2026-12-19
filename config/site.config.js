@@ -275,6 +275,7 @@ function buildJsonLdGraph({
   alternateNames,
   breadcrumbItems,
   faqItems,
+  extraGraph,
 }) {
   const inLangCode = lang === 'en' ? 'en-US' : 'tr-TR';
 
@@ -352,6 +353,14 @@ function buildJsonLdGraph({
     });
   }
 
+  if (Array.isArray(extraGraph) && extraGraph.length > 0) {
+    for (const node of extraGraph) {
+      if (node && typeof node === 'object') {
+        graph.push(node);
+      }
+    }
+  }
+
   return {
     '@context': 'https://schema.org',
     '@graph': graph,
@@ -426,6 +435,7 @@ function buildPageSeo(req, overrides = {}) {
     alternateNames,
     breadcrumbItems,
     faqItems,
+    extraGraph: Array.isArray(overrides.extraGraph) ? overrides.extraGraph : [],
   });
 
   const jsonLdString = JSON.stringify(jsonLdObj).replace(/</g, '\\u003c');

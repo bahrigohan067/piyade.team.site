@@ -130,7 +130,12 @@
     "topGamesPreparing": "Oyun aktivite verileri hazırlanıyor…",
     "topGamesError": "İstatistikler şu an yüklenemedi (veri güncellenemedi).",
     "topGamesStaleNote": "⚡ Son bilinen veri gösteriliyor (veri güncellenemedi)",
-    "topGamesAnonNote": "Discord etkinliğine göre anonim toplam olarak hesaplanır • Kişisel veri içermez"
+    "topGamesAnonNote": "Discord etkinliğine göre anonim toplam olarak hesaplanır • Kişisel veri içermez",
+    "videosBadge": "YouTube",
+    "videosHeading": "Videolarımız",
+    "videosSubheading": "Topluluğumuzun YouTube kanalından en yeni videolar.",
+    "videosWatchBtn": "YouTube'da İzle",
+    "videosWatchAria": "{title} — YouTube'da izle (yeni sekmede açılır)"
   },
   "rules": {
     "pageTitle": "Genel Kurallar ve Disiplin Yönetmeliği | Piyade",

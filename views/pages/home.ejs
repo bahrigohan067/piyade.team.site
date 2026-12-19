@@ -206,6 +206,58 @@
   previewMode: false
 }) %>
 
+<% if (typeof homeVideos !== 'undefined' && Array.isArray(homeVideos) && homeVideos.length > 0) { %>
+<!-- ==============================================================================
+ * VİDEOLARIMIZ (Yalnızca content/videos.json doluysa görünür; iframe/oynatıcı yok)
+ * ============================================================================== -->
+<section class="home-seo-section home-videos-section" id="homeVideosSection" aria-labelledby="homeVideosHeading">
+  <div class="home-section-head">
+    <span class="badge badge-purple home-section-badge"><%= t('home.videosBadge') %></span>
+    <h2 id="homeVideosHeading" class="home-section-title"><%= t('home.videosHeading') %></h2>
+    <p class="home-section-subtitle"><%= t('home.videosSubheading') %></p>
+  </div>
+
+  <div class="home-videos-grid">
+    <% homeVideos.forEach(function (video) { %>
+      <article class="glass-card home-video-card">
+        <a
+          href="<%= video.watchUrl %>"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="home-video-thumb-link"
+          aria-label="<%= t('home.videosWatchAria').replace('{title}', video.title) %>"
+        >
+          <img
+            src="<%= video.thumbnailUrl %>"
+            alt="<%= video.title %>"
+            width="480"
+            height="360"
+            loading="lazy"
+            decoding="async"
+            class="home-video-thumb"
+          />
+          <span class="home-video-play-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="8,5 19,12 8,19"></polygon></svg>
+          </span>
+        </a>
+        <div class="home-video-body">
+          <h3 class="home-video-title"><%= video.title %></h3>
+          <a
+            href="<%= video.watchUrl %>"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="home-video-watch-link"
+          >
+            <span><%= t('home.videosWatchBtn') %></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+</section>
+<% } %>
+
 <!-- ==============================================================================
  * BÖLÜM 0: SUNUCUDA EN ÇOK OYNANAN OYUNLAR (Canlı Anonim Sıralama Tablosu)
  * ============================================================================== -->

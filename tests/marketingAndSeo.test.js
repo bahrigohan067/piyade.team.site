@@ -305,4 +305,22 @@ test('Pazarlama, içerik ve SEO özellikleri', async (t) => {
     assert.ok(!sitemap.text.includes('/davet'));
     assert.ok(!sitemap.text.includes('/llms.txt'));
   });
+
+  await t.test('ADIM 7: Gizlilik ve KVKK v1.8 güncellemeleri (davet sayacı, i.ytimg.com) ve LEGAL_REVIEWED davranışı', async () => {
+    const prevRev = process.env.LEGAL_REVIEWED;
+    process.env.LEGAL_REVIEWED = 'false';
+    try {
+      for (const p of ['/yasal/gizlilik-politikasi', '/yasal/kvkk-aydinlatma', '/en/yasal/gizlilik-politikasi', '/en/yasal/kvkk-aydinlatma']) {
+        const r = await reqSite(baseUrl, p);
+        assert.equal(r.status, 200);
+        assert.ok(r.text.includes('v1.8'), `${p} v1.8 içermeli`);
+        assert.ok(r.text.includes('invite-stats.json'), `${p} invite-stats.json açıklamalı`);
+        assert.ok(r.text.includes('i.ytimg.com'), `${p} i.ytimg.com açıklamalı`);
+        assert.ok(r.text.includes('data-draft-banner="true"'), `${p} taslak uyarısı korunmalı`);
+      }
+    } finally {
+      if (prevRev === undefined) delete process.env.LEGAL_REVIEWED;
+      else process.env.LEGAL_REVIEWED = prevRev;
+    }
+  });
 });

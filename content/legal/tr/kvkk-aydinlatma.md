@@ -1,7 +1,7 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.7
-lastUpdated: 2026-12-09
+version: 1.8
+lastUpdated: 2026-12-19
 ---
 
 # Kişisel Verilerin Korunması Kanunu (KVKK) Aydınlatma Metni
@@ -39,6 +39,8 @@ Web sitesi Discord üyeleri için bağlı Discord botunun dahili REST API’sini
 - **İşlem Güvenliği ve Hata Kayıtları:** Hız sınırlayıcı (rate limiter) için yalnızca geçici bellek (RAM) üzerinde tutulan IP sayaçları (diske yazılmaz) ve teknik arıza takibi için gizli anahtarları maskelenmiş hata kodları.
 - **KVKK Başvuruları ve İhlal Bildirimleri:** [KVKK Başvuru Formu](/yasal/kvkk-basvuru) veya [İhlal Bildirim Sistemi](/bildir) üzerinden gönderdiğiniz ad/iletişim bilgileri, açıklamalar, kanıt görselleri ve takip kodları.
 - **Anılarımız Bölümü (Anasayfa Medya Şeridi):** Anasayfada herkese açık olarak gösterilen ve yalnızca yetkili yönetim (Developer/Yönetmenlik) tarafından yüklenen oyun içi veya izinli fotoğraf/kısa videolar (`gallery/files/`, JPEG EXIF üstverisi temizlenir). Gerçek kişi yüzü veya reşit olmayan birey içeren görüntüler yalnızca açık izinle yayınlanır; bu bölümdeki bir görüntünün kaldırılmasını [KVKK Başvuru Formu](/yasal/kvkk-basvuru) ile her zaman talep edebilirsiniz.
+- **Davet Sayfası Kaynak Sayacı (`/davet`, `/davet/git`) — Kişisel Veri İçermez:** Yalnızca gün ve kaynak kodu başına toplam görüntüleme ve tıklama sayısı tutulur (`invite-stats.json`, bot/önizleme istekleri hariç); IP adresi, çerez veya kullanıcı kimliği saklanmaz ve anonim ziyaretçiye çerez yazılmaz. Hız sınırlama (60 istek/dk) yalnızca geçici bellekte (RAM) tutulur ve her dakika temizlenir.
+- **Anasayfa "Videolarımız" Küçük Resimleri:** Video listesi (`content/videos.json`) dolu olduğunda, video küçük resimleri doğrudan Google/YouTube sunucularından (`i.ytimg.com`) yüklenir ve bu istek nedeniyle ziyaretçinin IP adresi Google/YouTube sunucularına iletilir (YouTube iframe/oynatıcı veya üçüncü taraf çerez/betik kullanılmaz).
 - **Pi_COİN Sanal Ekonomi, Kurgusal Borsa ve Şans Oyunları Verileri (Bot + Site `/borsa`, `ECONOMY_ENABLED` açıkken):** Gerçek para değeri bulunmayan sanal puan (**Pi_COİN**) cüzdan bakiyesi, kurgusal 24 varlık alım-satım/emir/portföy hareketleri, sanal puanlı 9 şans oyunu oturumu ve doğrulanabilir rastgelelik (Provably Fair) kayıtları, yalnızca üyenin isteğe bağlı olarak belirlediği kendi günlük net kayıp limiti tercihi (varsayılan kapalı), sıralama gizlilik tercihi (Madde F) ve web paneli ilk kullanım kuralları onay kaydı (`economy-ui/terms-acceptance.json`). **Gerçek para, banka/kart bilgisi veya ödeme işlemi ASLA işlenmez.** Ayrıntılar [Sanal Ekonomi ve Borsa Kuralları](/yasal/ekonomi-kurallari) sayfasındadır.
 
 ## 3. Kişisel Verilerin İşlenme Amaçları
@@ -74,7 +76,7 @@ Kişisel verileriniz üçüncü kişilere satılmaz veya reklam amacıyla payla�
 - **Bulut Barındırma Sağlayıcısı (Railway):** Web sitesi, Discord botu, kalıcı disk hacmi (Volume) ve hata günlükleri yurt dışındaki sunucularda barındırılabilir.
 - **Discord (Discord Inc.):** OAuth2 kimlik doğrulaması, rol/kanal/alt başlık yönetimi ve profil/sunucu görselleri (`cdn.discordapp.com`) için teknik çağrılar yapılır. **Discord’un Kendi Veri Sorumluluğu:** Sunucudaki mesajlar, özel odalar, kayıt alt başlıkları, Piyade AI gizli alt başlıkları ve log kanalları Discord platformunda durur; Discord bu veriler bakımından kendi gizlilik politikası kapsamında bağımsız veri sorumlusudur.
 - **Google (Google LLC):**
-  - "Google ile devam et" OpenID Connect kimlik doğrulaması (`oauth2.googleapis.com` / JWKS) ve yazı tipi yüklemesi (`fonts.googleapis.com` / `fonts.gstatic.com`),
+  - "Google ile devam et" OpenID Connect kimlik doğrulaması (`oauth2.googleapis.com` / JWKS), yazı tipi yüklemesi (`fonts.googleapis.com` / `fonts.gstatic.com`) ve anasayfa "Videolarımız" bölümü dolu olduğunda YouTube video küçük resmi yüklemesi (`i.ytimg.com` — IP adresi iletilir; iframe/çerez yok),
   - **Google Gemini Yapay Zeka Hizmeti (`generativelanguage.googleapis.com`):** (1) Sunucu küfür/argo algılayıcısının isteğe bağlı 2. katmanında yerel filtreden geçen temizlenmiş mesajların en fazla ilk 800 karakteri (kullanıcı kimliği olmadan), (2) İsteğe bağlı **Piyade AI** sohbetinde yazdığınız mesajlar (ve yetkili açarsa görsel istemleri) yurt dışında bulunabilen Google sunucularına aktarılır.
 - **Roblox (Roblox Corporation):** Kayıt ve profil doğrulama sırasında herkese açık Roblox API’lerine (`users.roblox.com`, `friends.roblox.com`, `thumbnails.roblox.com` / `rbxcdn.com`) sınırlı sorgu yapılır (Roblox girişi veya çerez kullanılmaz).
 - **Yetkili Kamu Kurumları:** Yalnızca kanunen zorunlu ve usulüne uygun resmi talep halinde.
@@ -112,6 +114,7 @@ Yurt dışına aktarımların KVKK m.9 kapsamındaki güncel hukuki dayanağı (
 | KVKK başvuru kayıtları ve denetim kaydı | **{{KVKK_RETENTION_DAYS}} gün** (~{{KVKK_RETENTION_YEARS}} yıl) | Yapılandırma süresinin dolumunda güvenli silme |
 | İhlal/DMCA bildirim kayıtları ve kanıt görselleri | **{{REPORT_RETENTION_DAYS}} gün** | Yapılandırma süresinin dolumunda güvenli silme |
 | Anılarımız fotoğraf/video medyaları (`gallery/files/`) ve içeriksiz denetim kaydı (`gallery/audit.jsonl`) | Medyalar yönetim kaldırana dek; denetim kaydı **1 yıl** | Yönetim sildiğinde veya KVKK kaldırma talebi onaylandığında diskten derhal kalıcı silme |
+| Davet sayfası anonim kaynak sayaçları (`invite-stats.json` — kişisel veri yok) | En fazla **400 gün** (hız sınırı RAM’de **1 dk**) | 400 günü aşan gün kayıtları otomatik kırpılır; RAM hız sınırı her dakika temizlenir |
 | Pi_COİN sanal ekonomi defteri, günlük PnL, varlık eğrisi ve site kural onayı (Bot + `economy-ui/terms-acceptance.json`) | İşlem defteri **12 ay**, günlük kâr/zarar özetleri **400 gün**, varlık eğrisi (equity) **90 gün**, web kural onayı üyelik süresince | Süresi dolan kayıtlar otomatik temizlenir; Google hesabı silindiğinde bot tarafındaki ekonomi hesabı anonimleştirilir (`deleted`) ve site kural onay kaydı derhal silinir |
 
 ## 8. Çocukların ve Reşit Olmayanların Gizliliği

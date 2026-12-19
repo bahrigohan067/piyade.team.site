@@ -1,7 +1,7 @@
 ---
 title: KVKK Privacy Notice
-version: 1.7
-lastUpdated: 2026-12-09
+version: 1.8
+lastUpdated: 2026-12-19
 ---
 
 # Personal Data Protection Law (KVKK) Privacy Notice
@@ -39,6 +39,8 @@ For Discord members, the website fetches membership and game data on demand from
 - **Transaction Security & Error Logs:** Volatile in-memory (RAM-only) IP counters for rate limiting (never written to disk) and sanitized technical error logs with secrets/tokens masked.
 - **KVKK Requests & Abuse Reports:** Contact details, descriptions, evidence images, and tracking codes submitted through the [KVKK Request Form](/en/yasal/kvkk-basvuru) or [Abuse Reporting System](/en/bildir).
 - **Memories Section (Homepage Media Belt):** In-game or permitted photos and short silent videos publicly displayed on the homepage and uploaded exclusively by authorized staff (Developer/Management; stored under `gallery/files/` with JPEG EXIF metadata stripped). Images featuring identifiable real faces or minors require explicit consent, and removal can be requested at any time via the [KVKK Request Form](/en/yasal/kvkk-basvuru).
+- **Invite Page Source Counter (`/davet`, `/davet/git`) — No Personal Data:** Stores only aggregate daily view and click counts per source code (`invite-stats.json`, excluding bot/preview requests); no IP address, cookie, or user ID is stored, and no cookie is written to anonymous visitors. Rate limiting (60 req/min) is kept strictly in RAM and cleared every minute.
+- **Homepage "Our Videos" Thumbnails:** When the video list (`content/videos.json`) is populated, video thumbnails load directly from Google/YouTube servers (`i.ytimg.com`), transmitting the visitor's IP address to Google/YouTube (no YouTube iframe/player or third-party cookies/scripts are used).
 - **Pi_COİN Virtual Economy, Fictional Stock Market & Chance Games Data (Bot + Website `/borsa`, when `ECONOMY_ENABLED` is active):** Non-monetary virtual point (**Pi_COİN**) wallet balance, fictional 24-asset trading/order/portfolio activity, 9 virtual-point chance game sessions and Provably Fair verification records, only an optional user-set personal daily net loss limit preference (off by default), leaderboard privacy setting (Item F), and website first-use rules acceptance record (`economy-ui/terms-acceptance.json`). **Real money, payment cards, bank accounts, or cash transactions are NEVER processed.** Details are in the [Virtual Economy & Market Rules](/en/yasal/ekonomi-kurallari).
 
 ## 3. Purposes of Processing
@@ -74,7 +76,7 @@ We never sell your data or share it with advertisers. Strictly necessary technic
 - **Cloud Hosting Provider (Railway):** Web application, Discord bot, persistent disk volume, and technical error logs may reside on servers located abroad.
 - **Discord (Discord Inc.):** OAuth2 authentication, server/channel/thread/role operations, and avatar/server icon delivery (`cdn.discordapp.com`). **Discord's Independent Controllership:** All server messages, private rooms, registration threads, Piyade AI private threads, and log channels reside on Discord's platform, where Discord acts as an independent data controller under its own privacy policy.
 - **Google (Google LLC):**
-  - "Continue with Google" OpenID Connect authentication (`oauth2.googleapis.com` / JWKS) and web font delivery (`fonts.googleapis.com` / `fonts.gstatic.com`),
+  - "Continue with Google" OpenID Connect authentication (`oauth2.googleapis.com` / JWKS), web font delivery (`fonts.googleapis.com` / `fonts.gstatic.com`), and YouTube video thumbnail delivery when the homepage "Our Videos" list is populated (`i.ytimg.com` — IP address transmitted; no iframe/cookies),
   - **Google Gemini AI Service (`generativelanguage.googleapis.com`):** (1) Up to the first 800 characters of cleaned server messages passing the local filter in the optional Layer-2 profanity detector (without user ID), and (2) user messages (and image prompts if enabled by staff) in optional **Piyade AI** private threads are transferred to Google servers that may be located abroad.
 - **Roblox (Roblox Corporation):** Public API queries (`users.roblox.com`, `friends.roblox.com`, `thumbnails.roblox.com` / `rbxcdn.com`) for account verification and avatar delivery (no Roblox login or cookies).
 - **Competent Public Authorities:** Solely where strictly required by lawful official order.
@@ -112,6 +114,7 @@ Cross-border transfer safeguards under KVKK Article 9 are presented separately i
 | KVKK application records & audit log | **{{KVKK_RETENTION_DAYS}} days** (~{{KVKK_RETENTION_YEARS}} yrs) | Secure deletion upon expiry |
 | Abuse/DMCA report records & evidence images | **{{REPORT_RETENTION_DAYS}} days** | Secure deletion upon expiry |
 | Memories section media files (`gallery/files/`) & contentless audit log (`gallery/audit.jsonl`) | Media kept until removed by management; audit log **1 year** | Permanently deleted from disk immediately upon staff removal or approved KVKK removal request |
+| Invite page anonymous source counters (`invite-stats.json` — no personal data) | Up to **400 days** (rate limit in RAM **1 min**) | Daily buckets older than 400 days are automatically pruned; RAM rate-limit map clears every minute |
 | Pi_COİN virtual economy ledger, daily PnL, equity curve & web rules acceptance (Bot + `economy-ui/terms-acceptance.json`) | Ledger **12 months**, daily PnL summaries **400 days**, equity curve **90 days**, web rules acceptance for duration of membership | Expired entries are automatically purged; upon Google account deletion, the bot economy account is anonymized (`deleted`) and the website rules acceptance record is immediately deleted |
 
 ## 8. Minors and Children's Privacy

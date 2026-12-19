@@ -242,4 +242,67 @@ test('Pazarlama, içerik ve SEO özellikleri', async (t) => {
       else process.env.LEGAL_EMAIL = prevEmail;
     }
   });
+
+  await t.test('ADIM 6: robots.txt tarayıcı izinleri, Google/Bing doğrulama etiketleri, sameAs, potentialAction yok ve anasayfa SSS', async () => {
+    const robots = await reqSite(baseUrl, '/robots.txt');
+    assert.equal(robots.status, 200);
+    const crawlers = [
+      'Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User',
+      'ClaudeBot', 'Claude-User', 'PerplexityBot', 'Applebot', 'Google-Extended',
+    ];
+    for (const bot of crawlers) {
+      assert.ok(!new RegExp(`User-agent:\\s*${bot}[\\s\\S]*?Disallow:\\s*/\\s*$`, 'im').test(robots.text), `${bot} engellenmemeli`);
+    }
+    assert.ok(robots.text.includes('Allow: /rehber'));
+    assert.ok(robots.text.includes('Allow: /medya-kiti'));
+    for (const priv of ['/yonetim', '/profil', '/auth', '/sohbet', '/borsa', '/davet/git']) {
+      assert.ok(robots.text.includes(`Disallow: ${priv}`), `Kapalı olmalı: ${priv}`);
+    }
+    assert.match(robots.text, /^Sitemap:\s*https?:\/\/\S+\/sitemap\.xml$/m);
+
+    const prevG = process.env.GOOGLE_SITE_VERIFICATION;
+    const prevB = process.env.BING_SITE_VERIFICATION;
+    process.env.GOOGLE_SITE_VERIFICATION = 'gsc-test-token-123';
+    process.env.BING_SITE_VERIFICATION = 'bing-test-token-456';
+    try {
+      const home = await reqSite(baseUrl, '/');
+      assert.equal(home.status, 200);
+      assert.ok(home.text.includes('<meta name="google-site-verification" content="gsc-test-token-123">'));
+      assert.ok(home.text.includes('<meta name="msvalidate.01" content="bing-test-token-456">'));
+
+      // noindex sayfasında doğrulama etiketi olmamalı
+      const davet = await reqSite(baseUrl, '/davet');
+      assert.ok(!davet.text.includes('gsc-test-token-123'));
+      assert.ok(!davet.text.includes('bing-test-token-456'));
+
+      const ldMatch = home.text.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(ldMatch);
+      const ld = JSON.parse(ldMatch[1]);
+      const org = ld['@graph'].find((n) => n['@type'] === 'Organization');
+      const web = ld['@graph'].find((n) => n['@type'] === 'WebSite');
+      const faq = ld['@graph'].find((n) => n['@type'] === 'FAQPage');
+      assert.ok(org && Array.isArray(org.sameAs));
+      assert.ok(org.sameAs.some((u) => u.includes('instagram.com/piyadeworld')));
+      assert.ok(org.sameAs.some((u) => u.includes('youtube.com')));
+      assert.ok(org.sameAs.some((u) => u.includes('discord.gg/')));
+      assert.ok(web && !('potentialAction' in web), 'WebSite potentialAction içermemeli');
+      assert.ok(faq && faq.mainEntity.length === 6);
+      const questions = faq.mainEntity.map((q) => q.name).join(' | ');
+      assert.ok(questions.includes('ücretsiz mi') && questions.includes('kaç yaş'));
+      assert.ok(questions.includes('Oyun botu'));
+      assert.ok(questions.includes('Discord hesabım yoksa'));
+    } finally {
+      if (prevG === undefined) delete process.env.GOOGLE_SITE_VERIFICATION;
+      else process.env.GOOGLE_SITE_VERIFICATION = prevG;
+      if (prevB === undefined) delete process.env.BING_SITE_VERIFICATION;
+      else process.env.BING_SITE_VERIFICATION = prevB;
+    }
+
+    const sitemap = await reqSite(baseUrl, '/sitemap.xml');
+    assert.ok(sitemap.text.includes('/rehber</loc>'));
+    assert.ok(sitemap.text.includes('/rehber/oyun-algilayan-discord-botu</loc>'));
+    assert.ok(sitemap.text.includes('/medya-kiti</loc>'));
+    assert.ok(!sitemap.text.includes('/davet'));
+    assert.ok(!sitemap.text.includes('/llms.txt'));
+  });
 });

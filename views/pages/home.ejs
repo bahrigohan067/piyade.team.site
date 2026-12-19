@@ -38,6 +38,8 @@
     { qKey: 'home.faq2Q', aKey: 'home.faq2A', open: false },
     { qKey: 'home.faq3Q', aKey: 'home.faq3A', open: false },
     { qKey: 'home.faq4Q', aKey: 'home.faq4A', open: false },
+    { qKey: 'home.faq5Q', aKey: 'home.faq5A', open: false },
+    { qKey: 'home.faq6Q', aKey: 'home.faq6A', open: false },
   ];
   const initialTopGames = (typeof topGames !== 'undefined' && topGames && typeof topGames === 'object')
     ? topGames
@@ -211,10 +213,10 @@
  * VİDEOLARIMIZ (Yalnızca content/videos.json doluysa görünür; iframe/oynatıcı yok)
  * ============================================================================== -->
 <section class="home-seo-section home-videos-section" id="homeVideosSection" aria-labelledby="homeVideosHeading">
-  <div class="home-section-head">
+  <div class="home-section-header">
     <span class="badge badge-purple home-section-badge"><%= t('home.videosBadge') %></span>
     <h2 id="homeVideosHeading" class="home-section-title"><%= t('home.videosHeading') %></h2>
-    <p class="home-section-subtitle"><%= t('home.videosSubheading') %></p>
+    <p class="home-section-desc"><%= t('home.videosSubheading') %></p>
   </div>
 
   <div class="home-videos-grid">

@@ -113,6 +113,10 @@
       <!-- Google Search Console Doğrulama Etiketi -->
       <meta name="google-site-verification" content="<%= pageSeo.googleSiteVerification %>">
     <% } %>
+    <% if (pageSeo.bingSiteVerification) { %>
+      <!-- Bing Webmaster Tools Doğrulama Etiketi -->
+      <meta name="msvalidate.01" content="<%= pageSeo.bingSiteVerification %>">
+    <% } %>
 
     <!-- JSON-LD Yapılandırılmış Veri (Organization, WebSite, WebPage, BreadcrumbList, FAQPage) -->
     <script type="application/ld+json"><%- pageSeo.jsonLdString %></script>

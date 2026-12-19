@@ -184,6 +184,10 @@ function getGoogleSiteVerification() {
   return (process.env.GOOGLE_SITE_VERIFICATION || appConfig.GOOGLE_SITE_VERIFICATION || '').trim();
 }
 
+function getBingSiteVerification() {
+  return (process.env.BING_SITE_VERIFICATION || appConfig.BING_SITE_VERIFICATION || '').trim();
+}
+
 /**
  * JSON-LD "sameAs" alanı için doğrulanmış sosyal medya / topluluk linklerini döndürür.
  * Tanımlı değilse boş dizi döner (sahte link basılmaz).
@@ -239,7 +243,7 @@ function buildAlternateUrls(baseUrl, normalizedPath) {
 
 function buildHomeFaqItems(lang) {
   const items = [];
-  for (let i = 1; i <= 4; i += 1) {
+  for (let i = 1; i <= 6; i += 1) {
     const q = readLocaleKey(lang, `home.faq${i}Q`).trim();
     const a = readLocaleKey(lang, `home.faq${i}A`).trim();
     if (q && a) {
@@ -495,6 +499,7 @@ function buildPageSeo(req, overrides = {}) {
     keepCanonical: Boolean(overrides.keepCanonical),
     isPublic: isPublic && !noindex,
     googleSiteVerification: getGoogleSiteVerification(),
+    bingSiteVerification: getBingSiteVerification(),
     sameAs,
     breadcrumbItems,
     faqItems,
@@ -516,6 +521,7 @@ module.exports = {
   PUBLIC_ROUTE_PATHS,
   getBaseUrl,
   getGoogleSiteVerification,
+  getBingSiteVerification,
   getSocialLinks,
   normalizeRoutePath,
   isPublicIndexablePath,

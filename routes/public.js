@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const router = express.Router();
@@ -71,6 +72,23 @@ router.get('/robots.txt', (req, res) => {
   ];
 
   return res.send(lines.join('\n'));
+});
+
+/**
+ * GET /llms.txt
+ * Yapay zeka sistemleri için sade düz metin topluluk özeti. Sitemap'e eklenmez.
+ */
+const LLMS_TXT_PATH = path.join(__dirname, '..', 'content', 'llms.txt');
+router.get('/llms.txt', (req, res) => {
+  res.removeHeader('X-Robots-Tag');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  try {
+    const body = fs.readFileSync(LLMS_TXT_PATH, 'utf8');
+    return res.send(body);
+  } catch (_) {
+    return res.status(404).send('Not found');
+  }
 });
 
 /**

@@ -1,0 +1,72 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'piyade-mkt-test-'));
+process.env.RAILWAY_VOLUME_MOUNT_PATH = tmpDir;
+
+const appConfig = require('../config/app.config');
+const botApiClient = require('../services/botApiClient');
+const { createServerApp } = require('../server');
+
+async function reqSite(baseUrl, reqPath, headers = {}) {
+  const res = await fetch(`${baseUrl}${reqPath}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'text/html,application/xhtml+xml,text/plain,application/xml,*/*;q=0.8',
+      'X-Forwarded-For': '10.91.1.1',
+      ...headers,
+    },
+    redirect: 'manual',
+  });
+  return {
+    status: res.status,
+    headers: res.headers,
+    text: await res.text(),
+  };
+}
+
+test('Pazarlama, içerik ve SEO özellikleri', async (t) => {
+  const prevSecret = appConfig.SESSION_SECRET;
+  const prevGetActiveStats = botApiClient.getActiveStats;
+  const prevGetTopGames = botApiClient.getTopGames;
+  appConfig.SESSION_SECRET = 'test-marketing-seo-secret-32-chars-!!';
+  botApiClient.getActiveStats = async () => ({ activeThisMonth: 12, playingNow: 3, botOnline: true });
+  botApiClient.getTopGames = async () => ({ items: [] });
+
+  const app = createServerApp();
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    appConfig.SESSION_SECRET = prevSecret;
+    botApiClient.getActiveStats = prevGetActiveStats;
+    botApiClient.getTopGames = prevGetTopGames;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  await t.test('ADIM 2: /llms.txt 200, doğru başlıklar, birebir içerik ve sitemap dışında', async () => {
+    const expected = fs.readFileSync(path.join(__dirname, '..', 'content', 'llms.txt'), 'utf8');
+    const res = await reqSite(baseUrl, '/llms.txt');
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /^text\/plain;\s*charset=utf-8$/i);
+    assert.equal(res.headers.get('cache-control'), 'public, max-age=3600');
+    assert.equal(res.headers.get('x-robots-tag'), null);
+    assert.equal(res.headers.get('set-cookie'), null);
+    assert.equal(res.text, expected);
+    assert.ok(res.text.includes('# Piyade World (Piyade Dünyası)'));
+    assert.ok(res.text.includes('https://www.youtube.com/@Piyade_world'));
+
+    const sitemap = await reqSite(baseUrl, '/sitemap.xml');
+    assert.equal(sitemap.status, 200);
+    assert.ok(!sitemap.text.includes('/llms.txt'));
+  });
+});

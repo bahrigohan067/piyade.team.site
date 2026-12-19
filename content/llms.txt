@@ -1,0 +1,26 @@
+# Piyade World (Piyade Dünyası)
+
+> Piyade World, Roblox, CS2, Zula ve Minecraft (TLauncher) oyuncularının buluştuğu Türkçe/İngilizce bir Discord topluluğu ve web sitesidir. Kayıt, oyun rolleri, akıllı oyun botu, ses ve özel odalar, site sohbeti ve adil ortam sunar.
+
+- Site: https://piyade-team-tsb.up.railway.app
+- Discord daveti: https://piyade-team-tsb.up.railway.app/davet?k=site
+- YouTube: https://www.youtube.com/@Piyade_world
+- Instagram: https://www.instagram.com/piyadeworld/
+
+## Ne sunar?
+- Oyun bazlı üyelik: oyunlarını seç, kullanıcı adlarını yaz, onaylanınca oyun rollerin açılır.
+- Akıllı oyun botu: Discord'da oynadığın oyunu algılar, oyun rolü verir ve (istersen) seni oyun ses odasına taşır; oyun süreni ay bazında gösterir. Takip ve taşıma ayarlardan kapatılabilir.
+- Özel odalar, ses kanalları, Global Chat (bağlı sunucular arası sohbet).
+- Web sitesi: profil, site sohbeti (profil halkaları, dosya paylaşımı), diğer Piyade sunucuları, kurallar.
+- Piyade AI: sunucu ve site hakkında sorulara yardım eden yapay zeka asistanı (Discord'da).
+- Adil ortam: kurallar, uyarı sistemi, otomatik küfür koruması; 30 gün sorunsuz kalanın uyarı puanları silinir.
+
+## Önemli sayfalar
+- [Kurallar](https://piyade-team-tsb.up.railway.app/kurallar)
+- [Rehberler](https://piyade-team-tsb.up.railway.app/rehber)
+- [Medya kiti](https://piyade-team-tsb.up.railway.app/medya-kiti)
+- [Gizlilik Politikası](https://piyade-team-tsb.up.railway.app/yasal/gizlilik-politikasi)
+
+## Notlar
+- Yaş: 13 ve üzeri.
+- Pi_COİN sanal bir oyun parasıdır; gerçek değeri yoktur.
